@@ -11,7 +11,7 @@
 <meta property="og:title" content="从安卓看 Linux 内核的 CPU 调速器">
 <meta property="og:description" content="在 LineageOS 上调 CPU 频率，看看打开应用的那一刻发生了什么。">
 <meta property="og:url" content="https://blog.timzhong.top/articles/cpu-governor/">
-<meta property="og:image" content="https://blog.timzhong.top/articles/cpu-governor/cover.svg">
+<meta property="og:image" content="https://blog.timzhong.top/articles/cpu-governor/share.jpg">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -20,7 +20,7 @@
   "headline": "从安卓看 Linux 内核的 CPU 调速器",
   "description": "在 LineageOS 上调 CPU 频率，看看打开应用的那一刻发生了什么。",
   "inLanguage": "zh-CN",
-  "image": "https://blog.timzhong.top/articles/cpu-governor/cover.svg",
+  "image": "https://blog.timzhong.top/articles/cpu-governor/share.jpg",
   "author": {
     "@type": "Person",
     "@id": "https://blog.timzhong.top/about/#tim",
@@ -44,7 +44,7 @@
 <p>我在安卓手机上打开一个应用，CPU 一下就蹿到了 1.7 GHz。可应用还在加载，CPU 明明能跑到 1.98 GHz，怎么偏偏在这儿等了约 200 毫秒？</p>
 <figure><img src="./cover.svg" width="960" height="540" alt="打开应用后，CPU 先升到 1.7 GHz，稍等再升至 1.98 GHz，空闲后回落。"></figure>
 <p>再看原图，横轴每格 0.1 秒。加载完，频率又维持了一会儿才掉到 300 MHz。进了应用，手指一滑，UI 要重绘，频率又蹿到了同一个地方，1.7 GHz。</p>
-<figure><a href="./launch.png"><img loading="lazy" src="./launch.png" alt="打开应用和滑动界面时的 CPU 频率实测曲线"></a></figure>
+<figure><a href="./launch.png"><img width="735" height="464" loading="lazy" src="./launch.webp" alt="打开应用和滑动界面时的 CPU 频率实测曲线"></a></figure>
 <h2>先试试自己调频</h2>
 <p>当时骁龙 855 的大核已经能跑到 2.84 GHz。即便用了 7 nm 工艺，高频通常还得配合较高的电压，代价就是耗电。我想看看，手机怎么决定什么时候值得花这份电。</p>
 <p>我用的是 LineageOS，关掉了高通的热插拔和跳频设置。MIUI、Flyme、EMUI 等系统还可能有别的策略干预。下面是我当时用 root 权限调 cpu0 的命令，单位是 kHz，具体档位要看设备。</p>
@@ -64,7 +64,7 @@ echo 1596000 &gt; scaling_min_freq
 <h2>同样的负载，换一档再算</h2>
 <p><code>target_loads</code> 可以分段写成 <code>85 1200000:75 1500000:85</code>。中间那段目标负载低，同样的活儿，调速器就倾向于选更高的频率。</p>
 <label>试着拖动频率 <input type="range" min="900" max="1800" step="25" value="1200" oninput="this.nextElementSibling.value=this.value+' MHz → 目标负载 '+(this.value>=1200&amp;&amp;this.value&lt;1500?75:85)+'%'"> <output>1200 MHz → 目标负载 75%</output></label>
-<details><summary>查看原文两张调频配图</summary><figure><a href="./loads-a.webp"><img loading="lazy" src="./loads-a.webp" alt="原文 target_loads 分段选频示例一"></a></figure><figure><a href="./loads-b.webp"><img loading="lazy" src="./loads-b.webp" alt="原文 target_loads 分段选频示例二"></a></figure></details>
+<details><summary>查看原文两张调频配图</summary><figure><a href="./loads-a.webp"><img width="530" height="665" loading="lazy" src="./loads-a.webp" alt="原文 target_loads 分段选频示例一"></a></figure><figure><a href="./loads-b.webp"><img width="557" height="532" loading="lazy" src="./loads-b.webp" alt="原文 target_loads 分段选频示例二"></a></figure></details>
 <p>想省电，我会调低 hispeed，调高目标负载。要让点开应用那一下更利索，我会提高 hispeed，再提高目标负载、延长升频等待，免得动不动就跑到顶。另一种试法是把起跳频率调低，同时降低目标负载、缩短等待，让后面的几档跟得上。</p>
 <p>要是再把前台应用、时间、刚拿起手机还是一直在滑屏这些信息用上，参数也许就不用一套管到底了。</p>
 <h2>2019 年 10 月 21 日补记</h2>

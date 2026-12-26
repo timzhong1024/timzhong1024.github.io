@@ -11,7 +11,7 @@
 <meta property="og:title" content="Matrix GitOps：把部署从 CI 交给 Argo CD">
 <meta property="og:description" content="原来 CI 直接改集群。后来让它只改 Git，部署交给 Argo CD。">
 <meta property="og:url" content="https://blog.timzhong.top/articles/matrix-gitops/">
-<meta property="og:image" content="https://blog.timzhong.top/articles/matrix-gitops/thumbnail.svg">
+<meta property="og:image" content="https://blog.timzhong.top/articles/matrix-gitops/share.jpg">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -20,7 +20,7 @@
   "headline": "Matrix GitOps：把部署从 CI 交给 Argo CD",
   "description": "原来 CI 直接改集群。后来让它只改 Git，部署交给 Argo CD。",
   "inLanguage": "zh-CN",
-  "image": "https://blog.timzhong.top/articles/matrix-gitops/thumbnail.svg",
+  "image": "https://blog.timzhong.top/articles/matrix-gitops/share.jpg",
   "author": {
     "@type": "Person",
     "@id": "https://blog.timzhong.top/about/#tim",
@@ -106,7 +106,7 @@ helm upgrade --install $DEPLOY_NAME -n $KUBE_NAMESPACE \
     git clone &quot;https://${GITOPS_GIT_USERNAME}:${GITOPS_GIT_PASSWORD}@gitlab.matrix.moe/Matrix/infra/apps.git&quot; _argo &amp;&amp; cd _argo
     yq e &#39;del (.spec.source.helm.parameters.[] | select (.name == &quot;image.repository&quot;)) | del (.spec.source.helm.parameters.[] | select (.name == &quot;image.tag&quot;)) | .spec.source.helm.parameters = .spec.source.helm.parameters + [{&quot;name&quot;: &quot;image.repository&quot;, &quot;value&quot;: env(DOCKER_IMAGE_REPOSITORY)}, {&quot;name&quot;: &quot;image.tag&quot;, &quot;value&quot;: env(DOCKER_IMAGE_TAG)}]&#39; -i matrix/course-fe/app.yaml
     git add matrix/course-fe/app.yaml
-    git config user.email &quot;ops@matrix.moe&quot; &amp;&amp; git config user.name &quot;Matrix Ops Bot&quot;
+    git config user.email &quot;<!--email_off-->ops@matrix.moe<!--/email_off-->&quot; &amp;&amp; git config user.name &quot;Matrix Ops Bot&quot;
     git commit -m &quot;update: course-fe -&gt; ${DOCKER_IMAGE_TAG}&quot; &amp;&amp; git push
   environment:
     name: staging
@@ -151,7 +151,7 @@ kubectl apply -f $1
     sed -i &quot;s~&lt;DEPLOY_NAME&gt;~${DEPLOY_NAME}~g&quot; scheduler/defination.yaml
     sed -i &quot;s~&lt;DEPLOY_DOMAIN&gt;~${DEPLOY_DOMAIN}~g&quot; scheduler/defination.yaml
     git add scheduler/defination.yaml
-    git config user.email &quot;ops@matrix.moe&quot; &amp;&amp; git config user.name &quot;Matrix Ops Bot&quot;
+    git config user.email &quot;<!--email_off-->ops@matrix.moe<!--/email_off-->&quot; &amp;&amp; git config user.name &quot;Matrix Ops Bot&quot;
     git commit -m &quot;update: matrix-scheduler -&gt; ${DOCKER_IMAGE_TAG}&quot; &amp;&amp; git push
   environment:
     name: staging

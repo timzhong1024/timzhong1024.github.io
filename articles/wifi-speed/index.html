@@ -11,7 +11,7 @@
 <meta property="og:title" content="你的 Wi-Fi 实际能跑多快？用 iperf3 测一次">
 <meta property="og:description" content="路由器盒子上的数字、手机的连接速率和拷文件的速度，差在哪儿？">
 <meta property="og:url" content="https://blog.timzhong.top/articles/wifi-speed/">
-<meta property="og:image" content="https://blog.timzhong.top/articles/wifi-speed/cover.svg">
+<meta property="og:image" content="https://blog.timzhong.top/articles/wifi-speed/share.jpg">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -20,7 +20,7 @@
   "headline": "你的 Wi-Fi 实际能跑多快？用 iperf3 测一次",
   "description": "路由器盒子上的数字、手机的连接速率和拷文件的速度，差在哪儿？",
   "inLanguage": "zh-CN",
-  "image": "https://blog.timzhong.top/articles/wifi-speed/cover.svg",
+  "image": "https://blog.timzhong.top/articles/wifi-speed/share.jpg",
   "author": {
     "@type": "Person",
     "@id": "https://blog.timzhong.top/about/#tim",
@@ -54,16 +54,16 @@
 <label>把读数换成每秒多少兆字节：<input type="number" min="0" value="200" style="width:6em;font:inherit" oninput="this.nextElementSibling.value=this.value&amp;&amp;this.validity.valid?this.valueAsNumber/8+' MB/s':'—'" step="any"> Mbit/s ÷ 8 = <output>25 MB/s</output></label>
 <p>真拷文件还要看硬盘和文件共享协议，换算出来的数只能当参考。</p>
 <h2>各个平台怎么填</h2>
-<details open><summary>Windows</summary><p>我当时用的 bat 脚本有两个选项。按 1，填端口号，启动服务端。另一台机器按 2，照提示填服务端地址和相同的端口号。直接用 iperf3.exe 也可以照上面的命令跑。</p><figure><a href="./windows.png"><img loading="lazy" src="./windows.png" alt="Windows 批处理脚本的测速界面"></a></figure></details>
-<details><summary>iOS</summary><p>在<a href="https://apps.apple.com/cn/app/iperf-3-wifi-speed-test/id1462260546">客户端</a>的 Server address 填电脑的 IP，Stream 选 5。</p><figure><a href="./ios-client.png"><img loading="lazy" src="./ios-client.png" alt="iOS 客户端填写服务器地址和并行连接数"></a></figure><p>要让手机当<a href="https://apps.apple.com/cn/app/wifiperf-endpoint/id909661121">服务端</a>，打开应用，另一端连屏幕上显示的地址。</p><figure><a href="./ios-server.png"><img loading="lazy" src="./ios-server.png" alt="iOS 服务端显示的监听地址"></a></figure></details>
-<details><summary>Android</summary><p>在 Magic iPerf 里选 iperf3。做服务端填 <code>-s</code>，然后启动。</p><figure><a href="./android-server.png"><img loading="lazy" src="./android-server.png" alt="Magic iPerf 服务端参数"></a></figure><p>做客户端填 <code>-c 192.168.1.10 -P 5</code>，记得换成自己的服务端地址。</p><figure><a href="./android-client.png"><img loading="lazy" src="./android-client.png" alt="Magic iPerf 客户端五条并行连接的参数"></a></figure></details>
+<details open><summary>Windows</summary><p>我当时用的 bat 脚本有两个选项。按 1，填端口号，启动服务端。另一台机器按 2，照提示填服务端地址和相同的端口号。直接用 iperf3.exe 也可以照上面的命令跑。</p><figure><a href="./windows.png"><img width="971" height="602" loading="lazy" src="./windows.webp" alt="Windows 批处理脚本的测速界面"></a></figure></details>
+<details><summary>iOS</summary><p>在<a href="https://apps.apple.com/cn/app/iperf-3-wifi-speed-test/id1462260546">客户端</a>的 Server address 填电脑的 IP，Stream 选 5。</p><figure><a href="./ios-client.png"><img width="640" height="1136" loading="lazy" src="./ios-client.webp" alt="iOS 客户端填写服务器地址和并行连接数"></a></figure><p>要让手机当<a href="https://apps.apple.com/cn/app/wifiperf-endpoint/id909661121">服务端</a>，打开应用，另一端连屏幕上显示的地址。</p><figure><a href="./ios-server.png"><img width="1136" height="640" loading="lazy" src="./ios-server.webp" alt="iOS 服务端显示的监听地址"></a></figure></details>
+<details><summary>Android</summary><p>在 Magic iPerf 里选 iperf3。做服务端填 <code>-s</code>，然后启动。</p><figure><a href="./android-server.png"><img width="554" height="407" loading="lazy" src="./android-server.webp" alt="Magic iPerf 服务端参数"></a></figure><p>做客户端填 <code>-c 192.168.1.10 -P 5</code>，记得换成自己的服务端地址。</p><figure><a href="./android-client.png"><img width="553" height="445" loading="lazy" src="./android-client.webp" alt="Magic iPerf 客户端五条并行连接的参数"></a></figure></details>
 <details><summary>Linux、OpenWrt 和 macOS</summary><p>按系统选一条安装命令，装完就可以照上面的例子测。</p><pre><code class="language-bash">yum install iperf3
 apt install iperf3
 opkg install iperf3
 brew install iperf3</code></pre></details>
 <h2>iperf3 参数中文速查</h2>
 <p>我把当时的参数说明翻成了中文。点图可以看原尺寸，也可以对照<a href="https://iperf.fr/iperf-doc.php">英文文档</a>。</p>
-<figure><a href="./options-1.png"><img loading="lazy" src="./options-1.png" alt="iperf3 中文参数说明第一页，通用选项"></a></figure><figure><a href="./options-2.png"><img loading="lazy" src="./options-2.png" alt="iperf3 中文参数说明第二页，服务端选项"></a></figure><figure><a href="./options-3.png"><img loading="lazy" src="./options-3.png" alt="iperf3 中文参数说明第三页，客户端选项"></a></figure>
+<figure><a href="./options-1.png"><img width="835" height="660" loading="lazy" src="./options-1.webp" alt="iperf3 中文参数说明第一页，通用选项"></a></figure><figure><a href="./options-2.png"><img width="835" height="197" loading="lazy" src="./options-2.webp" alt="iperf3 中文参数说明第二页，服务端选项"></a></figure><figure><a href="./options-3.png"><img width="939" height="1548" loading="lazy" src="./options-3.webp" alt="iperf3 中文参数说明第三页，客户端选项"></a></figure>
 <p>至于怎么让 Wi-Fi 再跑快一点，留到下回折腾。</p>
 </article></main>
 </html>

@@ -11,7 +11,7 @@
 <meta property="og:title" content="装得进却认不出的网卡：CNVio">
 <meta property="og:description" content="花不到 50 块买了张 AX200，装得进去，开机却找不到。">
 <meta property="og:url" content="https://blog.timzhong.top/articles/cnvio/">
-<meta property="og:image" content="https://blog.timzhong.top/articles/cnvio/cover.svg">
+<meta property="og:image" content="https://blog.timzhong.top/articles/cnvio/share.jpg">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -20,7 +20,7 @@
   "headline": "装得进却认不出的网卡：CNVio",
   "description": "花不到 50 块买了张 AX200，装得进去，开机却找不到。",
   "inLanguage": "zh-CN",
-  "image": "https://blog.timzhong.top/articles/cnvio/cover.svg",
+  "image": "https://blog.timzhong.top/articles/cnvio/share.jpg",
   "author": {
     "@type": "Person",
     "@id": "https://blog.timzhong.top/about/#tim",
@@ -44,7 +44,7 @@
 <p>晚上八点下单，第二天下午五点就到了。我拆开笔记本，发现新卡有两个缺口，旧卡只有一个。心想，都是 M.2，能有啥区别？</p>
 <figure><img src="./cover.svg" width="960" height="540" alt="这两张 M.2 网卡的缺口示意，AX200 两个，AC9462 一个。"></figure>
 <p>装好开机，设备管理器里压根找不到这张卡。我以为没插好，拔出来重装了一遍，还是没有。上网一搜，用同款笔记本的人也碰到了这事。</p>
-<details><summary>对照两张卡的原图</summary><figure><a href="./ax200.png"><img loading="lazy" src="./ax200.png" alt="Intel AX200 的金手指有两个缺口"></a></figure><figure><a href="./ac9462.png"><img loading="lazy" src="./ac9462.png" alt="Intel AC9462 的金手指只有一个缺口"></a></figure></details>
+<details><summary>对照两张卡的原图</summary><figure><a href="./ax200.png"><img width="436" height="485" loading="lazy" src="./ax200.avif" alt="Intel AX200 的金手指有两个缺口"></a></figure><figure><a href="./ac9462.png"><img width="610" height="723" loading="lazy" src="./ac9462.avif" alt="Intel AC9462 的金手指只有一个缺口"></a></figure></details>
 <h2>插得进去，怎么认不出来？</h2>
 <p>旧卡 AC9462 支持 Wi-Fi 5，新卡 AX200 支持 Wi-Fi 6。我买之前光看了这个，漏看了另一行。AC9462 走 CNVio，AX200 的 Wi-Fi 走 PCIe，蓝牙还要走 USB。偏偏我这台笔记本的无线网卡槽只支持 CNVio。</p>
 <p>Intel 把 Wi-Fi 和蓝牙的一部分功能挪进了平台芯片，留下射频等部分做成模块。两边靠 CNVio 通信，省下了无线网卡占用的 PCIe 通道。这样做有机会降低成本和功耗，代价是平台和模块得配套。</p>

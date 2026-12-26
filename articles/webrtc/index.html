@@ -11,7 +11,7 @@
 <meta property="og:title" content="WebRTC 入门">
 <meta property="og:description" content="两台浏览器想直接通话，第一条消息怎么递过去？">
 <meta property="og:url" content="https://blog.timzhong.top/articles/webrtc/">
-<meta property="og:image" content="https://blog.timzhong.top/articles/webrtc/thumbnail.svg">
+<meta property="og:image" content="https://blog.timzhong.top/articles/webrtc/share.jpg">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -20,7 +20,7 @@
   "headline": "WebRTC 入门",
   "description": "两台浏览器想直接通话，第一条消息怎么递过去？",
   "inLanguage": "zh-CN",
-  "image": "https://blog.timzhong.top/articles/webrtc/thumbnail.svg",
+  "image": "https://blog.timzhong.top/articles/webrtc/share.jpg",
   "author": {
     "@type": "Person",
     "@id": "https://blog.timzhong.top/about/#tim",
@@ -106,12 +106,12 @@ a=ssrc:925057533 cname:5uGqECGiizeRCDiO
 <p>谈妥了传什么，还得找路。浏览器把可能用得上的地址、端口和传输协议凑成一条条 ICE candidate，也托信令服务器转交。候选地址可以边找边发，不必等上一封信回完。</p>
 <details open><summary>ICE candidate 示例</summary><pre><code class="language-javascript">candidate: &quot;candidate:2353526612 1 udp 2122260223 192.168.6.2 51053 typ host generation 0 ufrag Q4Ir network-id 2&quot;,
 </code></pre></details>
-<figure><img src="./WebRTC_connection.png" alt="原稿中的连接时序图，双方通过信令服务交换会话描述和候选地址。"><figcaption>当时画的简化时序图。候选地址的交换也可以和协商重叠。</figcaption></figure>
+<figure><img width="1128" height="803" loading="lazy" src="./WebRTC_connection.webp" alt="原稿中的连接时序图，双方通过信令服务交换会话描述和候选地址。"><figcaption>当时画的简化时序图。候选地址的交换也可以和协商重叠。</figcaption></figure>
 <h2>我家的地址，小明用得上吗？</h2>
 <p>我在家里查到的地址，小明家也可能有个一模一样的。两台电脑各躲在一台路由器后面，出门才由 NAT 把内网地址和端口换成外面的地址和端口。</p>
 <p>那就问问外面的服务器，“你看我从哪儿来的？” <a href="https://www.rfc-editor.org/rfc/rfc8489">STUN</a> 能告诉我它看到的地址。麻烦在于，换个收件人，路由器也许就换了个端口。</p>
-<figure><img src="./NAT_pic1.png" alt="同一个内网端口向不同目的地址发包，复用同一公网映射。"><figcaption>第一种情况，去不同地方，出门用的端口一样。</figcaption></figure>
-<figure><img src="./NAT_pic2.png" alt="目的地址变化时，外部映射也跟着变化。"><figcaption>第二种情况，问到的端口未必是小明看到的那个。</figcaption></figure>
+<figure><img width="665" height="765" loading="lazy" src="./NAT_pic1.webp" alt="同一个内网端口向不同目的地址发包，复用同一公网映射。"><figcaption>第一种情况，去不同地方，出门用的端口一样。</figcaption></figure>
+<figure><img width="642" height="732" loading="lazy" src="./NAT_pic2.webp" alt="目的地址变化时，外部映射也跟着变化。"><figcaption>第二种情况，问到的端口未必是小明看到的那个。</figcaption></figure>
 <details><summary>以前常说的四种 NAT，差在哪儿？</summary>
 <p>用老分类打个比方。映射已经建好，全锥形允许任意来源发回数据。地址受限锥形只接受我联系过的 IP，端口受限锥形还要对上端口。对称型则可能连映射本身都随目的地址和端口改变。</p>
 <p>实际排查时，把“出去用哪个端口”和“回来放谁进门”分开看更清楚。</p></details>

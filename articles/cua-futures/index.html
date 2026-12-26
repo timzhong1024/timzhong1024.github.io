@@ -13,7 +13,7 @@
 <meta property="og:title" content="AI 多久看一次屏幕？关于 CUA 的五个问题">
 <meta property="og:description" content="同样是查工厂良率，写 SQL 十秒一步就够了。换成远程桌面，十秒过去，鼠标刚挪到「产品」上。">
 <meta property="og:url" content="https://blog.timzhong.top/articles/cua-futures/">
-<meta property="og:image" content="https://blog.timzhong.top/articles/cua-futures/channels.svg">
+<meta property="og:image" content="https://blog.timzhong.top/articles/cua-futures/share.jpg">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -22,7 +22,7 @@
   "headline": "AI 多久看一次屏幕？关于 CUA 的五个问题",
   "description": "同样是查工厂良率，写 SQL 十秒一步就够了。换成远程桌面，十秒过去，鼠标刚挪到「产品」上。",
   "inLanguage": "zh-CN",
-  "image": "https://blog.timzhong.top/articles/cua-futures/channels.svg",
+  "image": "https://blog.timzhong.top/articles/cua-futures/share.jpg",
   "author": {
     "@type": "Person",
     "@id": "https://blog.timzhong.top/about/#tim",
@@ -58,7 +58,7 @@
 <figure><img src="./channels.svg" width="800" height="450" alt="同一张工单的三个入口。界面按坐标点击，无障碍树按角色定位，业务接口直接创建工单。"><figcaption>同一个意图，可以在三个地方动手。越往下，越容易说清楚自己改了什么。</figcaption></figure>
 <p>无障碍接口替我们补了一部分。屏幕阅读器要把按钮读给人听，应用就得告诉它，控件是什么，叫什么，能不能按。Agent 也可以读这棵无障碍树（A11y Tree）。窗口挪了，坐标变了，名字往往还在。</p>
 <p>网页还有 DOM。一个「×」从标签里看只是个字符，写上 aria-label=&quot;Close dialog&quot;，按无障碍名称就能找到它。Playwright 可以这样填表。</p>
-<pre><code class="language-javascript">await page.getByRole(&quot;textbox&quot;, { name: &quot;Email&quot; }).fill(&quot;user@example.com&quot;);
+<pre><code class="language-javascript">await page.getByRole(&quot;textbox&quot;, { name: &quot;Email&quot; }).fill(&quot;<!--email_off-->user@example.com<!--/email_off-->&quot;);
 await page.getByRole(&quot;button&quot;, { name: &quot;Submit&quot; }).click();</code></pre>
 <p>现在，程序跑完了，工单建好了吗？</p>
 <p>要是浏览器发出去的请求被拒绝，返回 403，页面右下角闪了一下提示，你碰巧没截到那一帧，光看前后两张图很难说。通过 Chrome DevTools Protocol（CDP）查网络请求，就多了一份证据。要是服务端已经写入，前端渲染时抛了异常，再点一次还可能多建一张。</p>
