@@ -51,7 +51,7 @@
 
 ### Pages 缓存与压缩
 
-HTML、CSS 和脚本沿用 Pages 默认的 ETag 重新验证。图片缓存 7 天，替换已发布的图片时使用新文件名并同步引用。首屏主图可标记 `fetchpriority="high"`，每页最多一张。不要全站设置 `no-transform`，以免关闭传输压缩。代码示例中的邮箱用 `<!--email_off-->user@example.com<!--/email_off-->` 局部保护，发布后核对显示和复制结果。
+全站（含图片）使用 `Cache-Control: public, max-age=0, must-revalidate`，由浏览器用 ETag 重新验证。优先控制传输体积，保持短缓存策略。首屏主图可标记 `fetchpriority="high"`，每页最多一张。不要全站设置 `no-transform`，以免关闭传输压缩。代码示例中的邮箱用 `<!--email_off-->user@example.com<!--/email_off-->` 局部保护，发布后核对显示和复制结果。
 
 ## 代码块
 
