@@ -3,9 +3,38 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>从安卓看 Linux 内核的 CPU 调速器 · Field Notes</title>
+<link rel="canonical" href="https://blog.timzhong.top/articles/cpu-governor/">
+<meta name="author" content="Tim Zhong">
+<meta name="description" content="在 LineageOS 上调 CPU 频率，看看打开应用的那一刻发生了什么。">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Field Notes">
+<meta property="og:title" content="从安卓看 Linux 内核的 CPU 调速器">
+<meta property="og:description" content="在 LineageOS 上调 CPU 频率，看看打开应用的那一刻发生了什么。">
+<meta property="og:url" content="https://blog.timzhong.top/articles/cpu-governor/">
+<meta property="og:image" content="https://blog.timzhong.top/articles/cpu-governor/cover.svg">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "url": "https://blog.timzhong.top/articles/cpu-governor/",
+  "headline": "从安卓看 Linux 内核的 CPU 调速器",
+  "description": "在 LineageOS 上调 CPU 频率，看看打开应用的那一刻发生了什么。",
+  "inLanguage": "zh-CN",
+  "image": "https://blog.timzhong.top/articles/cpu-governor/cover.svg",
+  "author": {
+    "@type": "Person",
+    "@id": "https://blog.timzhong.top/about/#tim",
+    "url": "https://blog.timzhong.top/about/",
+    "name": "Tim Zhong",
+    "sameAs": "https://github.com/timzhong1024"
+  },
+  "datePublished": "2019-10-19",
+  "dateModified": "2026-12-26"
+}
+</script>
 <link rel="stylesheet" href="../../assets/site.css">
 <script defer data-manual src="../../assets/code.js"></script>
-<header><a href="../../">← Field Notes</a></header>
+<header class="edition"><a href="../../">← Field Notes</a><span class="site-links"><a href="../../about/">Tim Zhong</a></span></header>
 <style>article{overflow-wrap:anywhere}summary{cursor:pointer}figure img{display:block;margin:auto}details{margin:1em 0}</style>
 <main><article>
 <header>

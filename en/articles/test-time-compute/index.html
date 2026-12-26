@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test-Time Compute: The Cost of Thinking · Field Notes</title>
+<link rel="canonical" href="https://blog.timzhong.top/en/articles/test-time-compute/">
+<link rel="alternate" hreflang="zh-CN" href="https://blog.timzhong.top/articles/test-time-compute/">
+<link rel="alternate" hreflang="en" href="https://blog.timzhong.top/en/articles/test-time-compute/">
+<meta name="author" content="Tim Zhong">
+<meta name="description" content="It’s 6:59 p.m. The tests need to start at seven. I picked Max. Should the model spend another two minutes thinking?">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Field Notes">
+<meta property="og:title" content="Test-Time Compute: The Cost of Thinking">
+<meta property="og:description" content="It’s 6:59 p.m. The tests need to start at seven. I picked Max. Should the model spend another two minutes thinking?">
+<meta property="og:url" content="https://blog.timzhong.top/en/articles/test-time-compute/">
+<meta property="og:image" content="https://blog.timzhong.top/articles/test-time-compute/cover.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "url": "https://blog.timzhong.top/en/articles/test-time-compute/",
+  "headline": "Test-Time Compute: The Cost of Thinking",
+  "description": "It’s 6:59 p.m. The tests need to start at seven. I picked Max. Should the model spend another two minutes thinking?",
+  "inLanguage": "en",
+  "author": {
+    "@type": "Person",
+    "@id": "https://blog.timzhong.top/about/#tim",
+    "name": "Tim Zhong",
+    "url": "https://blog.timzhong.top/about/",
+    "sameAs": "https://github.com/timzhong1024"
+  },
+  "image": "https://blog.timzhong.top/articles/test-time-compute/cover.png",
+  "datePublished": "2026-12-27",
+  "dateModified": "2026-12-27"
+}
+</script>
+<link rel="stylesheet" href="../../../assets/site.css">
+<link rel="stylesheet" href="../../../articles/test-time-compute/essay.css">
+<script defer src="../../../articles/test-time-compute/lab.js"></script>
+<script defer src="../../../articles/test-time-compute/go.js?v=9"></script>
+<header class="edition"><a href="../../">← Field Notes</a><span class="site-links"><a href="../../../articles/test-time-compute/" lang="zh-CN">中文</a><a href="../../../about/">Tim Zhong</a></span></header>
+<main><article>
+<header>Original · <time datetime="2026-12-26">December 26, 2026</time><br>English edition · <time datetime="2026-12-27">December 27, 2026</time>
+<h1>Test-Time Compute: The Cost of Thinking</h1></header>
+<p>My favorite <a href="https://x265.readthedocs.io/en/master/presets.html">x265 preset</a> is the last one. It’s called <em>placebo</em>.</p>
+<p>I thought of it again the other day, hovering over Max in Codex.</p>
+<figure><img src="../../../articles/test-time-compute/cover.png" width="1440" height="810" alt="Orange paths split and rejoin among blue grids of computation."></figure>
+<p>Give a video encoder two more hours and I can open the file properties to see how many bytes I saved. Give a model two more minutes and what did I buy?</p>
+<p>Say I owe someone four load test reports by nine tomorrow morning. Each test ties up one machine for six hours. I have two machines. How much earlier could I finish if I rented a third?</p>
+<p>Three tests would finish together. One would still take another six hours.</p>
+<p><strong>The third machine saves me zero minutes. The few seconds I spent thinking about it save me the rental.</strong></p>
+<h2 id="token">What an extra step buys</h2>
+<p>Test-time compute is the work a model does once it has the question. I think of the useful part as a thought experiment. I can watch a machine sit idle for six hours without ever renting it.</p>
+<p>Nothing in that little calculation was hard. I knew a machine can only run one test at a time. I knew how long a test takes. What I needed was to put those facts together for a particular evening.</p>
+<p>A language model can do some of this by writing things down. Once it writes “one test left,” the next step can use those words. Each new token takes another pass through the model. A longer scratchpad costs both time and memory.</p>
+<p>There’s another place to spend the same effort. Pass an internal representation through the same block again before choosing a word. The weights can stay fixed while the activations change. You pay for another round of computation even if the scratchpad stays blank.</p>
+<details><summary>How would you teach a model to stop?</summary>
+<p>One way is to put a price per token in the instructions. Run the same problem several times, check each answer, then subtract the cost of the tokens from its score. At a high price, a check that rarely catches anything gets expensive. At a low price, it may earn its keep.</p>
+<p>Counting tokens is easy. The time I spend waiting also depends on the hardware, the queue and whatever the model decided to run. That gap helps explain why I get an effort menu when what I have is a deadline. <a href="https://thinkingmachines.ai/news/introducing-inkling/">Inkling describes a training setup with token prices.</a></p>
+</details>
+<h2 id="go">Where would you spend the next visit?</h2>
+<p>Go gives us a luxury we rarely have outside a board game. We know exactly what will happen if we play a stone. We can still spend a lifetime getting better at deciding where to put it.</p>
+<p>In the first game against AlphaGo in Wuzhen, Ke Jie played Black at E3 on move 55. I stopped the game there and asked KataGo for White’s reply.</p>
+<figure id="stones" class="wide"><div class="lab"></div><figcaption>Keep Black at A (E3). Try 16, 128 and 512 visits, then step forward once. Which reply did AlphaGo play?</figcaption></figure>
+<p>At 16 visits KataGo chose H2. At 128 it switched to B12. At 512 it chose G2, the move AlphaGo played. The estimate of Black’s chances went from 13.1% to 10.3% and back up to 12.0%.</p>
+<p>Try D (C8). White’s first move stays D8 at all three budgets. You can spend thirty-two times as much and give the same answer.</p>
+<p><a href="#stones">Link to this experiment</a> · <a download href="../../../articles/test-time-compute/katago.csv">Download all 12 runs (CSV)</a></p>
+<details id="katago-method"><summary>Position, model and search settings</summary>
+<p>Replay the first 54 moves of the <a href="https://github.com/akitaonrails/frank_go/blob/main/data/games/famous/2017-alphago-ke-jie-game-1.sgf">game record</a>. Try E3, G9, Q9 and C8 separately. I used <a href="https://github.com/lightvector/KataGo">KataGo</a> 1.19.0 with b18c384nbt-s9996604416, Chinese rules, 7.5 komi and four search threads. Each percentage refers to Black after move 55, even as you step through the continuation.</p>
+<p>At E3 with a budget of 128, the search finished 131 visits. One evaluated the root. Of the remaining 130, B12 got 51, H2 got 48 and G2 got 26. Five went elsewhere.</p>
+</details>
+<p>I can tell the engine how much I’m willing to spend. Where to spend visit seventeen depends on what it saw in the first sixteen.</p>
+<h2 id="memory">Paying once</h2>
+<p>If the same work keeps turning up, I’d like to keep some of it. <a href="https://arxiv.org/abs/2601.07372">DeepSeek’s Engram</a> learns a table of short token patterns during training. A familiar sequence like “by the way” can retrieve a representation early in the network. The surrounding context helps decide how much of it to use.</p>
+<p>“By the way, I called him.” Now try “I could tell by the way he walked.” Same three words. You can look them up once you see them. You still have to read the sentence.</p>
+<p>The economics change with the number of questions. A second saved on every request adds up to years of compute across a hundred million requests. For a proof nobody has ever tried, I’d happily give the model the afternoon.</p>
+<h2 id="measure">What a thermometer buys</h2>
+<p>Suppose a model knows exactly how my cup cools in a room at 20 °C. I poured water somewhere between 70 and 90 °C. Tell me as soon as it drops below 60.</p>
+<p>At the cool end it takes just over eleven minutes. At the hot end it takes nearly twenty-eight. A perfect forecast for both cups still leaves me wondering which one is on my desk.</p>
+<figure>
+<label for="minutes">Minutes since pouring</label>
+<input id="minutes" type="range" min="0" max="35" value="20" style="display:block;width:100%;margin:0">
+<output for="minutes" id="range">20 min · 53.5–66.9 °C</output>
+<figcaption>Slide to minute 28. When can you put the thermometer away?</figcaption>
+</figure>
+<script>
+const minutes = document.querySelector('#minutes');
+function forecast() {
+  const t = minutes.valueAsNumber;
+  const temperature = start => 20 + (start - 20) * Math.exp(-t / 50);
+  document.querySelector('#range').textContent = t + ' min · ' + temperature(70).toFixed(2) + '–' + temperature(90).toFixed(2) + ' °C' + (temperature(90) < 60 ? ' · Both below 60 °C' : '');
+}
+minutes.oninput = forecast;
+forecast();
+</script>
+<p>At twenty minutes I’d take a reading. If all you want to know is whether the water will be cool enough in half an hour, the hottest possible cup will be down to 58.4 °C. That forecast saved us a measurement.</p>
+<details><summary>Cooling model</summary><p>Every 50 minutes the difference between the water and the room falls to 1/e of its previous value. The upper curve is <code>20 + 70 × exp(−minutes / 50)</code>.</p></details>
+<h2 id="clock">6:59 p.m.</h2>
+<p>Back to the four tests. Allow two hours to check the results. The last batch has to start by 1 a.m. The first has to start by seven tonight.</p>
+<p>It’s 6:59. I picked Max. Should the model spend another two minutes thinking?</p>
+<p>One word in last week’s report bothers me. The tests took six hours <em>on average</em>.</p>
+<p>Suppose one took twelve hours and the other three took four each. Start the long one first and the other machine can run all three short ones alongside it. Start with two short ones and the long one won’t finish until hour sixteen.</p>
+<p>Two minutes looking through last week’s logs could save four hours. If every run really takes six hours, those two minutes cost me the deadline.</p>
+<h2 id="ending">Who gets to decide?</h2>
+<p>Every time I hesitate between Low and Max, I’m doing a piece of the model’s job. I’m trying to guess what the next minute of thought is worth.</p>
+<p>It might save a night on a lab instrument, a vial of reagent or an afternoon for several hundred survey participants. Sometimes a single measurement saves a night of thinking.</p>
+<p>I’d like to replace that menu with one sentence.</p>
+<blockquote>Have it ready by nine tomorrow. You can spend up to $500. Ask before you take up anyone else’s time.</blockquote>
+<p>I know what I’m willing to pay. I’d like the model to be better than I am at deciding where the next minute goes.</p>
+</article></main>
+</html>

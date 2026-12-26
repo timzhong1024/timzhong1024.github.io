@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Often Does an AI Look at the Screen? · Field Notes</title>
+<link rel="canonical" href="https://blog.timzhong.top/en/articles/cua-futures/">
+<link rel="alternate" hreflang="zh-CN" href="https://blog.timzhong.top/articles/cua-futures/">
+<link rel="alternate" hreflang="en" href="https://blog.timzhong.top/en/articles/cua-futures/">
+<meta name="author" content="Tim Zhong">
+<meta name="description" content="Ten seconds is plenty of time to write a query. On a remote desktop the cursor has just reached the first menu.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Field Notes">
+<meta property="og:title" content="How Often Does an AI Look at the Screen?">
+<meta property="og:description" content="Ten seconds is plenty of time to write a query. On a remote desktop the cursor has just reached the first menu.">
+<meta property="og:url" content="https://blog.timzhong.top/en/articles/cua-futures/">
+<meta property="og:image" content="https://blog.timzhong.top/en/articles/cua-futures/channels.svg">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "url": "https://blog.timzhong.top/en/articles/cua-futures/",
+  "headline": "How Often Does an AI Look at the Screen?",
+  "description": "Ten seconds is plenty of time to write a query. On a remote desktop the cursor has just reached the first menu.",
+  "inLanguage": "en",
+  "author": {
+    "@type": "Person",
+    "@id": "https://blog.timzhong.top/about/#tim",
+    "name": "Tim Zhong",
+    "url": "https://blog.timzhong.top/about/",
+    "sameAs": "https://github.com/timzhong1024"
+  },
+  "image": "https://blog.timzhong.top/en/articles/cua-futures/channels.svg",
+  "datePublished": "2026-12-27",
+  "dateModified": "2026-12-27"
+}
+</script>
+<link rel="stylesheet" href="../../../assets/site.css">
+<link rel="stylesheet" href="../../../articles/cua-futures/essay.css">
+<script defer src="../../../articles/cua-futures/essay.js?v=2"></script>
+<header class="edition"><a href="../../">← Field Notes</a><span class="site-links"><a href="../../../articles/cua-futures/" lang="zh-CN">中文</a><a href="../../../about/">Tim Zhong</a></span></header>
+<main><article>
+<header>Original · <time datetime="2026-06-29">June 29, 2026</time><br>English edition · <time datetime="2026-12-27">December 27, 2026</time>
+<h1>How Often Does an AI Look at the Screen?</h1></header>
+<p>Somebody in a meeting asks how the LA plant’s yield has been lately.</p>
+<p>Give a model database access and I’d be happy if it took ten seconds per step. By the time it writes the SQL and plots the result we’ll probably still be on the subject.</p>
+<p>Take away the database login. Give it a remote Windows desktop running the reporting software everyone at the plant uses. Same data, same question. Ten seconds later the pointer has just reached Products.</p>
+<p>That’s what got me interested in computer use agents. How does the same model get so clumsy when all I’ve done is change the interface?</p>
+<h2 id="channels"><small>01</small>Did the click work?</h2>
+<p>A screenshot gives me a blue rectangle with the word Submit on it. I still have to work out where the button ends and whether a dialog is covering it. An accessibility tree can give me a button by name. If the window moves, the name usually survives.</p>
+<figure><img src="./channels.svg" width="800" height="450" alt="A pointer at screen coordinates, a button named Submit and an API call returning ticket INC-1042."><figcaption>Three ways to file the same ticket. Only one hands back a ticket number directly.</figcaption></figure>
+<p>Suppose the click worked. Do we have a ticket?</p>
+<p>The server could have rejected the request. A warning flashed in the corner between screenshots. Or the write succeeded and the page crashed while drawing the receipt. Click again and we might have two tickets.</p>
+<p>I’d click by name, look for a ticket number in the network response, then fetch the ticket by ID. If the question was whether a customer saw the receipt, I’d still have to look at the screen.</p>
+<details><summary>What if all I have is a mouse?</summary>
+<p>A relative mouse can report that the left button is down and it moved twelve units right and three up. The final pointer position also depends on where it started and how the system accelerates it. I need another look to correct the move. For a keyboard, the unknown is which window has focus.</p>
+<p><a href="https://playwright.dev/docs/locators">Playwright locators</a> · <a href="https://chromedevtools.github.io/devtools-protocol/tot/Network/">Chrome network events</a></p>
+</details>
+<h2 id="frequency"><small>02</small>How fast is the loop?</h2>
+<p>A remote desktop can send sixty frames a second. If the model changes its mind once every ten seconds in response to what it sees, the feedback loop runs at 0.1 Hz.</p>
+<p>Try the five rates below. Each tick is another chance to correct a mistake. These are my guesses about what I’d be willing to do at each speed.</p>
+<figure id="dial">
+<div class="plot">
+<div><strong id="rate">3 Hz</strong><span id="period">333 ms per step</span></div>
+<svg viewBox="0 0 600 126" aria-hidden="true"><path stroke="#607981" d="M0 108H600"/><path id="ticks" stroke="#87ddc3" stroke-width="3" d="M10 20V108 M210 20V108 M410 20V108"/></svg>
+<div><span>0 s</span><span id="scale">1 s</span></div>
+</div>
+<div class="controls" hidden>
+<input aria-label="Feedback rate in hertz" type="range" min="0" max="4" step="1" value="2">
+<div class="marks"><button>0.1<span>SQL</span></button><button>1<span>Tool</span></button><button>3<span>Form</span></button><button>10<span>Drag</span></button><button>30<span>Sensor</span></button></div>
+</div>
+<figcaption aria-live="polite" id="scenario">Forms · Check focus, type a value, read it back.</figcaption>
+</figure>
+<p>At one step a second I’d stick around to ask which line slipped most, then ask for a breakdown by shift. With a tool that takes a plant and a date range, that’s a conversation.</p>
+<p>On the old reporting screen the model has to open the menu, find the plant, check the focus, enter a date and read it back. At three steps a second I can imagine sitting through that.</p>
+<p>Dragging a file to a folder below the fold is a different problem. The list starts scrolling as the pointer nears the bottom. The target moves while I’m aiming at it. At ten corrections a second I’d try it. At thirty I start wondering what else we could control if we replaced the screenshot with a sensor reading.</p>
+<p>A faster loop also gives an agent more time to do damage before I reach the stop button.</p>
+<h2 id="memory"><small>03</small>What should it forget?</h2>
+<p>Open the first request and approve it. Then look at the first row again.</p>
+<figure id="approval">
+<div class="plot">
+<div><span>Approval queue</span><strong id="step">01 / 04</strong></div>
+<div id="mock"><div>Pending</div><div class="selected">#123　LA plant</div><div>#124　LA warehouse</div></div>
+</div>
+<div class="actions" hidden><button id="back">Back</button><button id="next">Open request →</button></div>
+<figcaption aria-live="polite" id="state">Row one points to #123. Watch it after the refresh.</figcaption>
+</figure>
+<p>I want a permanent record that the agent approved #123. I want it to forget where #123 was almost immediately.</p>
+<p>Those two facts came from the same screenshot. How long should I keep it? I’d save the whole thing for an audit and stop using the coordinates as soon as the list refreshed.</p>
+<h2 id="adas"><small>04</small>What could we borrow from driving?</h2>
+<p>A navigation system knows about an exit two miles ahead. That’s a good reason to change lanes on a perfectly clear stretch of road.</p>
+<p>Imagine a ticket list that only goes back three months. To find last year’s ticket you need to look up an archive number in another system, then come back and search by ID. No amount of staring at the Next button will tell you that.</p>
+<p>I’d put that detour on the map. I’d also mark the last point where we knew for sure what had been saved. After ninety-nine uneventful clicks, the agent hands me the mouse. The one thing I need to know is whether it’s safe to click again.</p>
+<h2 id="organization"><small>05</small>Who can delete an exception?</h2>
+<p>It’s the night before a customer signs off. Could we add one extra confirmation dialog, just for them?</p>
+<p>I probably would.</p>
+<p>A year later three customers have three versions of the approval flow. Each has an owner. Each team knows whom to call when it breaks. Merge the flows tonight and all three customers need to run their tests again. Guess who gets the call if it goes wrong.</p>
+<p>A code review can get that <code>if</code> moved to another file. To delete it, somebody may have to renegotiate a contract.</p>
+<p>I’d keep the customer’s field names and dialogs at the edges. In the middle I need to know whether three windows refer to the same ticket. Otherwise three adapters might each retry the same submission.</p>
+<p>Some differences deserve to stay. “Submitted” and “posted to the ledger” are different events, however tidy a single Done state might look.</p>
+<p>Earlier I wanted a way to retire a screenshot once it stopped being useful. I’d like the same for a requirement somebody wrote five years ago. The difference is that a screenshot won’t call to complain.</p>
+<p>When that extra dialog finally outlives its purpose, who gets to take it out?</p>
+<footer>Adapted from <a href="https://github.com/timzhong1024/cua-futures-essays/tree/24f0e3b2368f79b55a148f8b555b1d97e9dbcbcf">my five original essays on computer use</a>.</footer>
+</article></main>
+</html>

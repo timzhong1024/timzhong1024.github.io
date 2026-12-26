@@ -173,3 +173,12 @@ pre .token:is(.keyword, .operator, .atrule, .builtin) { color: var(--keyword); }
 pre .token:is(.function, .property, .key, .class-name) { color: var(--name); }
 pre .token:is(.string, .char, .regex) { color: var(--value); }
 pre .token:is(.boolean, .constant, .number, .variable) { color: var(--literal); }
+
+/* 作者与语言入口 */
+.site-links, .edition { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.edition { justify-content: space-between; }
+.site-links a, .edition a { display: inline-flex; align-items: center; min-height: 44px; }
+@media (max-width: 410px) {
+  .home > header { flex-wrap: wrap; gap: .25rem .75rem; }
+  .site-links { gap: .75rem; font-size: .875rem; }
+}

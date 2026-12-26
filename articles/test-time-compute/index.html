@@ -3,13 +3,45 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Test-Time Compute：思考的代价 · Field Notes</title>
+<link rel="canonical" href="https://blog.timzhong.top/articles/test-time-compute/">
+<link rel="alternate" hreflang="zh-CN" href="https://blog.timzhong.top/articles/test-time-compute/">
+<link rel="alternate" hreflang="en" href="https://blog.timzhong.top/en/articles/test-time-compute/">
+<meta name="author" content="Tim Zhong">
+<meta name="description" content="每次在 Low 和 Max 之间犹豫，我其实都在替模型算一笔账。这道题，多想一分钟，值不值？">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Field Notes">
+<meta property="og:title" content="Test-Time Compute：思考的代价">
+<meta property="og:description" content="每次在 Low 和 Max 之间犹豫，我其实都在替模型算一笔账。这道题，多想一分钟，值不值？">
+<meta property="og:url" content="https://blog.timzhong.top/articles/test-time-compute/">
+<meta property="og:image" content="https://blog.timzhong.top/articles/test-time-compute/cover.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "url": "https://blog.timzhong.top/articles/test-time-compute/",
+  "headline": "Test-Time Compute：思考的代价",
+  "description": "每次在 Low 和 Max 之间犹豫，我其实都在替模型算一笔账。这道题，多想一分钟，值不值？",
+  "inLanguage": "zh-CN",
+  "image": "https://blog.timzhong.top/articles/test-time-compute/cover.png",
+  "author": {
+    "@type": "Person",
+    "@id": "https://blog.timzhong.top/about/#tim",
+    "url": "https://blog.timzhong.top/about/",
+    "name": "Tim Zhong",
+    "sameAs": "https://github.com/timzhong1024"
+  },
+  "datePublished": "2026-12-26",
+  "dateModified": "2026-12-27"
+}
+</script>
 <link rel="stylesheet" href="../../assets/site.css">
 <link rel="stylesheet" href="./essay.css?v=28">
-<script defer src="./essay.js?v=26"></script>
-<script defer src="./go.js?v=8"></script>
+<script defer src="./lab.js"></script>
+<script defer src="./essay.js?v=27"></script>
+<script defer src="./go.js?v=9"></script>
 <script defer src="./space.js?v=24"></script>
 <script defer src="./agents.js?v=3"></script>
-<header><a href="../../">← Field Notes</a></header>
+<header class="edition"><a href="../../">← Field Notes</a><span class="site-links"><a href="../../en/articles/test-time-compute/" lang="en">English</a><a href="../../about/">Tim Zhong</a></span></header>
 <main><article>
 <header><time datetime="2026-12-26">2026 年 12 月 26 日</time>
 <h1>Test-Time Compute<span><i>：</i>思考的代价</span></h1></header>
@@ -129,7 +161,8 @@
 <figure id="stones" class="wide"><div class="lab"></div><figcaption>选 A（E3），依次点 16、128、512。白棋的下一手变了吗？</figcaption></figure>
 <p>同一个 E3，预算给到 16，KataGo 选 H2。加到 128，改选 B12。给到 512，又改成了实战里 AlphaGo 下的 G2。</p>
 <p>我在菜单上选 High，只能告诉模型我愿意等。至于第 17 次搜索该花在哪里，得看前 16 次算出了什么。</p>
-<details><summary>这些胜率和搜索次数是怎么来的？</summary>
+<p><a href="#stones">棋盘实验永久链接</a> · <a download href="./katago.csv">下载 12 组搜索结果（CSV）</a></p>
+<details id="katago-method"><summary>这些胜率和搜索次数是怎么来的？</summary>
 <p>按<a href="https://github.com/akitaonrails/frank_go/blob/main/data/games/famous/2017-alphago-ke-jie-game-1.sgf">乌镇首局棋谱</a>复原前 54 手，分别摆上四个黑棋候选点，用 <a href="https://github.com/lightvector/KataGo">KataGo</a> 1.19.0 重新分析。中国规则，贴 7.5 目，模型为 b18c384nbt-s9996604416。胜率从黑棋一方看，固定在第 55 手落子后。</p>
 <p>以 E3 为例，四个线程并行搜索，预算设成 128 时，白棋应手实际分到了 130 次访问。B12、H2 和 G2 分走 125 次，其他走法一共 5 次。</p></details>
 <details><summary>没下出来的棋，训练时还能用吗？</summary>

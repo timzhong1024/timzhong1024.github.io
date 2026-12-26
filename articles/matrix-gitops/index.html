@@ -3,9 +3,38 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matrix GitOps：把部署从 CI 交给 Argo CD · Field Notes</title>
+<link rel="canonical" href="https://blog.timzhong.top/articles/matrix-gitops/">
+<meta name="author" content="Tim Zhong">
+<meta name="description" content="原来 CI 直接改集群。后来让它只改 Git，部署交给 Argo CD。">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Field Notes">
+<meta property="og:title" content="Matrix GitOps：把部署从 CI 交给 Argo CD">
+<meta property="og:description" content="原来 CI 直接改集群。后来让它只改 Git，部署交给 Argo CD。">
+<meta property="og:url" content="https://blog.timzhong.top/articles/matrix-gitops/">
+<meta property="og:image" content="https://blog.timzhong.top/articles/matrix-gitops/thumbnail.svg">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "url": "https://blog.timzhong.top/articles/matrix-gitops/",
+  "headline": "Matrix GitOps：把部署从 CI 交给 Argo CD",
+  "description": "原来 CI 直接改集群。后来让它只改 Git，部署交给 Argo CD。",
+  "inLanguage": "zh-CN",
+  "image": "https://blog.timzhong.top/articles/matrix-gitops/thumbnail.svg",
+  "author": {
+    "@type": "Person",
+    "@id": "https://blog.timzhong.top/about/#tim",
+    "url": "https://blog.timzhong.top/about/",
+    "name": "Tim Zhong",
+    "sameAs": "https://github.com/timzhong1024"
+  },
+  "datePublished": "2021-03-09",
+  "dateModified": "2026-12-26"
+}
+</script>
 <link rel="stylesheet" href="../../assets/site.css">
 <script defer data-manual src="../../assets/code.js"></script>
-<header><a href="../../">← Field Notes</a></header>
+<header class="edition"><a href="../../">← Field Notes</a><span class="site-links"><a href="../../about/">Tim Zhong</a></span></header>
 <style>article{overflow-wrap:anywhere}summary{cursor:pointer;font-weight:600}details{margin:1em 0;padding:.7em 0;border-block:1px solid var(--rule)}h3,h4,h5{font-size:1.08em;font-weight:600}</style>
 <main><article>
 <header>
