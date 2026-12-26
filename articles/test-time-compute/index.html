@@ -48,20 +48,20 @@
 
 <h3 id="effort">Low、Medium、High</h3>
 <p>这道口算题，多写八步也只得一分。换一道容易出错的题，花点时间验算，兴许能把丢掉的一分捡回来。</p>
-<p>训练模型时，可以给答对的题加分，再按草稿长度扣一点分。扣得越多，越得挑值得验的题。这就是长度惩罚。</p>
-
-<p>让模型自己选。猜一个答案，花 100 个 token。写草稿，花 400 个。再验一遍，总共花 800 个。要是草稿纸涨价呢？</p>
-
+<p>怎么教同一个模型，有时快点答，有时多想想？<a href="https://thinkingmachines.ai/news/introducing-inkling/">Inkling</a> 用了一种很直观的办法。训练时，先在指令里告诉模型这道题用哪个档位，再按档位给每个 token 定价。</p>
+<p>拿下面的小游戏试试。答对得一分，每写一个 token 都要扣一点纸钱，这就是长度惩罚。猜一个答案用 100 个 token，写草稿用 400 个，连验算一起要 800 个。</p>
 <figure id="train"><div class="lab"></div><figcaption>先点「试做 200 题」，把「百 token 价」从 0.03 调到 0.06，再做一批。看看「验」这一栏怎么变。</figcaption></figure>
 <details><summary>纸价涨一倍，为什么会影响验算？</summary>
 <p>答对一题得一分。按图里的默认难度，100 道题写完草稿就交卷，平均能对 71 道。多验一遍，能对 89 道左右。</p>
 <p>验算这 100 道题得多写四万个 token，平均能多拿 18.7 分。纸钱只要 12 分，值得。纸钱涨到 24 分，照样能多做对那些题，总分却低了。</p>
 </details>
-<p>可同样是等十五秒，补全一行代码，我可能早就敲完了。决定要不要租机器，我很乐意等它验一遍。</p>
+<p>假设 High 用便宜的纸，Low 用贵的纸。同样一百道题，题题验算，平均下来 High 能多赚 6.7 分，Low 反倒亏了 5.3 分。每做完一批题，就按得分调整模型。下次遇到类似的题，看到 High，它更倾向于验算，看到 Low，就更倾向于直接交卷。这就是强化学习。</p>
+<p>这样练出来，选 High 也用不着规定模型必须写满多少字。</p>
+<p>既然我在意的是等多久、花多少钱，为什么绕一圈，先教它省纸？</p>
+<p>草稿一交，数一遍就知道用了多少个 token。可同一份草稿，换台机器，生成时间就变了。让模型跑一次压测，发出去的命令只有一行，接下来却要付六个小时的机器租金。</p>
+<p>我猜这也是推理档位先流行起来的一个原因。训练时容易给每一步标价，产品上只要给我几个选项。至于这道题值得等多久、花多少钱，还得我自己估。</p>
 
-<p>Low、Medium、High 让我在开工前把这点差别告诉模型。提前知道时间紧，它可以只试一种解法，留点时间验算。等到最后一秒再收卷，可能三种解法都只写了个开头。</p>
-
-<details><summary>从推理档位到时间预算，产品里有哪些尝试？</summary>
+<details open><summary>从推理档位到时间预算，产品里有哪些尝试？</summary>
 <ol id="history" aria-label="推理预算的演变">
 <li data-company="OpenAI"><time datetime="2024-09">2024.09</time><div><b>OpenAI</b> <a href="https://openai.com/index/learning-to-reason-with-llms/">o1-preview</a><div>让模型先写草稿。公布 AIME 成绩时，还列了多次作答再投票的结果。</div></div></li>
 <li data-company="OpenAI"><time datetime="2024-12">2024.12</time><div><b>OpenAI</b> <a href="https://openai.com/index/o1-and-new-tools-for-developers/">o1 API</a><div>加入 <code>reasoning_effort</code>，开发者可以调思考投入。</div></div></li>
@@ -80,11 +80,9 @@
 </details>
 <details><summary>模型怎么认出 High？从提示词、Juice 到训练</summary>
 <p>选了 High，模型收到的可以是一行字。比如 gpt-oss 的<a href="https://developers.openai.com/cookbook/articles/openai-harmony">公开模板</a>会在系统消息里写上 <code>Reasoning: high</code>。也可以是一个数字。在一组 <a href="https://adityaramabadran.com/writing/2026/08/21/juice-numbers-and-reasoning-effort/">GPT-5.6 Luna 的测试</a>里，Low、Medium、High、xhigh 四档，模型报出的 Juice 分别是 8、16、48、128。</p>
-<p>怎么让这几个数字有用？拿长度惩罚举个例子，同一批题出两遍。题头写 8，每写一步扣分多，验算要亏分。写 48，每步扣分减半，验算又划算了。这样练上许多轮，模型就有机会学会看着预算安排草稿。</p>
-
 <p><a href="https://adityaramabadran.com/writing/2026/08/21/juice-numbers-and-reasoning-effort/">这组测试</a>让模型反复做同一种计算，给它一个一直往下算的理由。在 High 档，平均每点 Juice 大约对应一千个推理 token。按这个比例去算 Low 和 Medium 就对不上了。即使是同一道题，xhigh 有时也比 High 先停。</p>
 <details><summary>哪些训练方法已经公开？</summary>
-<p>上面的 8 和 48 借用了实测读数，纸价是举例。公开采用类似做法的有 <a href="https://thinkingmachines.ai/news/introducing-inkling/">Inkling</a>。训练时，每个样本的系统消息里会指定档位，每个 token 的成本也跟着变。于是同一套权重能学会按档位调节思考长度。</p>
+<p>Inkling 把每个 token 的成本计入训练得分。这样按输出长度扣分，叫长度惩罚。上面游戏里的两种纸价是我设的。</p>
 <p><a href="https://arxiv.org/abs/2501.12948">DeepSeek-R1-Zero</a> 训练时，模型逐渐学会用更长的草稿解题。<a href="https://ai.meta.com/blog/introducing-model-meta-superintelligence-labs/">Muse Spark</a> 的实验还观察到，加入长度惩罚后，模型能把已经会做的题写短，把省下来的计算花到更难的题上。</p>
 <p>基座模型学会调档以后，后续训练可以只选一档。<a href="https://mit-han-lab.github.io/pear-blog/">PEAR</a> 在机器人任务上就用 xhigh 做强化学习。</p></details>
 </details>
