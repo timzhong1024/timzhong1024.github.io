@@ -14,7 +14,7 @@ body {
   padding: 0 clamp(1rem, 5vw, 2rem) 5rem;
   background: var(--paper);
   color: var(--ink);
-  font: 400 1.125rem/1.85 system-ui, sans-serif;
+  font: 400 1rem/1.75 system-ui, sans-serif;
   overflow-wrap: anywhere;
 }
 body:lang(en), article p:lang(en) { line-height: 1.7; }
@@ -31,13 +31,15 @@ a:hover { text-decoration: underline; }
 figure { margin: 2rem 0; }
 img, video, svg { max-width: 100%; height: auto; }
 pre { overflow: auto; }
-main > article p { margin-block: 1.1em; }
+main > article p { margin-block: 1em; }
 article ul, article ol { padding-inline-start: 1.5em; }
 article blockquote { margin-inline: 0; padding-inline-start: 1em; border-inline-start: 2px solid var(--rule); }
 article table { display: block; overflow-x: auto; }
 
 @media (max-width: 600px) {
-  body { font-size: 1.0625rem; }
+  body { font-size: .9375rem; line-height: 1.8; }
+  time, figcaption { font-size: .8125rem; }
+  article pre { font-size: .8125rem; }
   body > header { margin-top: .75rem; }
   body > header a {
     display: flex;
