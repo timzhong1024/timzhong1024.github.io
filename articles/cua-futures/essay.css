@@ -1,0 +1,28 @@
+nav, footer, details { font-size: 1rem; }
+nav, footer { margin-top: 2rem; border-block-start: 1px solid var(--rule); }
+nav a, summary { display: inline-block; padding-block: .4rem; }
+summary { display: list-item; cursor: pointer; }
+details { border-block-end: 1px solid var(--rule); padding-block: .4rem; }
+footer { padding-top: 1rem; color: var(--muted); }
+small { margin-right: .65em; color: var(--muted); font-size: .8em; }
+h2 { scroll-margin-top: 1rem; }
+h3 { margin-top: 2em; font-size: 1.1em; }
+pre { font-size: .83em; line-height: 1.65; border-left: 2px solid var(--rule); padding-left: 1em; white-space: pre-wrap; }
+img, svg { display: block; width: 100%; }
+figcaption { margin-top: .65rem; line-height: 1.6; }
+.plot { background: #152d38; color: #faf9f6; padding: clamp(1rem,4vw,2rem); font-variant-numeric: tabular-nums; }
+.plot > div:not(#mock), .marks, .actions:not([hidden]) { display: flex; align-items: center; justify-content: space-between; font-size: .95rem; }
+.plot strong { color: #87ddc3; font-weight: 600; font-size: 1.35rem; }
+.controls { padding-top: .6rem; }
+button, input { cursor: pointer; color: inherit; font: inherit; min-height: 44px; background: none; border: 0; padding: 0; }
+input { display: block; margin: 0 auto; width: calc(100% - 30px); accent-color: #288474; }
+button { min-width: 44px; }
+button:disabled { cursor: default; opacity: .5; }
+button[aria-pressed=true] { font-weight: 600; text-decoration: underline; text-underline-offset: .35em; }
+#mock { margin-top: 1em; }
+#mock div { padding: .5em; border-top: 1px solid #54717a; }
+#mock .selected { background: #87ddc3; color: #152d38; }
+#mock .confirm { color: #ffbe90; }
+#state, #scenario { min-height: 3.2em; }
+.marks span { display: block; font-size: .875rem; }
+.marks button { line-height: 1.6; }

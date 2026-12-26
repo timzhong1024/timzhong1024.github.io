@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" font-family="system-ui,sans-serif" font-size="32" fill="#f8f4e8" text-anchor="middle">
+<rect width="800" height="450" fill="#152d38"/>
+<path d="M0 142H800" stroke="#344f59" stroke-width="61"/>
+<path d="M0 142H800" stroke="#9eb2b6" stroke-width="3" stroke-dasharray="18 14"/>
+<path d="M0 304H800" stroke="#87ddc3" stroke-width="4"/>
+<g id="pair"><path d="M106 142V304" stroke="#9eb2b6" stroke-width="2" stroke-dasharray="6 7"/><circle cx="106" cy="142" r="13" fill="#ffab71"/><rect x="94" y="292" width="24" height="24" fill="#87ddc3"/></g>
+<use href="#pair" x="196"/><use href="#pair" x="392"/><use href="#pair" x="588"/>
+<g fill="#ffbe90"><text x="106" y="81">防抱死</text><text x="302" y="81">辅助变道</text><text x="498" y="81">提前选道</text><text x="694" y="81">学习轨迹</text></g>
+<g font-size="29"><text x="106" y="234">局部</text><text x="302" y="234">协作</text><text x="498" y="234">地图</text><text x="694" y="234">策略</text></g>
+<g fill="#87ddc3"><text x="106" y="388">表单校验</text><text x="302" y="388">跨页操作</text><text x="498" y="388">查归档</text><text x="694" y="388">连续拖拽</text></g>
+</svg>

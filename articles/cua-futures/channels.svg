@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" font-family="system-ui,sans-serif" font-size="32" fill="#f8f4e8">
+<rect width="800" height="450" fill="#152d38"/>
+<path d="M64 97V355" stroke="#66838a" stroke-width="3" stroke-dasharray="6 8"/>
+<g fill="#ffab71"><circle cx="64" cy="97" r="10"/><circle cx="64" cy="225" r="10"/><circle cx="64" cy="355" r="10"/></g>
+<text x="101" y="109">屏幕</text><text x="101" y="237">无障碍树</text><text x="101" y="367">业务接口</text>
+<rect x="303" y="54" width="202" height="82" rx="8" fill="#87ddc3"/><text x="404" y="106" fill="#152d38" text-anchor="middle">Submit</text>
+<path d="M448 104l14 65 14-20 18 24 12-9-18-24 25-5Z" fill="#ffab71" stroke="#152d38" stroke-width="5"/>
+<text x="530" y="109" fill="#ffab71">(861, 534)</text>
+<path d="M308 192v33h44" stroke="#87ddc3" stroke-width="4" fill="none"/><circle cx="352" cy="225" r="7" fill="#87ddc3"/>
+<text x="377" y="237">button · Submit</text>
+<text x="303" y="367" fill="#87ddc3">create_ticket()</text><text x="530" y="367">→ INC-1042</text>
+</svg>

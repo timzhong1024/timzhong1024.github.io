@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 多久看一次屏幕？关于 CUA 的五个问题 · Field Notes</title>
+<link rel="stylesheet" href="../../assets/site.css">
+
+<link rel="stylesheet" href="./essay.css">
+<script defer src="./essay.js"></script>
+<header><a href="../../">← Field Notes</a></header>
+<main><article>
+<header>
+<time datetime="2026-06-29">2026 年 6 月 29 日</time>
+<h1>AI 多久看一次屏幕？<br>关于 CUA 的五个问题</h1></header>
+<p>开会的时候，有人问，LA 工厂最近的良率怎么样？</p>
+<p>如果能查数据库，我觉得模型十秒钟动一次也够了。等它写完 SQL，把结果画成图，会上大概还在讨论这件事。</p>
+<p>现在把数据库权限收回去，给它一台远程 Windows，里面有个每天都有人用的报表系统。数据没变，问题没变。十秒钟以后，鼠标刚挪到「产品」上。</p>
+<p>我对 Computer Use Agent（CUA）的兴趣就在这里。给 AI 换一个接口，原来够用的模型，怎么突然就显得这么笨了？</p>
+<nav aria-label="文章目录"><ol><li><a href="#channels">点一下「提交」，发生了什么</a></li><li><a href="#frequency">频率决定了接口选择权</a></li><li><a href="#memory">Agent 得学会遗忘</a></li><li><a href="#adas">从辅助驾驶看 CUA</a></li><li><a href="#organization">谁有权删掉一个例外</a></li></ol></nav>
+<h2 id="channels"><small>01</small>点一下「提交」，发生了什么</h2>
+<p>先把 CUA 的范围收窄一点。我想讨论的是 AI 怎么使用原来给人用的软件。至于专门给模型做一个查良率的工具，那是解决同一个问题的另一条路。</p>
+<p>反过来想也挺有意思。人用报表系统，扫一眼下拉框，选个 A，顺手点一下「近 30 天」。换成 AI 产品，得把刚才看一眼就知道的选项，连同自己在哪个页面，重新打成一句话。这个成本，有人叫它 prompt tax。</p>
+<p>界面已经替人省了很多话。轮到模型操作，得想办法把这些话补回来。</p>
+<h3>一个按钮，几种看法</h3>
+<p>比如提交工单。截图里有个蓝色矩形，上面写着 Submit。OCR 能读出这六个字。要落下鼠标，还得知道矩形有多大，字和按钮是什么关系，上面有没有挡着一层弹窗。把「提交」落到屏幕上的具体位置，这一步叫 grounding。</p>
+<figure><img src="./channels.svg" width="800" height="450" alt="同一张工单的三个入口。界面按坐标点击，无障碍树按角色定位，业务接口直接创建工单。"><figcaption>同一个意图，可以在三个地方动手。越往下，越容易说清楚自己改了什么。</figcaption></figure>
+<p>无障碍接口替我们补了一部分。屏幕阅读器要把按钮读给人听，应用就得告诉它，控件是什么，叫什么，能不能按。Agent 也可以读这棵无障碍树（A11y Tree）。窗口挪了，坐标变了，名字往往还在。</p>
+<p>网页还有 DOM。一个「×」从标签里看只是个字符，写上 aria-label=&quot;Close dialog&quot;，按无障碍名称就能找到它。Playwright 可以这样填表。</p>
+<pre><code>await page.getByRole(&quot;textbox&quot;, { name: &quot;Email&quot; }).fill(&quot;user@example.com&quot;);
+await page.getByRole(&quot;button&quot;, { name: &quot;Submit&quot; }).click();</code></pre>
+<p>现在，程序跑完了，工单建好了吗？</p>
+<p>要是浏览器发出去的请求被拒绝，返回 403，页面右下角闪了一下提示，你碰巧没截到那一帧，光看前后两张图很难说。通过 Chrome DevTools Protocol（CDP）查网络请求，就多了一份证据。要是服务端已经写入，前端渲染时抛了异常，再点一次还可能多建一张。</p>
+<p>所以我会把观察和动作分开选。可以按名字点按钮，去网络记录里找工单号，再按编号把工单查回来。要测的恰好是「用户能不能看到提交成功」，最后还得回去看屏幕。</p>
+<details><summary>展开看同一张工单的工具调用</summary>
+<p>API 和 tool calling 是直接面向业务能力的动作通道。它们绕过 UI，让模型不必找到“创建工单”按钮，只需要调用一个结构化工具。</p>
+<pre><code>{
+  &quot;tool&quot;: &quot;create_ticket&quot;,
+  &quot;arguments&quot;: {
+    &quot;title&quot;: &quot;Login failure&quot;,
+    &quot;priority&quot;: &quot;high&quot;,
+    &quot;assignee&quot;: &quot;oncall-web&quot;
+  }
+}</code></pre>
+<p>返回值里直接给出工单号。</p>
+<pre><code>{
+  &quot;ticket_id&quot;: &quot;INC-1042&quot;,
+  &quot;status&quot;: &quot;created&quot;,
+  &quot;url&quot;: &quot;https://example.com/tickets/INC-1042&quot;
+}</code></pre>
+<p>业务 API 定义能做什么。Tool calling 让模型给出工具名和参数，由宿主执行。MCP 则约定客户端怎么发现、调用服务端提供的工具，也能提供资源和提示模板。接上 MCP，软件里没开放的功能还得另想办法。</p>
+</details>
+<h3>再往下走到键盘和鼠标</h3>
+<p>写代码的 Agent 占了个便宜。几十年前给人设计的命令行，把输出、错误和退出码都留给了下一段程序。跑完测试，隔十分钟再读结果也行。</p>
+<pre><code>{
+  &quot;command&quot;: &quot;pytest tests/test_login.py&quot;,
+  &quot;stdout&quot;: &quot;3 passed in 1.24s&quot;,
+  &quot;stderr&quot;: &quot;&quot;,
+  &quot;exit_code&quot;: 0
+}</code></pre>
+<p>远程桌面经常只剩一幅图和一套键鼠。连「把鼠标移到这里」都有两种含义。给定屏幕坐标，像拿手指点一下。换成模拟一只普通的相对定位鼠标，发出去的可能只有这么多。</p>
+<pre><code>{
+  &quot;buttons&quot;: { &quot;left&quot;: true, &quot;right&quot;: false, &quot;middle&quot;: false },
+  &quot;dx&quot;: 12,
+  &quot;dy&quot;: -3,
+  &quot;wheel&quot;: 0
+}</code></pre>
+<p>左键按着，横向走了 12 个单位，纵向走了 −3 个单位。光看这份 HID 报告，你连指针最后停在哪儿都不知道。系统还有指针加速。得再看一眼，偏了就挪回来。</p>
+<p>触屏有落点，却通常没有移过去悬停这一步。键盘更有意思，根本没有坐标。输入一串字，落到哪儿全看焦点。一个弹窗就能把下一步的意思完全改掉。</p>
+<details><summary>从设备到远程桌面，输入经过了哪些层</summary>
+<p>HID 是 Human Interface Device，常见鼠标、键盘、触控板、手柄都会通过 HID 或类似机制向系统报告输入。HID 不知道屏幕上有什么按钮，它只表达设备发生了什么。</p>
+<p>操作系统会把设备报告转换成自己的输入事件。Linux 上常见 evdev 抽象，事件大致长这样。</p>
+<pre><code>EV_REL  REL_X      12
+EV_REL  REL_Y      -3
+EV_KEY  BTN_LEFT   1
+EV_SYN  SYN_REPORT 0</code></pre>
+<p>窗口系统再根据指针位置和焦点决定把事件交给谁。KVM 把键盘、显示和鼠标接到另一台机器上，哪怕目标系统没有提供业务接口，仍能从外面操作。</p>
+<p>RFB 是 VNC 背后的 Remote Framebuffer 协议。服务端把 framebuffer 更新发给客户端，客户端把键盘、鼠标事件发回服务端。一个 Agent 连到 VNC，本质上看到的是屏幕像素，发回的是 pointer/key event。</p>
+<p>ADB 是 Android Debug Bridge。它更像 Android 设备的开发调试通道，可以安装应用、抓日志、开 shell，也可以通过 <code>input tap 500 800</code> 这类命令注入触摸事件。它比纯截图点击多了一些设备管理能力，但仍然不等于 App 内部语义接口。</p>
+<p>Moonlight 是 NVIDIA GameStream 协议的开源客户端实现，常见于低延迟游戏串流。它强调高质量视频流和低延迟输入回传，适合游戏和图形应用远程操作。当目标是连续视觉动作闭环时，视频编码、网络延迟和输入回传会直接影响可操作性。</p>
+<p>QEMU 是虚拟机层的入口。它可以把 guest 的显示、键鼠、串口、剪贴板等通过 VNC、SPICE 或 D-Bus display 等方式暴露出来。</p>
+</details>
+<details><summary>浏览器、无障碍与设备接口的原始文档</summary>
+<p><a href="https://chromedevtools.github.io/devtools-protocol/">Chrome DevTools Protocol</a></p>
+<p><a href="https://developer.mozilla.org/en-US/docs/Web/API/Document_Object_Model/Events">MDN DOM Events</a></p>
+<p><a href="https://www.w3.org/TR/webdriver2/">W3C WebDriver</a></p>
+<p><a href="https://playwright.dev/docs/locators">Playwright Locators</a></p>
+<p><a href="https://modelcontextprotocol.io/docs/getting-started/intro">Model Context Protocol</a></p>
+<p><a href="https://developer.apple.com/documentation/applicationservices/axuielement">Apple AXUIElement</a></p>
+<p><a href="https://learn.microsoft.com/en-us/windows/win32/winauto/entry-uiauto-win32">Microsoft UI Automation</a></p>
+<p><a href="https://www.freedesktop.org/wiki/Accessibility/AT-SPI2/">AT-SPI2</a></p>
+<p><a href="https://usb.org/sites/default/files/hut1_2.pdf">USB HID Usage Tables</a></p>
+<p><a href="https://docs.kernel.org/input/event-codes.html">Linux input event codes</a></p>
+<p><a href="https://datatracker.ietf.org/doc/html/rfc6143">RFC 6143: The Remote Framebuffer Protocol</a></p>
+<p><a href="https://developer.android.com/tools/adb">Android Debug Bridge</a></p>
+<p><a href="https://moonlight-stream.org/">Moonlight Game Streaming</a></p>
+<p><a href="https://www.qemu.org/docs/master/tools/qemu-vnc.html">QEMU standalone VNC server</a></p>
+</details>
+<h2 id="frequency"><small>02</small>频率决定了接口选择权</h2>
+<p>把看一次、做一次、看见结果再修正，算一轮。十秒一轮就是 0.1 Hz。远程桌面哪怕每秒传来 60 帧，模型十秒才根据新画面改一次主意，闭环还是 0.1 Hz。</p>
+<p>我把几种交互方式标在一条频率轴上。拖动滑块或点数字，竖线标出每轮观察的起点。这五档是我的推测，实际能做到哪一步，还得看任务。</p>
+<figure id="dial">
+<div class="plot">
+<div><strong id="rate">3 Hz</strong><span id="period">约 333 毫秒一步</span></div>
+<svg viewBox="0 0 600 126" aria-hidden="true"><path stroke="#607981" d="M0 108H600"/><path id="ticks" stroke="#87ddc3" stroke-width="3" d="M10 20V108 M210 20V108 M410 20V108"/></svg>
+<div><span>0 秒</span><span id="scale">1 秒</span></div>
+</div>
+<div class="controls" hidden>
+<input aria-label="选择闭环频率" type="range" min="0" max="4" step="1" value="2">
+<div class="marks"><button>0.1<span>报告</span></button><button>1<span>工具</span></button><button>3<span>表单</span></button><button>10<span>拖拽</span></button><button>30<span>机器</span></button></div>
+</div>
+<figcaption aria-live="polite" id="scenario">后台表单 · 检查焦点、填入字段、核对回显。</figcaption>
+</figure>
+<h3>0.1 Hz，等一份报告</h3>
+<p>查良率，写 SQL、执行、检查空值、补一张图，十秒一步并不离谱。数据量大一点，光数据库自己就得跑上一阵。日志分析、代码审查也一样。人把事情交出去，回来拿结论，顺着证据查一遍。</p>
+<p>这些产品今天就有价值。往后快十倍，最大的变化可能是我愿意坐在屏幕前等它，看到图不对，马上追问一句。</p>
+<h3>1 Hz，跟得上追问</h3>
+<p>「哪条线掉得最多？」「再按班次拆一下。」假如系统给模型的工具长这样，一秒一步就很舒服了。</p>
+<pre><code>search_entity(&quot;LA 工厂&quot;)
+query_metric(factory=&quot;LA&quot;, product=&quot;A&quot;, metric=&quot;yield&quot;)
+drill_down(metric=&quot;yield&quot;, by=[&quot;line&quot;, &quot;shift&quot;, &quot;batch&quot;])
+create_ticket(title, priority, assignee)</code></pre>
+<p>工厂、产品、指标都能直接传，查不到也有明确的错误。人刚说完，下一张图就能接着往下钻。</p>
+<p>这里省下来的时间容易被低估。给模型一个字段名，省掉了找下拉框、点开、等候选项、滚动、选中、检查回显这一整串动作。接口设计可以直接降低对频率的要求。</p>
+<h3>3 Hz，开始能用老后台</h3>
+<p>麻烦在于，有的工厂只给你一个远程桌面。有的 SaaS 能导出 Excel，偏偏没有你要的 API。为了每个月用两次的功能，找厂商排期做接口，可能还不如一直派个人去点。</p>
+<p>一秒能根据反馈调整三次，上面那串动作才有希望在几秒内做完。人填一张表，觉得自己就填了三个字段。把眼睛顺手做的确认也算上，步骤多得多。输入框拿到焦点没有？联想出来的是 LA 工厂还是 LA 仓库？保存以后这一行还在不在？</p>
+<p>工单分配、报销录入、CRM 补资料都有个好处，停一下，页面大体还在原处。拖着一个文件挪到会自动滚动的区域试试，三分之一秒就显得很长。</p>
+<h3>10 Hz，我心目中的超级 CUA</h3>
+<p>每隔 100 毫秒就有机会改一次动作。菜单刚展开，能看见。鼠标偏了，子菜单还没消失，来得及折回去。滚动时目标刚从屏幕下面露出来，就能收手。</p>
+<p>熟手知道菜单会从哪边出来，鼠标早就往那儿走了。模型没这个预判，能不能靠多看几眼、多修正几次，把时间追回来？我把赌注放在这里。</p>
+<p>如果能追上普通操作员的效率，产品就可以换个样子。给它单独开一台云桌面，分一个权限有限的账号，丢进去一批要搬的旧数据。人偶尔来处理几条异常。过去要等软件厂商改造的那一长串小功能，可能等不到改造就有人能用了。</p>
+<h3>30 Hz，离开屏幕</h3>
+<p>假设上一步已经成立，把鼠标再挪快三倍，对填报表还有多大用处？</p>
+<p>我更好奇的是工厂那头。最初 AI 读报表，后来它能操作产线旁边的人机界面。再往下，系统能不能直接把设备状态交给它，让它根据反馈更新目标？问到这里，讨论的对象已经从给人用的软件，变成了机器。</p>
+<p>30 Hz 约等于 33 毫秒一轮。这个数字只标记我想象中接口继续往下走的方向。真正到了车辆、工厂、电网，设备各有自己的时间尺度、硬件保护和专用控制器。单凭一个频率，推不出谁能接管什么。</p>
+<h3>跑得快，能多给它一点权限吗？</h3>
+<p>同样一个「提交」，一次写入测试表，一次给一万名客户发邮件。后者点错了，100 毫秒后发现也晚了。</p>
+<p>能预演的先做 dry run，把影响范围和 diff 摊开。谁批准，谁执行，能否回滚，事后查哪条记录，得在系统里有着落。越是这种地方，我越愿意花钱做结构化接口。</p>
+<p>一项任务里也用不着所有东西一起跑到 10 Hz。慢慢想清楚查什么，按秒更新任务，拖文件时再让一个快得多的模块盯住鼠标。频率上去，多出来的是选择接口的余地。</p>
+<h2 id="memory"><small>03</small>Agent 得学会遗忘</h2>
+<p>10 Hz 跑一分钟，600 次观察。上下文够大，把 600 张截图全塞进去，能解决问题吗？</p>
+<p>想象一下，第一张图里有张待审批的单子。现在你已经批完了，它从列表里消失，第二张单子补到了同一个位置。第一张截图越清楚，照着它点错的机会越大。</p>
+<h3>「记得」和「还能用」差得很远</h3>
+<p>写代码时，我希望 Codex 记得半小时前为什么放弃一个方案。至于当时打印的几千行日志，能找回来就行。长任务做到一半压缩上下文，保住目标、改过的文件、验证过的假设和当下的 git 状态，就能省下不少地方。</p>
+<p>回到会上。先有人说「看一下 LA 工厂良率」，查完又补一句「只看 A 产品」，接着说「跟过去 30 天比」。三句话都得留在会议记录里。下一次查数据，参数只该有一份。</p>
+<pre><code>goal: 分析 LA 工厂 A 产品良率
+factory: LA
+product: A
+metric: yield
+time_range: last_30_days
+discarded:
+  - all_products_result: audit_only
+next_action:
+  - query_yield_by_line_and_shift</code></pre>
+<p>「全部产品」的查询没错，只是过期了。到了 GUI，过期甚至不需要人开口。</p>
+<figure id="approval">
+<div class="plot">
+<div><span>审批演示</span><strong id="step">01 / 04</strong></div>
+<div id="mock"><div>待处理</div><div class="selected">#123　LA 工厂</div><div>#124　LA 仓库</div></div>
+</div>
+<div class="actions" hidden><button id="back">上一步</button><button id="next">打开详情 →</button></div>
+<figcaption aria-live="polite" id="state">当前可点的是第 1 行的 #123。列表刷新后，这个位置会换人。</figcaption>
+</figure>
+<p>弹窗一出来，背后的按钮还看得见，DOM 节点也在。它已经不该出现在下一步的候选动作里。保存成功的提示恰好相反，消失以后，仍要留下它证明过的那件事。</p>
+<p>我喜欢拿人的记忆做个类比。读到「待处理」时，人把注意力放在列表。点开详情，脑子里留着单号，刚才是第几行就没那么重要了。弹窗一开，注意力又缩到两个按钮上。</p>
+<details><summary>工作记忆、抑制和事件分割的四篇论文</summary>
+<p>人类记忆不是一个单一容器。工作记忆是有限的，Baddeley 的工作记忆模型把它看成由中央执行系统协调的有限系统，涉及注意控制、短期保持、视觉空间信息和情节整合。对 Agent 来说，这提示我们：当前上下文不应该等同于完整历史，而应该只容纳当前任务真正需要的信息。参见 Baddeley, 2012, <cite>Working Memory: Theories, Models, and Controversies</cite>，<a href="https://doi.org/10.1146/annurev-psych-120710-100422">DOI: 10.1146/annurev-psych-120710-100422</a>。</p>
+<p>执行功能研究提供了更直接的类比。Miyake 等人把执行功能拆成 updating、inhibition、shifting 三类。放到 CUA 里，updating 对应更新当前状态，inhibition 对应抑制当前不可行动对象，shifting 对应在任务阶段或操作策略之间切换。参见 Miyake et al., 2000, <cite>The Unity and Diversity of Executive Functions</cite>，<a href="https://doi.org/10.1006/cogp.1999.0734">DOI: 10.1006/cogp.1999.0734</a>。</p>
+<p>事件分割理论也很有用。Zacks 等人认为，人会把连续经验理解成离散事件，并在事件边界更新当前 event model。GUI 里的弹窗出现、页面刷新、筛选条件变化、保存成功，都可以看成事件边界。参见 Zacks et al., 2007, <cite>Event Perception: A Mind-Brain Perspective</cite>，<a href="https://doi.org/10.1037/0033-2909.133.2.273">DOI: 10.1037/0033-2909.133.2.273</a>。</p>
+<p>最后，遗忘有时是适应性的。Retrieval-induced forgetting 说明，检索某些信息会让相关但当前无关的信息更难被提取。工程上可以把它理解为：当前对象被激活后，旧候选和旧路径应该降权，避免竞争下一步动作。参见 Anderson, Bjork &amp; Bjork, 1994, <cite>Remembering Can Cause Forgetting</cite>，<a href="https://doi.org/10.1037/0278-7393.20.5.1063">DOI: 10.1037/0278-7393.20.5.1063</a>。</p>
+<p>这里借的是描述现象的词。模型完全可以用另一套机制完成状态更新。</p>
+</details>
+<h3>鼠标还没松开</h3>
+<p>再看拖文件。文件已经抓在手里，往下拖，页面跟着滚动，上传区挪了位置。此时旧坐标要作废，「左键仍然按着」却得一直记住。要是把上一帧整个扔掉，也会出问题。</p>
+<p>我希望交给下一步的东西大致长这样。</p>
+<pre><code>operation: drag_upload
+mouse_state: pressed
+drag_object: file_x
+target_zone: upload_area
+target_zone_state: hover_active
+allowed_next_actions:
+  - continue_drag
+  - release
+  - cancel_drag
+invalid:
+  - pre_drag_coordinates
+  - old_target_bbox</code></pre>
+<p>松手以后，关心的又变成有没有开始上传，进度还在不在走，失败了能不能重试。到这一步，再把「松开鼠标」留在候选里就很奇怪了。</p>
+<h3>记住很便宜，遗忘很昂贵</h3>
+<p>这里有个挺别扭的地方。因果注意力下，往一段序列后面接着写，旧前缀的计算结果能复用。KV cache 和 prompt cache 让这件事很划算。回头改掉中间一句话，后面的计算却可能得重来。</p>
+<p>于是，想让模型忘掉一张截图，最方便的办法竟然是再加一句话，「刚才那张截图已经失效」。</p>
+<p>换成应用自己维护状态，弹窗出现时，只要把当前这一小块换掉。</p>
+<pre><code>active_layer: confirm_dialog
+background_page: inactive
+save_button: not_actionable
+allowed_actions: [confirm, cancel, close]</code></pre>
+<p>我猜线性上下文会比预想中活得久。做报告、改代码，追加记录、定期压缩很好用，工程上还有缓存的便宜可占。直到鼠标按下去还没松开，一秒钟要作废十次坐标，才值得把这件事从对话里拿出来。</p>
+<p>再往机器那边走，哪些状态得靠估计，哪些要保留一段轨迹，我还没想清楚。倒是有个行业跟这件事打了很多年交道。</p>
+<h2 id="adas"><small>04</small>从辅助驾驶看 CUA</h2>
+<p>车快开到出口了。只看眼前这几条车道，保持居中，车可以一直开得很稳。也可以稳稳地错过出口。</p>
+<p>这跟 Agent 在一页翻不到头的列表里，一页一页认真往后翻，多少有点像。</p>
+<figure><img src="./routes.svg" width="800" height="450" alt="两条平行路径把局部纠偏、多步协作、地图和学习策略分别对应到辅助驾驶和电脑操作。"><figcaption>上下两行按解决的问题对照。这里借用 L2 描述人的监督角色，CUA 没有这套驾驶分级。</figcaption></figure>
+<h3>从局部纠偏到连续操作</h3>
+<p>防抱死制动系统（ABS）关心车轮有没有趋于抱死。车身稳定系统（ESP）要多知道一点，驾驶员想往哪儿走，车身实际怎么动。它们都用不着知道你准备从哪个出口下高速。</p>
+<p>软件里我会先做类似的事。一个输入框能自动补全，提交之前能发现选错了生产环境，已经能省很多麻烦。目标小，动作少，做完很容易知道对不对。</p>
+<p>把跟车、车道居中、辅助变道接起来，驾驶员会感觉车能自己开上一段了。CUA 把截图定位、无障碍树、DOM、工具调用、规划和结果校验接起来，也能自己跑完一段流程。我觉得今天的 CUA 很像这一阶段的模块化 L2。</p>
+<p>麻烦也像。前面九十九次都很顺，第一百次突然叫人接手。人得先搞明白它刚才做了什么。尤其是那张不知道有没有提交成功的工单，接手的人敢再按一次吗？</p>
+<h3>软件也有地图</h3>
+<p>导航提前知道两公里外有匝道，才有理由在眼前路况很好的时候换道。软件里同样有一些信息，盯着当前屏幕看多久也看不出来。</p>
+<p>比如列表只显示最近三个月。要查去年的单子，得去另一个系统找归档编号，再回来按 ID 搜。知道这条路，就不会一直按「下一页」。</p>
+<p>URL 和路由能连成页面图，工单号能把两套系统里的对象连起来。再把权限、走过的路径、已验证的结果和能退回的地方标上去，就有了一张任务地图。这些东西原本就散落在接口定义、数据库和事件日志里。</p>
+<h3>哪些中间结果可以让模型自己学？</h3>
+<p>传统做法先把路面拆成车道线、车辆、行人、信号灯，模块之间约好传什么。软件里也一样，先把截图拆成文字、图标、矩形框，再让规划器从里面挑一个。</p>
+<p>想象一下鼠标从菜单斜着移向子菜单。只给一组矩形框，很难说清楚现在该不该关掉子菜单。把刚才几帧的轨迹也给人看，一眼就知道他要去哪儿。工程师当然可以再加一个轨迹字段。这样加下去，还得加多少个？</p>
+<p>端到端最吸引我的地方，是让模型从操作记录里自己学，哪些信息值得带到下一步。我猜它会先接手拖拽、悬停、视觉识别这些很难把规则写全的地方。至于最终要给哪个账号付多少钱，我还是希望能读到明确的字段。</p>
+<h3>CUA 的车队在哪儿？</h3>
+<p>同一款车可以有相近的传感器、控制接口和回放工具。一次错过出口，能把当时的路况和接管动作拿回来，更新模型后再跑一遍。</p>
+<p>换到两家公司，连「已完成」都可能是两个意思。一家指提交成功，另一家得等财务入账。录了鼠标和屏幕，也未必知道任务到底做对没有。</p>
+<p>所以我会留意浏览器、IDE、企业 SaaS 和云桌面。谁能在获得授权的环境里，留住动作之前的状态、动作本身和最后的业务结果？谁能把失败重放出来，让新版本再做一遍？这才是我想找的车队。</p>
+<p>我的猜测是，局部辅助先落地，模块拼出多步操作，再补应用地图。接下来慢模型管目标，快模型管动作，逐渐把一部分手写接口换成学来的策略。这里面有一步特别容易停住。每多遇见一个失败案例，补一条规则，明天的成功率就能涨一点。</p>
+<h2 id="organization"><small>05</small>谁有权删掉一个例外</h2>
+<p>假如有个客户的老系统，点完「提交」要多弹一次确认框。明天验收，今晚加个判断就能过。加不加？</p>
+<p>换我大概也加。</p>
+<p>下一个客户多一个字段，另一个地区多一级审批。做 CUA 更方便，每个应用接一个 MCP 服务，每个网页写一个 adapter，遇到特殊控件再补一条识别规则。每一条都能找到当时非加不可的理由。</p>
+<figure><img src="./exceptions.svg" width="800" height="450" alt="左侧三条客户分支分别维护工单状态，右侧三个适配器共用一份工单，例外保留在边缘。"><figcaption>同样支持三家客户。左边要改三次「已提交」的定义，右边先得有人说服三家用同一个定义。</figcaption></figure>
+<h3>一个很丑的模块，组织上可能很舒服</h3>
+<p>客户今天能验收，销售这个月能签单。出了问题也好办。</p>
+<p>一个客户特化模块在技术上可能很丑，但组织上很舒服。这个客户的需求由这个模块处理，这个模块归这个团队，出了问题找这个负责人，上线前走这个审批。每个环节都可以解释，责任可以被切开。</p>
+<p>现在有人提议把三个模块合起来。好处是明年再接第四家会快很多。坏处是今晚得让三家一起回归测试，万一出事故，负责人就是提议合并的这个人。</p>
+<p>把这种选择归到技术债里，总觉得少说了点什么。光看代码解释不了它。</p>
+<p>组织通常更怕急性事故，对慢性复杂化的敏感度低得多。系统复杂度是慢性病，架构重写失败是急性事故。慢性病会让组织越来越慢，但急性事故会让具体的人立刻背锅。</p>
+<p>「客户至上」在这里特别好用。加一个例外，能说出客户的名字和订单金额。拒绝这个例外，受益的是两年后接手系统的一群人，可能还没入职。</p>
+<h3>干净架构需要权力</h3>
+<p>代码评审里可以要求把 if 挪到另一个文件。要删掉这个 if，可能得有人去跟客户重新谈合同。</p>
+<p>前面写 Agent 的遗忘，到了这里又绕回来。旧截图退出当前决策，留在审计记录里。一个客户五年前提过的需求，也该有机会从今天的核心模型里退出来。区别在于，截图不会打电话投诉。</p>
+<p>我愿意把客户各自的确认框、字段名放在接入层。进了核心，至少得能回答，几个窗口里的工单是不是同一张，刚才的提交有没有生效，哪份观察已经过期。否则三个模块各自重试一次，客户可能收到三张工单。</p>
+<p>有些差异确实得留下。「已提交」和「已入账」是两件事，硬合成一个「完成」，架构图干净了，账就说不清了。分清哪些是业务事实，哪些只是某一版界面的脾气，比把分支挪个地方难多了。</p>
+<h3>一张未来期权</h3>
+<p>我觉得干净架构像一张期权。今天少签几笔单，换来将来模型突然好用时，能用很低的成本把原来那一大串识别和操作模块换下来。</p>
+<p>问题是公司得活到行权那天。</p>
+<p>竞争对手拿补丁换来的订单，可以发下个月的工资。新模型早来半年，原来那套统一的状态模型可能一下子值钱了。晚来半年，团队都散了。事后再看赢家，很容易把时机也算成眼光。</p>
+<p>就算赌对了，等它接下更多客户、更多地区、更多旧系统，迟早又有人在验收前一天晚上问，能不能给这家多弹一个确认框。</p>
+<p>我现在更想知道，等这个框不再需要的时候，谁有权把它删掉？</p>
+<footer>整理自我在 GitHub 上的<a href="https://github.com/timzhong1024/cua-futures-essays/tree/24f0e3b2368f79b55a148f8b555b1d97e9dbcbcf">五篇 CUA 原稿</a>。<a href="#channels">回到第一章 ↑</a></footer></article></main></html>

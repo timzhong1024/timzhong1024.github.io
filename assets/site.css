@@ -73,8 +73,10 @@ article table { display: block; overflow-x: auto; }
 .home main > p { grid-column: 1 / -1; margin: 0; padding-top: 2rem; border-top: 1px solid var(--rule); }
 .home article { border-top: 1px solid var(--rule); }
 .home article:first-child { grid-column: 1 / -1; }
-.home article:nth-child(even) { padding-right: 32px; border-right: 1px solid var(--rule); }
-.home article:nth-child(odd):not(:first-child) { padding-left: 32px; }
+@media (width > 900px) {
+  .home article:nth-child(even) { padding-right: 32px; border-right: 1px solid var(--rule); }
+  .home article:nth-child(odd):not(:first-child) { padding-left: 32px; }
+}
 .home article a {
   box-sizing: border-box;
   height: 100%;
@@ -98,7 +100,6 @@ article table { display: block; overflow-x: auto; }
   .home main { display: block; }
   .home > header { padding: 22px 0; }
   .home h1 { font-size: 1.75rem; }
-  .home main article:nth-child(n) { padding: 0; border-right: none; }
   .home article a, .home article:first-child a { padding: 24px 0; }
   .home article:first-child a { grid-template-columns: 1fr; gap: 18px; }
   .home article:first-child h2 { font-size: 1.6875rem; margin: 10px 0; }

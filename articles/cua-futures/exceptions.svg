@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" font-family="system-ui,sans-serif" font-size="32" fill="#f8f4e8" text-anchor="middle">
+<rect width="800" height="450" fill="#152d38"/>
+<path d="M400 40V410" stroke="#46626a" stroke-width="2"/>
+<text x="200" y="73">各自维护</text><text x="600" y="73">共用状态</text>
+<path d="M84 152H230M84 262H230M84 372H230M484 152H562L650 262L562 372H484M484 262H650" stroke="#8fa4ab" stroke-width="4" fill="none"/>
+<g id="clients">
+<g fill="#f8f4e8"><circle cx="84" cy="152" r="29"/><circle cx="84" cy="262" r="29"/><circle cx="84" cy="372" r="29"/></g>
+<g fill="#152d38"><text x="84" y="163">A</text><text x="84" y="273">B</text><text x="84" y="383">C</text></g>
+<path d="M162 137v30M162 247v30M162 357v30" stroke="#ffab71" stroke-width="14"/></g><use href="#clients" x="400"/>
+<g id="ticket"><rect x="210" y="115" width="130" height="74" fill="#87ddc3"/><text x="275" y="164" fill="#152d38">工单</text></g>
+<use href="#ticket" y="110"/><use href="#ticket" y="220"/><use href="#ticket" x="405" y="110"/>
+</svg>
