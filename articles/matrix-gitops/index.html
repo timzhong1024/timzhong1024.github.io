@@ -4,8 +4,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matrix GitOps：把部署从 CI 交给 Argo CD · Field Notes</title>
 <link rel="stylesheet" href="../../assets/site.css">
+<script defer data-manual src="../../assets/code.js"></script>
 <header><a href="../../">← Field Notes</a></header>
-<style>article{overflow-wrap:anywhere}summary{cursor:pointer;font-weight:600}details{margin:1em 0;padding:.7em 0;border-block:1px solid var(--rule)}pre{font-size:.85em;line-height:1.6}h3,h4,h5{font-size:1.08em;font-weight:600}</style>
+<style>article{overflow-wrap:anywhere}summary{cursor:pointer;font-weight:600}details{margin:1em 0;padding:.7em 0;border-block:1px solid var(--rule)}h3,h4,h5{font-size:1.08em;font-weight:600}</style>
 <main><article>
 <header>
 <time datetime="2021-03-09">2021 年 3 月 9 日</time>
@@ -34,7 +35,7 @@
     kubernetes:
       namespace: course-fe
 </code></pre></details>
-<details><summary>k8s/deploy.sh</summary><pre><code class="language-sh">set -xe
+<details><summary>k8s/deploy.sh</summary><pre><code class="language-bash">set -xe
 kubectl config set-cluster &quot;$CI_PROJECT_NAME&quot; --server=&quot;$KUBE_URL&quot; --certificate-authority=&quot;$KUBE_CA_PEM_FILE&quot;
 kubectl config set-credentials &quot;$CI_PROJECT_NAME&quot; --token=&quot;$KUBE_TOKEN&quot;
 kubectl config set-context &quot;$CI_PROJECT_NAME&quot; --namespace=&quot;$KUBE_NAMESPACE&quot; --cluster=&quot;$CI_PROJECT_NAME&quot; --user=&quot;$CI_PROJECT_NAME&quot;
@@ -97,7 +98,7 @@ helm upgrade --install $DEPLOY_NAME -n $KUBE_NAMESPACE \
     name: staging
   tags: [&quot;docker&quot;]
 </code></pre></details>
-<details><summary>deploy.sh</summary><pre><code class="language-sh">kubectl config set-cluster &quot;$CI_PROJECT_NAME&quot; --server=&quot;$KUBE_URL&quot; --certificate-authority=&quot;$KUBE_CA_PEM_FILE&quot;
+<details><summary>deploy.sh</summary><pre><code class="language-bash">kubectl config set-cluster &quot;$CI_PROJECT_NAME&quot; --server=&quot;$KUBE_URL&quot; --certificate-authority=&quot;$KUBE_CA_PEM_FILE&quot;
 kubectl config set-credentials &quot;$CI_PROJECT_NAME&quot; --token=&quot;$KUBE_TOKEN&quot;
 kubectl config set-context &quot;$CI_PROJECT_NAME&quot; --namespace=&quot;$KUBE_NAMESPACE&quot; --cluster=&quot;$CI_PROJECT_NAME&quot; --user=&quot;$CI_PROJECT_NAME&quot;
 kubectl config use-context &quot;$CI_PROJECT_NAME&quot;

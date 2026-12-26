@@ -4,8 +4,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>从安卓看 Linux 内核的 CPU 调速器 · Field Notes</title>
 <link rel="stylesheet" href="../../assets/site.css">
+<script defer data-manual src="../../assets/code.js"></script>
 <header><a href="../../">← Field Notes</a></header>
-<style>article{overflow-wrap:anywhere}summary{cursor:pointer}figure img{display:block;margin:auto}pre{font-size:.85em}details{margin:1em 0}</style>
+<style>article{overflow-wrap:anywhere}summary{cursor:pointer}figure img{display:block;margin:auto}details{margin:1em 0}</style>
 <main><article>
 <header>
 <time datetime="2019-10-19">2019 年 10 月 19 日</time>
@@ -18,7 +19,7 @@
 <h2>先试试自己调频</h2>
 <p>当时骁龙 855 的大核已经能跑到 2.84 GHz。即便用了 7 nm 工艺，高频通常还得配合较高的电压，代价就是耗电。我想看看，手机怎么决定什么时候值得花这份电。</p>
 <p>我用的是 LineageOS，关掉了高通的热插拔和跳频设置。MIUI、Flyme、EMUI 等系统还可能有别的策略干预。下面是我当时用 root 权限调 cpu0 的命令，单位是 kHz，具体档位要看设备。</p>
-<pre><code># 对cpu0进行调整
+<pre><code class="language-bash"># 对cpu0进行调整
 cd /sys/devices/system/cpu/cpu0/cpufreq/
 # 调整cpu0最大频率
 echo 2200000 &gt; scaling_max_freq
@@ -39,7 +40,7 @@ echo 1596000 &gt; scaling_min_freq
 <p>要是再把前台应用、时间、刚拿起手机还是一直在滑屏这些信息用上，参数也许就不用一套管到底了。</p>
 <h2>2019 年 10 月 21 日补记</h2>
 <p>翻了翻代码，我才发现，没到 90% 也未必就要降频。没开 boost、负载又没过线时，代码照样调用 <code>choose_freq</code>。过了线，如果当前频率已经够高，也会调用它，只是结果不能低于 hispeed。</p>
-<details><summary>展开跳频判断</summary><pre><code>if (cpu_load &gt;= tunables-&gt;go_hispeed_load || tunables-&gt;boosted) {
+<details><summary>展开跳频判断</summary><pre><code class="language-c">if (cpu_load &gt;= tunables-&gt;go_hispeed_load || tunables-&gt;boosted) {
     if (pcpu-&gt;policy-&gt;cur &lt; tunables-&gt;hispeed_freq &amp;&amp;
         cpu_load &lt;= MAX_LOCAL_LOAD) {
         new_freq = tunables-&gt;hispeed_freq;
@@ -54,7 +55,7 @@ echo 1596000 &gt; scaling_min_freq
 }
 </code></pre></details>
 <p>选频时，先用工作量指标 <code>loadadjfreq</code> 除以当前档的目标负载，再从频率表里向上取整。麻烦就麻烦在，换一档，目标负载也可能变了。所以代码要反复查表，用试过的档位收紧上下界。</p>
-<details><summary>展开工作量计算和 choose_freq 源码节选</summary><pre><code>cputime_speedadj = (u64)sched_get_busy(data) * pcpu-&gt;policy-&gt;cpuinfo.max_freq;
+<details><summary>展开工作量计算和 choose_freq 源码节选</summary><pre><code class="language-c">cputime_speedadj = (u64)sched_get_busy(data) * pcpu-&gt;policy-&gt;cpuinfo.max_freq;
 loadadjfreq = (unsigned int)cputime_speedadj * 100;//内核不支持浮点运算
 
 /*

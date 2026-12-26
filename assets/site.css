@@ -107,3 +107,67 @@ article table { display: block; overflow-x: auto; }
   .home h2 { font-size: 1.125rem; margin: 4px 0; }
   .home article:not(:first-child) p { display: none; }
 }
+
+/* 代码块 */
+pre, .code-block {
+  background: #f0efe9;
+  margin: 1.5rem 0;
+  border-radius: 5px;
+}
+pre {
+  padding: 1rem;
+  font: .9rem/1.7 ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  tab-size: 4;
+}
+pre code { font: inherit; }
+.code-block { display: flex; align-items: flex-start; }
+.code-block pre { min-width: 0; flex: 1; margin: 0; padding-right: .5rem; }
+.copy-code {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin: 6px 2px 0 0;
+  padding: 0;
+  background: none;
+  color: var(--muted);
+  border: none;
+  cursor: pointer;
+}
+.copy-code svg { width: 18px; height: 18px; }
+.copy-code span:empty { display: none; }
+.copy-code:hover { color: var(--ink); }
+.copy-code span:not(:empty) {
+  position: absolute;
+  right: 6px;
+  white-space: nowrap;
+  background: var(--ink);
+  color: var(--paper);
+  font: .8rem/1.6 system-ui, sans-serif;
+  padding: 3px 9px;
+  border-radius: 3px;
+}
+pre {
+  --keyword: #824567;
+  --value: #28674e;
+  --name: #315d87;
+  --literal: #924b22;
+  --note: #67695f;
+}
+@media (prefers-color-scheme: dark) {
+  pre, .code-block { background: #252624; }
+  pre {
+    --keyword: #dfa7c9;
+    --value: #99cdaf;
+    --name: #9abfe5;
+    --literal: #edb18c;
+    --note: #a6a99f;
+  }
+}
+pre .token:is(.comment, .punctuation) { color: var(--note); }
+pre .token:is(.keyword, .operator, .atrule, .builtin) { color: var(--keyword); }
+pre .token:is(.function, .property, .key, .class-name) { color: var(--name); }
+pre .token:is(.string, .char, .regex) { color: var(--value); }
+pre .token:is(.boolean, .constant, .number, .variable) { color: var(--literal); }

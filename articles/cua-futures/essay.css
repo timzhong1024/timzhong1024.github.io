@@ -7,7 +7,6 @@ footer { padding-top: 1rem; color: var(--muted); }
 small { margin-right: .65em; color: var(--muted); font-size: .8em; }
 h2 { scroll-margin-top: 1rem; }
 h3 { margin-top: 2em; font-size: 1.1em; }
-pre { font-size: .83em; line-height: 1.65; border-left: 2px solid var(--rule); padding-left: 1em; white-space: pre-wrap; }
 img, svg { display: block; width: 100%; }
 figcaption { margin-top: .65rem; line-height: 1.6; }
 .plot { background: #152d38; color: #faf9f6; padding: clamp(1rem,4vw,2rem); font-variant-numeric: tabular-nums; }

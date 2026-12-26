@@ -4,8 +4,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>检查并迁移 SeaweedFS · Field Notes</title>
 <link rel="stylesheet" href="../../assets/site.css">
+<script defer data-manual src="../../assets/code.js"></script>
 <header><a href="../../">← Field Notes</a></header>
-<style>article{overflow-wrap:anywhere}summary{cursor:pointer;font-weight:600}details{margin:1em 0;padding:.7em 0;border-block:1px solid var(--rule)}pre{font-size:.85em;line-height:1.6}h3,h4,h5{font-size:1.08em;font-weight:600}</style>
+<style>article{overflow-wrap:anywhere}summary{cursor:pointer;font-weight:600}details{margin:1em 0;padding:.7em 0;border-block:1px solid var(--rule)}h3,h4,h5{font-size:1.08em;font-weight:600}</style>
 <main><article>
 <header>
 <time datetime="2021-01-05">2021 年 1 月 5 日</time>
@@ -16,7 +17,7 @@
 <p>修起来有点麻烦。算了算，数据一共才几十 GB，我干脆新建了一个 <a href="https://github.com/seaweedfs/seaweedfs">SeaweedFS</a> 集群，写脚本把文件逐个搬过去。</p>
 <h2>同一个文件，读三遍</h2>
 <p>我从根目录往下找，碰到文件就连读三次，记下 HTTP 状态码和 <code>Content-Length</code>。只读一遍，运气好反倒看不出毛病。</p>
-<details><summary>递归检查脚本</summary><pre><code>const VERBOSE = 1; // 1显示所有日志，0只显示错误的文件
+<details><summary>递归检查脚本</summary><pre><code class="language-javascript">const VERBOSE = 1; // 1显示所有日志，0只显示错误的文件
 const URL = &quot;127.0.0.1&quot;; // 检查的ip，发博客隐藏一下实际ip
 const PORT = &quot;80&quot;; // 检查的端口
 const STARTPATH = &quot;/&quot;; // 起始路径
@@ -107,7 +108,7 @@ checkAllFile(URL, PORT, STARTPATH);
 <p>报错不少。好在当时查到的文件里，还没碰上一次都读不出来的。三次请求不保证能把所有副本都碰一遍，长度相同也只能说明字节数对得上。</p>
 <h2>照着旧账搬</h2>
 <p>用 Navicat 从 <code>filemeta</code> 表导出目录和文件名。脚本读的是 <code>RECORDS</code> 里的 <code>directory</code> 和 <code>name</code>，拼起来就是原路径。</p>
-<details open><summary>filemeta 字段结构</summary><pre><code>{
+<details open><summary>filemeta 字段结构</summary><pre><code class="language-javascript">{
   RECORDS:[
     {
       name: string,
@@ -118,7 +119,7 @@ checkAllFile(URL, PORT, STARTPATH);
 }
 </code></pre></details>
 <p>一批 500 个，从旧集群读，再按原路径写进新集群。下面是当时的脚本，地址换成了示例值。</p>
-<details><summary>批量迁移脚本</summary><pre><code>require(&quot;events&quot;).EventEmitter.defaultMaxListeners = 0; // 防止内存限制报错
+<details><summary>批量迁移脚本</summary><pre><code class="language-javascript">require(&quot;events&quot;).EventEmitter.defaultMaxListeners = 0; // 防止内存限制报错
 const axios = require(&quot;axios&quot;);
 const FormData = require(&quot;form-data&quot;);
 const fs = require(&quot;fs&quot;);
