@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test-Time Compute：思考的代价 · Field Notes</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="./essay.css?v=28">
+<script defer src="./essay.js?v=26"></script>
+<script defer src="./go.js?v=8"></script>
+<script defer src="./space.js?v=24"></script>
+<script defer src="./agents.js?v=3"></script>
+<header><a href="../../">← Field Notes</a></header>
+<main><article>
+<header><time datetime="2026-12-26">2026 年 12 月 26 日</time>
+<h1>Test-Time Compute<span><i>：</i>思考的代价</span></h1></header>
+<p>以前折腾视频编码，我很喜欢 x265 最后一个档位的名字，<a href="https://x265.readthedocs.io/en/master/presets.html" lang="en">placebo</a>。安慰剂。</p>
+<p>最近用 Codex，鼠标停在 Max 上的时候，我又想起了它。</p>
+<figure id="preset">
+<img src="./cover.png" alt="橙色的计算路径在一列青色网格之间分叉、回环，最后汇成一束。" width="1440" height="810">
+<div class="lab"></div>
+<figcaption>点「Low」试试，看 x265 的前瞻帧数怎么变。</figcaption></figure>
+<p>同一段片子，多压两个小时，画质没什么区别，文件小了多少，打开属性就知道。Codex 多想两分钟，我买到了什么？</p>
+<p>假设明早九点要交四组压测结果。我得让机器模拟一大群人同时访问网站，看它能撑住多大的流量。手上有两台机器，再租一台，能早几个小时收工？</p>
+<p>先别急着租。每组跑六小时，一台机器一次跑一组。两台机器，分两批跑。三台呢？</p>
+<p>第一批跑完，还剩一组。照样得跑两批。</p>
+<p><strong>第三台机器一分钟也没替我省下来。倒是刚才这几秒钟，替我省了一笔租金。</strong></p>
+<details><summary>x265 调慢一档，时间花在哪儿？</summary>
+<p>比如画面里有一辆车。为了在前面的画面里找到它，编码器可以多翻几帧，也可以把车身和车轮分开找。试过的组合越多，越有机会找到省空间的写法。</p>
+<p>连胶片上的<a href="https://aomedia.org/docs/CWG-C051o_TR_AOMedia_film_grain_synthesis_technology_v2.pdf">颗粒</a>都可以单独描述，播放时再合成。到了 H.266 和 <a href="https://av2.aomedia.org/">AV2</a>，光是从这么多工具里挑一套合适的组合，就够编码器忙的了。</p></details>
+
+<nav aria-label="文章目录"></nav>
+<noscript>正文可以直接读。打开 JavaScript 可以操作文中的实验。</noscript>
+<h2 id="token">多想一步，买到了什么？</h2>
+<p>模型接到问题以后，为了给出答案花掉的计算量，叫 Test-Time Compute。刚才在脑子里把两种排期各跑一遍，就是我理解它的一个办法。</p>
+<p>这很像做思想实验。机器还没租，我已经看到了它闲着的那六个小时。</p>
+<p>大语言模型（LLM）怎么做这种推演？最简单的办法是让它写草稿。把中间结果写下来，供下一步接着用。这串步骤叫思维链（CoT）。</p>
+<p>同一道 3 × 4 + 3，直接交卷和先写草稿，答案都是 15。</p>
+
+<figure id="decode"><div class="lab"></div><figcaption>点几次「生成一步」试试。</figcaption></figure>
+<p>模型把文字切成小片段，每个片段叫一个 token。图里的模型每次往后写一个。按图里的切法，直接写 15 只要一步。写完草稿再交卷，要九步。</p>
+<p>多花的八步换来了什么？写下 12，下一步就能拿它做加法。模型只要会乘、会加，知道先算哪一步，就能解出许多没见过的算式。</p>
+<p>刚才那道排期题还得多懂一件事。两组同时跑，钟只走了六小时。把这条常识和算术放在一起，我就能判断第三台机器值不值得租。<strong>我理解的智能，有一部分就体现在这里。学会的是几条简单的规律，临场却能把它们组合起来，解决一个新问题。</strong></p>
+<details><summary>草稿越长，显存为什么也跟着涨？</summary>
+<p>每写一步，模型都要回头看前面的内容。为了省掉重复计算，可以把每个位置供后续查询的两组向量留在显存里，分别叫 Key 和 Value。下一步只算新增的位置，再去读旧的。这块缓存叫 KV Cache。</p>
+<p>在图里点「生成一步」，新写的符号变成下一步的输入，前面的位置逐个标上 KV。模型多了一张<a href="https://arxiv.org/abs/2112.00114">草稿纸</a>，显存里也多了一份要保留的数据。</p></details>
+
+<details><summary>同一个 o1，三种花法</summary><p>在 <a href="https://openai.com/index/learning-to-reason-with-llms/">OpenAI 公布的 AIME 实验</a>里，单次作答平均 74%，采样 64 次取共识是 83%，采样 1,000 次再用评分模型挑是 93%。最后一次连阅卷的办法也换了，三个点画不出一条单纯靠延长思考就能得到的曲线。</p></details>
+
+<h3 id="effort">Low、Medium、High</h3>
+<p>这道口算题，多写八步也只得一分。换一道容易出错的题，花点时间验算，兴许能把丢掉的一分捡回来。</p>
+<p>训练模型时，可以给答对的题加分，再按草稿长度扣一点分。扣得越多，越得挑值得验的题。这就是长度惩罚。</p>
+<details><summary>试一试，草稿纸涨价以后，模型还会验算吗？</summary>
+<p>假设验一遍要多写 400 个 token。按图里的难度，100 道题打完草稿就交卷，平均能对 71 道。多验一遍，能对 89 道左右。</p>
+<p>答对一题得一分，写草稿要扣纸钱。下面三根柱子表示学生下一题选哪种答法的概率。</p>
+<figure id="train"><div class="lab"></div><figcaption>先点「试做 200 题」，把纸价从 0.03 调到 0.06，再做一批。看看「验」这一栏怎么变。</figcaption></figure>
+<p>验算这 100 道题得多写四万个 token，平均能多拿 18.7 分。纸钱只要 12 分，值得。纸钱涨到 24 分，照样能多做对那些题，总分却低了。</p>
+</details>
+<p>可同样是等十五秒，补全一行代码，我可能早就敲完了。决定要不要租机器，我很乐意等它验一遍。</p>
+
+
+<p>Low、Medium、High 让我在开工前把这点差别告诉模型。提前知道时间紧，它可以只试一种解法，留点时间验算。等到最后一秒再收卷，可能三种解法都只写了个开头。</p>
+
+<details><summary>从推理档位到时间预算，产品里有哪些尝试？</summary>
+<ol id="history" aria-label="推理预算的演变">
+<li data-company="OpenAI"><time datetime="2024-09">2024.09</time><div><b>OpenAI</b> <a href="https://openai.com/index/learning-to-reason-with-llms/">o1-preview</a><div>让模型先写草稿。公布 AIME 成绩时，还列了多次作答再投票的结果。</div></div></li>
+<li data-company="OpenAI"><time datetime="2024-12">2024.12</time><div><b>OpenAI</b> <a href="https://openai.com/index/o1-and-new-tools-for-developers/">o1 API</a><div>加入 <code>reasoning_effort</code>，开发者可以调思考投入。</div></div></li>
+<li data-company="DeepSeek"><time datetime="2025-01">2025.01</time><div><b>DeepSeek</b> <a href="https://arxiv.org/abs/2501.12948">R1-Zero</a><div>按答案和格式给奖励。练着练着，模型自己把草稿越写越长。</div></div></li>
+<li data-company="Anthropic"><time datetime="2025-02">2025.02</time><div><b>Anthropic</b> <a href="https://www.anthropic.com/news/visible-extended-thinking">Claude 3.7 Sonnet</a><div>打开扩展思考，直接指定最多花多少个 token。</div></div></li>
+<li data-company="Google"><time datetime="2025-04">2025.04</time><div><b>Google</b> <a href="https://developers.googleblog.com/en/start-building-with-gemini-25-flash/">Gemini 2.5 Flash</a><div>把预算做成滑块，从 0 到 24,576 个 token。拉到 0 就关掉思考。</div></div></li>
+<li data-company="Google"><time datetime="2025-08">2025.08</time><div><b>Google</b> <a href="https://blog.google/products-and-platforms/products/gemini/gemini-2-5-deep-think/">Gemini 2.5 Deep Think</a><div>同时探索几条解题思路，途中还能把它们合起来。</div></div></li>
+<li data-company="OpenAI"><time datetime="2025-08">2025.08</time><div><b>OpenAI</b> <a href="https://developers.openai.com/cookbook/articles/openai-harmony">gpt-oss</a><div>公开的 Harmony 模板里，选 High 就在系统消息里写一句 <code>Reasoning: high</code>。</div></div></li>
+<li data-company="Google"><time datetime="2025-11">2025.11</time><div><b>Google</b> <a href="https://developers.googleblog.com/en/new-gemini-api-updates-for-gemini-3/">Gemini 3 Pro</a><div>改用 <code>thinking_level</code>，在 Low 和 High 之间选。</div></div></li>
+<li data-company="Anthropic"><time datetime="2025-11">2025.11</time><div><b>Anthropic</b> <a href="https://www.anthropic.com/news/claude-opus-4-5">Claude Opus 4.5</a><div>增加 <code>effort</code>，可以直接调低整项任务的投入。</div></div></li>
+<li data-company="DeepSeek"><time datetime="2025-12">2025.12</time><div><b>DeepSeek</b> <a href="https://arxiv.org/abs/2512.02556">V3.2 Speciale</a><div>训练时降低长度惩罚，让模型有余地多试几种解法。</div></div></li>
+<li data-company="Anthropic"><time datetime="2026-02">2026.02</time><div><b>Anthropic</b> <a href="https://www.anthropic.com/news/claude-opus-4-6">Claude Opus 4.6</a><div>加入自适应思考，模型自己判断哪一步值得展开。</div></div></li>
+<li data-company="DeepSeek"><time datetime="2026-04">2026.04</time><div><b>DeepSeek</b> <a href="https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro/blob/main/encoding/README.md">V4 Preview</a><div>选 Think Max，模板就在系统消息前加一段英文，要求逐一检查边界情况和反例。</div></div></li>
+<li data-company="OpenAI"><time datetime="2026-12">2026.12</time><div><b>OpenAI</b> <a href="https://openai.com/index/introducing-gpt-6-3-astra/">GPT-6.3 Astra</a><div>Persistent Mode 把预算换成时间。给它 24 小时，尝试几次、何时复查，由模型安排。</div></div></li>
+</ol>
+</details>
+<details><summary>模型怎么认出 High？从提示词、Juice 到训练</summary>
+<p>选了 High，模型收到的可以是一行字。比如 gpt-oss 的<a href="https://developers.openai.com/cookbook/articles/openai-harmony">公开模板</a>会在系统消息里写上 <code>Reasoning: high</code>。也可以是一个数字。在一组 <a href="https://adityaramabadran.com/writing/2026/08/21/juice-numbers-and-reasoning-effort/">GPT-5.6 Luna 的测试</a>里，Low、Medium、High、xhigh 四档，模型报出的 Juice 分别是 8、16、48、128。</p>
+<p>怎么让这几个数字有用？拿长度惩罚举个例子，同一批题出两遍。题头写 8，每写一步扣分多，验算要亏分。写 48，每步扣分减半，验算又划算了。这样练上许多轮，模型就有机会学会看着预算安排草稿。</p>
+
+<p><a href="https://adityaramabadran.com/writing/2026/08/21/juice-numbers-and-reasoning-effort/">这组测试</a>让模型反复做同一种计算，给它一个一直往下算的理由。在 High 档，平均每点 Juice 大约对应一千个推理 token。按这个比例去算 Low 和 Medium 就对不上了。即使是同一道题，xhigh 有时也比 High 先停。</p>
+<details><summary>哪些训练方法已经公开？</summary>
+<p>上面的 8 和 48 借用了实测读数，纸价是举例。公开采用类似做法的有 <a href="https://thinkingmachines.ai/news/introducing-inkling/">Inkling</a>。训练时，每个样本的系统消息里会指定档位，每个 token 的成本也跟着变。于是同一套权重能学会按档位调节思考长度。</p>
+<p><a href="https://arxiv.org/abs/2501.12948">DeepSeek-R1-Zero</a> 训练时，模型逐渐学会用更长的草稿解题。<a href="https://ai.meta.com/blog/introducing-model-meta-superintelligence-labs/">Muse Spark</a> 的实验还观察到，加入长度惩罚后，模型能把已经会做的题写短，把省下来的计算花到更难的题上。</p>
+<p>基座模型学会调档以后，后续训练可以只选一档。<a href="https://mit-han-lab.github.io/pear-blog/">PEAR</a> 在机器人任务上就用 xhigh 做强化学习。</p></details>
+</details>
+<h3 id="shape">同一笔预算，怎么算？</h3>
+<p>多给模型一点时间，除了把草稿写长，还能花在哪儿？</p>
+<p>大语言模型里有许多层。可以把每层想成一道加工工序。图里只画了四层，从头走到尾，模型就写出一小段文字。</p>
+<p>写下 12 之前，模型内部已经有了一组数，里面带着刚算出的信息。能不能趁它还在里面，多加工几遍？</p>
+<p>让第二层拿自己的输出再算一遍，用的还是同一套参数。这样循环几轮，才把结果交给第三层。图里的 Loop 就是这么做的。</p>
+
+<figure id="network" class="wide"><div class="lab"></div><figcaption>选「CoT」，勾上「锁定预算上限」，把第 2 层调到 3 轮。看看草稿能写到哪一步。</figcaption></figure>
+<p>同样是 36 次层计算，原来每写一个 token 要过四层，九个 token 刚好把算式写完。现在第 2 层多跑两轮，每个 token 要花六次。写到加号，预算就用完了。</p>
+<p>多算的两轮值不值，得看模型能不能把原先要写在纸上的几步，在这一层里想完。</p>
+<details><summary>图里的预算怎么算？</summary>
+<p>每列输出一个 token。第 1、3、4 层各算一次，加上第 2 层的轮数，再乘以列数。实际耗时还受上下文长度和硬件影响。</p></details>
+
+<details><summary>省掉写草稿这一步，为什么训练起来反而难？</summary>
+<p>我写了三行，第二行算错了，老师可以在那个数字底下画条红线。换成一排浮点数，谁知道第二轮的第 137 个数该是多少？</p>
+<p>现成的解题过程几乎每个 token 都能拿来算一次预测误差。让网络自己决定中间存什么，得靠后面的误差传回来。一个<a href="https://arxiv.org/abs/2404.15758">填充符实验</a>让模型在交卷前写一串没有语义的点，给它更多计算步骤。训练数据怎么安排，会影响模型能否用上这些步骤。</p>
+<p>重复计算也可能只改变把握。把<a href="https://arxiv.org/abs/2612.25599">每轮的预测</a>摊开看，有些模型后几轮押的都是同一个词，涨的是它给这个词的概率。</p></details>
+<details><summary>人想事情时，也得先在心里说一遍吗？</summary>
+<p>闭上眼把一个立方体转半圈，我用不着逐字描述它。<a href="https://www.nature.com/articles/s41586-024-07522-w">语言受损而部分推理能力保留的病例</a>也提示，两件事可以分开。</p>
+<p>有些整理工作甚至发生在休息时。一项<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6657653/">人脑重放实验</a>发现，代表刚刚见过的物件的神经活动会再次出现，次序还能按先前学过的规则重新排列。</p></details>
+<details><summary>循环几轮，谁来决定？</summary>
+<p>让同一组权重反复处理上一次的输出，早在 <a href="https://arxiv.org/abs/1807.03819">Universal Transformer</a> 里就试过。循环次数可以写死，也可以教模型自己停下来。</p>
+<p><a href="https://arxiv.org/abs/2502.05171">Huginn</a> 训练时随机抽循环次数，主要实验只对最后八轮反向传播。<a href="https://arxiv.org/abs/2510.25741">Ouro</a> 训练了退出机制。<a href="https://www.zhipuai.cn/zh/research/164">GLM-5.4</a> 把基座中的 28 层跑两轮，第二轮复用大部分 KV，局部保留自己的滑动窗口。</p>
+<p><a href="https://deploymentsafety.openai.com/gpt-6-astra">OpenAI 的系统卡</a>提到 GPT-6 Astra 更少把推理写出来。<a href="https://magazine.sebastianraschka.com/p/gpt-6-astra-looped-transformers-and">Sebastian Raschka 猜测</a>，Astra 也用上了循环层。</p></details>
+<h3 id="agents-title">多叫两个 Agent 呢？</h3>
+<p>还有个办法。让三个 AI 助手（Agent）各写一份草稿，同时开工。时间够算一遍，机器却要出三份力。</p>
+<p>还是 3 × 4 + 3。两个答 14，一个答 15。你会选哪个？</p>
+<figure id="agents" class="wide"><div class="lab"></div><figcaption>点开两个 14，看看各自错在哪儿。再切到「分工验算」，看谁能挑出第一份草稿里的错。</figcaption></figure>
+<p>最初那两份答 14 的草稿，第一份把 3 × 4 算成了 11，第二份把 12 + 3 算成了 14。只看最后一个数，两份草稿居然还互相印证了。</p>
+<p>给这道题打分，光是验算就够我自己做一遍了。换成一道难证的数学题，找到证明也许要花几天，拿到草稿，倒可以让几个 Agent 分头检查引理、边界条件和最后的推导。</p>
+<details><summary>图里的一轮有多长？</summary>
+<p>点「再试一次」，从四份预设草稿中随机抽三份。切换架构时沿用同一批草稿，评审和分工都从第一份开始。</p>
+<p>假设每次调用耗时相同，机器也够用。同一排的调用可以同时发出，下一排要等上一排交卷。点开节点能看到交给下一轮的内容。</p>
+<p><a href="https://www.anthropic.com/engineering/building-effective-agents">Anthropic</a> 整理过并行、评审修订和分工汇总这几种工作流。在 <a href="https://deepmind.google/blog/gemini-achieves-gold-medal-level-at-the-international-collegiate-programming-contest-world-finals/">2025 年 ICPC</a> 上，多个 Gemini Agent 各自写程序、跑测试，再利用所有尝试的结果修改解法。</p></details>
+<h2 id="go">下一步，算在哪里？</h2>
+<p>三份草稿一起写，得在看到答案之前就决定出三份力。要是能边算边看，发现一条路不对，剩下的算力就可以拿去试别的。</p>
+<p>下围棋时，我知道每落一颗子，棋盘会变成什么样。规则全知道，还是不知道下一手该下哪儿。</p>
+<p>这时做一次思想实验，代价就大了。光是第一手就有上百个落点，每个落点又有上百种应法。</p>
+<p>蒙特卡洛树搜索的做法是先挑一条路往下走，给走到的局面估个分，再沿原路把分数记回去。下一趟多看几眼有希望的走法，也留些机会给没怎么试过的走法。</p>
+<p>拿柯洁和 AlphaGo 在乌镇下的第一盘棋试试。柯洁第 55 手下在 E3。我用围棋程序 KataGo 重算了白棋的下一手。图里一个彩点代表一次搜索。</p>
+
+<figure id="stones" class="wide"><div class="lab"></div><figcaption>选 A（E3），依次点 16、128、512。白棋的下一手变了吗？</figcaption></figure>
+<p>同一个 E3，预算给到 16，KataGo 选 H2。加到 128，改选 B12。给到 512，又改成了实战里 AlphaGo 下的 G2。</p>
+<p>我在菜单上选 High，只能告诉模型我愿意等。至于第 17 次搜索该花在哪里，得看前 16 次算出了什么。</p>
+<details><summary>这些胜率和搜索次数是怎么来的？</summary>
+<p>按<a href="https://github.com/akitaonrails/frank_go/blob/main/data/games/famous/2017-alphago-ke-jie-game-1.sgf">乌镇首局棋谱</a>复原前 54 手，分别摆上四个黑棋候选点，用 <a href="https://github.com/lightvector/KataGo">KataGo</a> 1.19.0 重新分析。中国规则，贴 7.5 目，模型为 b18c384nbt-s9996604416。胜率从黑棋一方看，固定在第 55 手落子后。</p>
+<p>以 E3 为例，四个线程并行搜索，预算设成 128 时，白棋应手实际分到了 130 次访问。B12、H2 和 G2 分走 125 次，其他走法一共 5 次。</p></details>
+<details><summary>没下出来的棋，训练时还能用吗？</summary>
+<p><a href="https://arxiv.org/abs/1712.01815">AlphaZero</a> 在自我对弈时，用各手的访问比例训练策略网络，让它看到局面就能判断哪几手值得先看。另一项预测是这盘棋谁会赢，等到终局就有了训练用的答案。</p></details>
+
+<h3 id="memory">有些计算可以提前做</h3>
+<p>第一趟搜索往哪儿走？棋手看一眼就觉得某几手值得算。这个「一眼」，花了他好多年。</p>
+<p>模型也能在训练时见过许多局面，学会挑出值得先看的几手。临场再把对手刚下的那颗子摆进去，往后推演。换个对手，经验还能用，刚才推演的棋局却得重算。</p>
+<details><summary>连认出一个人名的计算也能提前做吗？</summary>
+<p>这种分工甚至细到一个词。每次读到「张」「仲」「景」，都得让网络从头把三个字拼成一个人名吗？</p>
+<p>DeepSeek Engram 给网络配了一张表。拿最近几个 token 去查，直接取回训练时学好的向量。像「张仲景」这样固定的组合，网络一开始就有了现成的线索。</p>
+<p>查到的东西该用多少，由上下文决定。图里颜色越深，这道门就开得越大。</p>
+
+<figure id="engram"><div class="lab"></div><figcaption>切到「张仲景」，依次点「张」「仲」「景」，看门控强度怎么变。</figcaption></figure>
+<p>现在把这三个字放到片场。</p>
+
+<p>「导演刚喊完卡，张仲景就掏出手机回了条微信。」</p>
+<p>查表的三个字没变，可这回掏手机的是演员。要读懂这句话，得把人名和前面那声「卡」联系起来。</p>
+<p>查表要占内存，也要花时间读数据。换来的是网络前几层少做一部分重复的拼合工作，能早点腾出手来处理这种随上下文变化的含义。</p>
+
+<details><summary>Engram 怎么查表？</summary>
+<p>以图中的三个位置为例。把这几个 token 的编号按顺序组合，经过哈希函数算出表中的地址。Engram 同时用多组哈希取回向量，再根据当前位置的隐状态调节它们的贡献。</p>
+<p>查表和开门是两步。底色很浅的位置也查了表。分词和底色取自 <a href="https://arxiv.org/html/2601.07372v1#S6.F7">Engram 论文图 7</a>，门控强弱按原图色深估读。</p></details>
+</details>
+
+<h3 id="scale">提前学，还是临场多试几次？</h3>
+<p>训练花的钱，可以摊到以后每一次回答里。多写十份草稿的钱，每接一道题都要重新付。</p>
+<p>如果同一道难题一辈子只碰上一次，我愿意让模型多试几遍。每天都有人问，就值得花点功夫，让它下次一遍做对。</p>
+
+<details><summary>一天要答多少题，会改变这笔账吗？</summary>
+<figure id="budget"><div class="lab"></div><figcaption>把「请求数」从 1 亿调到 10 亿，看看每道题还能试几次。</figcaption></figure>
+<p>图里总共能做 10²⁴ 次浮点运算，训练一次花去 21.6%。请求数翻十倍，训练费一分没涨，每道题能试的次数却从 326 次降到了 32 次。</p>
+
+<details><summary>这笔账怎么算</summary>
+<p>参数量 N，训练 token 数 D，请求数 Q，每次尝试用 T 个 token，尝试 K 次。粗略记账为 <code>6ND + 2NQKT</code>。忽略长上下文的额外注意力开销、后训练、工具和验证器。这里按每次尝试重新计算计费。</p>
+<p><a href="https://arxiv.org/abs/2203.15556">Chinchilla</a> 研究固定预训练预算怎么分。<a href="https://arxiv.org/abs/2401.00448">Beyond Chinchilla</a> 加入服务量。<a href="https://arxiv.org/abs/2604.01411">T²</a> 在分别给定的训练和推理预算下，把重复采样也算进去，实验中更小、看过更多数据的模型常占优。</p></details>
+</details>
+<p>还有个办法，换一个小模型。每次回答便宜了，同样的钱就能多试几次。可要是它连第一步都很难走对呢？</p>
+<details><summary>一次只有 1% 的机会，试一百次呢？</summary>
+<p>假设每次独立作答，做对了都能认出来。单次有 1% 的机会，试 100 次，至少对一次的机会约有 63%。单次只有万分之一，即使试 1,000 次，机会也不到一成。</p>
+</details>
+<p>就算一百份里真有一份对的，全交给我挑，省下来的机器时间也成了我的阅卷时间。</p>
+<details><summary>小模型多试几次，能赶上大模型吗？</summary>
+<p><a href="https://arxiv.org/abs/2502.06703">一组数学评测</a>里，加上搜索和评分，1B 模型在 MATH-500 上拿到 72.2%，超过了 405B 模型的 71.4%。换到 AIME 2024，成绩分别是 10% 和 23.3%。实验还借助了另一个 32B 模型提取部分答案。</p>
+<p>把<a href="https://arxiv.org/abs/2408.03314">题目按难度分组</a>，中等难度的题，小模型多试几次很划算。到了最难的那一组，把同一笔算力用在预训练上更合算。</p></details>
+<h3 id="world">试错得有回音</h3>
+<p>写程序有个好处。跑一遍测试，马上知道哪几份答案过不了关。要是还能知道错在哪一步，下一次尝试就有了方向。</p>
+<details><summary>走迷宫时，每靠近出口一步都给分，会怎样？</summary>
+<p>让两个小球各走 64 趟。橙色的每步随机选，青色的记住每个路口往哪走得分高。</p>
+<p>这样，走通一次，出口前的那一步先涨分。再走几趟，高分就能沿路往回传。要是每靠近出口一步就给点奖励，还要走这么多趟吗？</p>
+<figure id="worlds" class="wide"><div class="lab"></div><figcaption>先点「只奖励到达」，再点「靠近也给分」。比较青色小球两次各走了多少步。</figcaption></figure>
+<p>走满 96 步，离出口只差一格，和一直在起点打转一样，都没拿到终点那一分。给靠近出口的动作也加分，小球还没走完全程就能学到往哪儿走。</p>
+<p>再看地图上那堵长墙。要绕出去，有时得先离出口远一点。这一步明明走对了，按距离打分却要扣分。</p>
+
+<details><summary>青色小球怎么记分？</summary>
+<p>这里用的是 Q-learning。下个路口的最高估分乘以 0.93，加上眼前的奖励，得到新的目标。旧评分每次向目标靠近 60%。每一步扣 0.01 分，到达出口加 1 分。打开距离奖励后，横竖相距的总格数每少一格加 0.06 分，多一格扣 0.06 分。约 18% 的时候随机选方向，给没走过的路一点机会。</p>
+<p>默认地图上跑 64 趟，只奖励到达，共走 3,186 步，到达 49 次。靠近也给分，共走 1,484 步，64 趟全到了。换出口保留旧评分，可以看到经验过时以后要花多少步重新学。</p></details>
+</details>
+
+<p>在模拟器里，走错一步可以退回来重试。麻烦的是，我可能连模拟器里少了什么都不知道。图纸漏画了一根挡风的线槽，机房里的热流算上一万遍，也发现不了它。</p>
+<details><summary>哪些事能先在模拟器里试？</summary>
+<figure id="transfer"><div class="lab"></div><figcaption>点「改网页」试试。</figcaption></figure>
+
+<details><summary>模拟器里学会的本事，能带出去多少？</summary>
+<p><a href="https://mit-han-lab.github.io/pear-blog/">PEAR</a> 在仿真里练过的模型，换到真机械臂上，30 次试验做成了 18 次。跨任务的迁移更难。一组<a href="https://arxiv.org/abs/2507.00432">跨领域评测</a>发现，许多数学涨分的模型，换个领域就看不到这份收益了。</p></details>
+<details><summary>谁来准备这些练习？</summary><p><a href="https://arxiv.org/abs/2505.03335">Absolute Zero</a> 给预训练过的模型配了个 Python 解释器。写一段程序，给一组输入，跑出结果。三样东西，遮住一样就是一道题。</p><p><a href="https://arxiv.org/abs/2512.02556">DeepSeek-V3.2</a> 报告了 1,800 多个合成环境和 85,000 个复杂提示。<a href="https://openai.com/index/advancing-computer-use-with-ironclad/">GPT-6 Astra 与 Ironclad 的实验</a>中，熟悉合同业务的人参与选题，软件公司提供练习环境，研究团队围绕工作流合成任务。</p></details>
+</details>
+
+<h2 id="measure">什么时候该停下来？</h2>
+<p>做思想实验，能把已知条件的后果推得很远。可要是缺了一条关键的已知条件呢？</p>
+<p>比如我给模型发了条消息。</p>
+<p>「水倒出来时在 70 到 90 °C 之间，室温一直是 20 °C。水温一低于 60 °C 就叫我。」</p>
+<p>热水和室温相差越大，凉得越快。假设模型已经摸透了这只杯子的散热规律。给它初温，它就能算出往后每一秒的水温。</p>
+<p>图里是第 20 分钟的情况。绿线按 80 °C 起算，橙色带里每一条可能的冷却曲线，都符合我给的条件。</p>
+<figure id="cup"><div class="lab"></div><figcaption>点几次「细算」，再拖到第 28 分钟看橙色带的上沿。回到第 20 分钟点「量一次」，能少等多久？</figcaption></figure>
+<p>要是倒进去的是 70 °C 的水，11 分多钟就该叫我了。要是 90 °C，得等将近 28 分钟。模型能把这两杯水的未来都算准，却不知道我桌上是哪一杯。</p>
+<p>不量，又不想叫早了，就只能按最烫的那杯等。运气不好，白等将近 17 分钟，比水凉下来花的时间还长。</p>
+<p>可要是我只问「半小时后水温还可能高于 60 °C 吗」，算最烫的那杯就够了。第 30 分钟，连它也只剩 58.4 °C。温度计都不用拿。</p>
+
+
+<p><strong>测量可以省去等待，计算可以省去测量。</strong></p>
+<details><summary>为什么第 28 分钟就有把握？</summary>
+<p>设杯中水和室温的温差每过 50 分钟缩小到原来的 1/e。过了 t 分钟，水温就是 <code>20 + (初温 − 20) × exp(−t/50)</code>。代入最高初温 90 °C，第 28 分钟约为 59.98 °C。</p>
+<p>点「细算」，时间被切成小段，每段按开头的温差估计散热速度。段越短，绿线越接近初温 80 °C 的精确解。「量一次」则把读数上下各留 0.5 °C，排除所有没穿过这个区间的曲线。</p></details>
+
+<h3 id="clock">24 Hours</h3>
+<p>等水凉的十几分钟，模型一个 token 都不用写。等压测跑完的六小时也一样。这些时间，模型的草稿上看不出来，我的钟上却一分不少。</p>
+<p>回到开头那四组压测。明早九点交结果，假设每组跑六小时，最后还要留两小时复核。倒着一算，最晚一批得在凌晨一点开跑。两台机器要跑两批，今晚七点就得动手。</p>
+<p>如果现在是六点五十九分，我选了 Max，它还该不该再想两分钟？</p>
+<details><summary>模型怎么知道自己还剩多少时间？</summary>
+<p><a href="https://developers.openai.com/api/docs/guides/persistent-reasoning">GPT-6.3 Astra 的 Persistent Mode</a> 可以设定期限，配合时钟安排工作。<a href="https://platform.claude.com/docs/en/build-with-claude/task-budgets">Claude 的 Task Budget</a> 把整项任务还剩多少 token 告诉模型。等压测的六小时会消耗前一种预算。</p></details>
+<p>我更愿意把要求写成「明早九点交结果，最多花五百点」。图里假设离交卷还有一天，模型可以拿这笔钱租机器，也可以留着不用。</p>
+<figure id="schedule"><div class="lab"></div><figcaption>把「并行机器」从两台调到三台，再调到四台。哪一次缩短了工期？</figcaption></figure>
+<p>算上四小时事前推演和两小时复核，两台机器要 18 小时，花 454 点。租第三台，第四组还是得等。多花 60 点，一分钟也没省。租到四台，能省六小时，总价却到了 574 点。</p>
+<p>算到这里，有个字眼值得再看一眼。上周的记录写的是「每组<strong>平均</strong>六小时」。</p>
+<p>假如四组里有一组要跑十二小时，另外三组各跑四小时，总工作量还是 24 个机时。把长的那组先发出去，另一台刚好跑完三组短的。要是把长的留到最后呢？</p>
+<p>先跑两组短的，四小时后才轮到最长的那组，全部跑完要十六小时。花两分钟翻记录，就有机会省下四小时。</p>
+<p>如果四组用时一样，提前两分钟开跑，就能早两分钟收工。用时差得远，这两分钟花在排期上，反而能更早交卷。</p>
+<h2 id="ending">什么时候该动手？</h2>
+<p>每次在 Low 和 Max 之间犹豫，我其实都在替模型算一笔账。这道题，多想一分钟，值不值？</p>
+<p>要是这一分钟能省掉一次实验，省下的可能是物理实验室里一晚的机时，一瓶试剂，或是几百位受访者的一个下午。反过来，有时只要量一次，就能省掉一整晚的推演。</p>
+<p>我想，到了下一代 AI，今天选档位的那个菜单，或许可以换成一句话。</p>
+<p>「明早九点前给我结果，最多花五百块。要占用别人的时间，先问我。」</p>
+<p>我来决定愿意付出多大的代价。至于下一分钟花在哪里最有用，我希望它比我聪明。</p>
+<footer><a href="#">回到开头 ↑</a></footer>
+</article></main>
+</html>
