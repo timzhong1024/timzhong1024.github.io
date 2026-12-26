@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>从 Typecho、Hexo 到 AI：我的个人博客演化史 · Field Notes</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<style>
+#machine { background:#050811; color:#edf2ff; width:min(94vw,960px); margin-inline:calc(50% - min(47vw,480px)); }
+#machine canvas { display:block; width:100%; aspect-ratio:1.86; touch-action:pan-y; cursor:grab; }
+#machine div { display:flex; align-items:center; justify-content:space-between; padding:0 4%; }
+#machine button { background:none; border:0; font:500 15px system-ui; color:#b8c2d7; min-height:44px; cursor:pointer; padding:0 5px; }
+#machine button[aria-pressed=true] { color:#fff; box-shadow:inset 0 -2px #8ecfff; }
+#machine input { width:92%; margin:0 4%; height:28px; accent-color:#a1d6ff; }
+#machine figcaption { padding:12px 4%; color:#abb7cc; font-size:14px; }
+@media(max-width:600px){#machine canvas {aspect-ratio:1.1}}
+</style>
+</head>
+<body>
+<header><a href="../../">← Field Notes</a></header>
+<main><article>
+<header>
+<time datetime="2026-12-26">2026 年 12 月 26 日</time>
+<h1>从 Typecho、Hexo 到 AI：<br>我的个人博客演化史</h1>
+</header>
+<p>又想换博客了。</p>
+<p>翻到六年前写的《第一篇 Hexo 博客》。最后一节叫“迁移过程”，全文如下：</p>
+<blockquote>后续会把原本的博客迁移到hexo中</blockquote>
+<p>巧了，刚才我还在挑这次要迁哪几篇。</p>
+<figure>
+<img src="./cover.jpg" width="1672" height="941" alt="服务器上展开几张网页，页面上的线条延伸到纸外，编成彩色的三叶结。">
+</figure>
+<h2>上次想省钱</h2>
+<p>用 Typecho 那会儿，博客可以一年不写，服务器得年年续费。</p>
+<p>我又不常改文章，何必每来一个人都让 PHP 查一遍数据库？换成 Hexo，在自己电脑上生成一遍 HTML，传上去就行了。</p>
+<p>当年还算过一笔账。按一年 4 GB 流量算，域名 1 元，存储没超免费额度，CDN 1.16 元。文章标题取了个《低至2元/年！搭建个人博客》。</p>
+<p>算到小数点后两位，写标题时倒是取了个整。</p>
+<h2>这次想省什么？</h2>
+<p>旧博客已经跑在 GitHub Pages 上了。写完 Markdown，推到 GitHub，连 Hexo 都不用自己跑。</p>
+<p>我问 ChatGPT，既然你写 HTML 这么熟练，我还需要 Hexo 吗？</p>
+<p>它建议保留 Hexo，给我重写个主题。理由之一是 Hexo 原生支持 Markdown。</p>
+<p>可我连 Markdown 都不想写了。</p>
+<p>以前手敲 HTML，写一段话得多敲一对 <code>&lt;p&gt;&lt;/p&gt;</code>。换成 Markdown，敲两下回车就行。现在这几个键又不用我敲。</p>
+<h2 id="curve">比如，拖一下这个滑块</h2>
+<p>以前写调色教程，我得截好几张图。现在我只想问一句，给灰度值套一条 <i>y</i> = <i>x</i>² 的曲线，哪一块灰变得最多？</p>
+<figure class="curve">
+  <svg viewBox="0 0 340 186" role="img" aria-label="横轴为输入灰度，纵轴为输出灰度。虚线表示原值，实线表示平方后的值，橙色线段表示两者的差。">
+    <path d="M24 12V162H174 M24 162L174 12" fill="none" stroke="currentColor" opacity=".45" stroke-dasharray="3 4"/>
+    <path d="M24 162Q99 162 174 12" fill="none" stroke="currentColor" stroke-width="2"/>
+    <g stroke="#d86a37" stroke-width="3" fill="#d86a37">
+      <path id="gap" d="M99 87V124.5"/>
+      <circle id="before" cx="99" cy="87" r="3"/><circle id="after" cx="99" cy="124.5" r="3"/>
+    </g>
+    <g fill="currentColor" font-size="13"><text x="10" y="166">0</text><text x="10" y="17">1</text><text x="170" y="179">1</text><text x="233" y="28" text-anchor="middle">原图</text><text x="295" y="28" text-anchor="middle">调整后</text></g>
+    <g stroke="var(--muted)" stroke-width=".5"><rect id="orig" x="202" y="40" width="62" height="98" fill="#808080"/><rect id="result" x="264" y="40" width="62" height="98" fill="#404040"/></g>
+  </svg>
+  <label for="gray">输入灰度</label>
+  <input type="range" min="0" max="100" value="50" id="gray" style="width:100%;margin:0;height:44px;accent-color:#c45829">
+  <output for="gray" id="values" style="display:block;font-variant-numeric:tabular-nums;font-size:.94rem">输入 0.50　输出 0.25　差值 0.25</output>
+  <figcaption>虚线是原值，实线是平方曲线。橙线越长，灰度值变化越大。</figcaption>
+</figure>
+<script>
+{
+  const el = id => document.getElementById(id);
+  function draw() {
+    const x = el('gray').valueAsNumber / 100, y = x * x;
+    const left = 24 + 150 * x;
+    el('gap').setAttribute('d', 'M' + left + ' ' + (162 - 150*x) + ' V' + (162 - 150*y));
+    for (const [dot, patch, value] of [['before','orig',x],['after','result',y]]) {
+      el(dot).setAttribute('cx', left);
+      el(dot).setAttribute('cy', 162 - 150 * value);
+      el(patch).setAttribute('fill', 'hsl(0 0% ' + value * 100 + '%)');
+    }
+    el('values').value = '输入 ' + x.toFixed(2) + '　输出 ' + y.toFixed(4).replace(/0{1,2}$/, '') + '　差值 ' + (x-y).toFixed(4).replace(/0{1,2}$/, '');
+  }
+  el('gray').addEventListener('input', draw);
+  draw();
+}
+</script>
+<p>两头没变，正中间变得最多。要是截图，刚才你停的那个位置，我多半没截。</p>
+<p>再把 RGB 三个通道当作坐标轴，把照片里的像素画进一个能转的立方体。只给红色通道套上这条曲线，猜猜哪些点会动，往哪儿动？</p>
+<p>我觉得 AI 最好玩的地方就在这儿。它既懂调色的原理，又能把颜色换算成坐标，写代码画出来。我说完上面这两句话，剩下的就可以交给它了。</p>
+<p>Markdown 里也能嵌 HTML。可画图用 SVG，交互用 JavaScript，写到最后只剩几段话还在用 Markdown。干脆把这几段也写进 HTML，省得再套一层。</p>
+
+<figure id="machine" hidden>
+  <div style="padding-top:1em">开头那张图，换个画法。</div>
+  <div><button type="button">暂停</button><small></small></div>
+  <canvas aria-label="九万六千个光点从服务器变成三张网页，再缠成一条三维彩色纽结。"></canvas>
+  <input aria-label="动画进度（秒）" type="range" min="0" max="26" step=".01" value="0">
+  <div><button>Typecho</button><button>Hexo</button><button>AI + HTML</button></div>
+  <figcaption>拖动画面转动视角，点下方的名字跳到对应阶段。</figcaption>
+</figure>
+<script type="module" src="./scene.js"></script>
+<h2>还剩个首页</h2>
+<p>去掉 Hexo，谁来生成文章列表？</p>
+<p>ChatGPT 建议把标题、日期、摘要放进 <code>posts.json</code>，首页再读出来。</p>
+<p>我想了想，只有首页要读，那就直接写在首页吧。</p>
+<p>所以发这篇文章要动四个文件。正文、图、动画脚本，外加首页。哪天改了标题，记得改两处。</p>
+<p>至于第一篇写什么，原先打算从旧博客里挑。AI 翻完那 40 篇，建议我写写这次怎么又换博客了。</p>
+<p>本来只想省掉写 HTML 的功夫，连选题也省了。</p>
+<p>倒是翻旧文时发现，六年前我学到 Hexo 怎么插图，底下就写了六个字：</p>
+<blockquote>暂时不放图了</blockquote>
+<p>这回我给 AI 定的规矩是，每篇至少一张图。</p>
+</article></main>
+</body>
+</html>
