@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>装得进却认不出的网卡：CNVio · Field Notes</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<header><a href="../../">← Field Notes</a></header>
+<style>article{overflow-wrap:anywhere}summary{cursor:pointer}figure img{display:block;margin:auto}pre{font-size:.85em}details{margin:1em 0}</style>
+<main><article>
+<header>
+<time datetime="2021-01-15">2021 年 1 月 15 日</time>
+<h1>装得进却认不出的网卡：CNVio</h1>
+</header>
+<p>笔记本连 NAS 只能跑 200 Mbps。每回拷个大文件，我都得去找网线，不然就得多等好几倍的时间。心水 AX200 挺久了，一直懒得拆机。最近一看，不到 50 块，买了。</p>
+<p>晚上八点下单，第二天下午五点就到了。我拆开笔记本，发现新卡有两个缺口，旧卡只有一个。心想，都是 M.2，能有啥区别？</p>
+<figure><img src="./cover.svg" width="960" height="540" alt="这两张 M.2 网卡的缺口示意，AX200 两个，AC9462 一个。"></figure>
+<p>装好开机，设备管理器里压根找不到这张卡。我以为没插好，拔出来重装了一遍，还是没有。上网一搜，用同款笔记本的人也碰到了这事。</p>
+<details><summary>对照两张卡的原图</summary><figure><a href="./ax200.png"><img loading="lazy" src="./ax200.png" alt="Intel AX200 的金手指有两个缺口"></a></figure><figure><a href="./ac9462.png"><img loading="lazy" src="./ac9462.png" alt="Intel AC9462 的金手指只有一个缺口"></a></figure></details>
+<h2>插得进去，怎么认不出来？</h2>
+<p>旧卡 AC9462 支持 Wi-Fi 5，新卡 AX200 支持 Wi-Fi 6。我买之前光看了这个，漏看了另一行。AC9462 走 CNVio，AX200 的 Wi-Fi 走 PCIe，蓝牙还要走 USB。偏偏我这台笔记本的无线网卡槽只支持 CNVio。</p>
+<p>Intel 把 Wi-Fi 和蓝牙的一部分功能挪进了平台芯片，留下射频等部分做成模块。两边靠 CNVio 通信，省下了无线网卡占用的 PCIe 通道。这样做有机会降低成本和功耗，代价是平台和模块得配套。</p>
+<p>网上有人抱怨延迟和稳定性，我没做过对照，倒是挺期待用无线网络唤醒电脑（Wake on WLAN）。眼下我更想知道，这个槽到底接了哪些线？问了客服，也没拿到准话。</p>
+<h2>只差一个数字的 AX201 呢？</h2>
+<p>AX201 用的是 CNVio2。名字里多了个 2，也不能拿它直接替换第一代 CNVio。按我在 2021 年 1 月 15 日查的几款卡，可以这样分。</p>
+<ul><li>CNVio 有 AC9461、AC9462、AC9560。</li><li>CNVio2 有 AX201。</li><li>传统 PCIe 网卡里有 AX200。</li></ul>
+<p>当时看八、九代 Intel 机器，我会先查第一代 CNVio，十、十一代再查 CNVio2，AMD 等平台则看 PCIe。有些主板两种走线都做了，有的台式机只接了 PCIe。光看 CPU 代数，甚至数缺口，都没法下单。最好先查具体机型的维修手册或同款换卡记录，尤其是想从 CNVio 换到 PCIe 的时候。</p>
+<p>我的笔记本是八代 Intel，最后花 30 块买了张 AC9560。听说这卡会掉，我用了半个月，倒是一次断流、掉卡都没碰上。</p>
+</article></main>
+</html>

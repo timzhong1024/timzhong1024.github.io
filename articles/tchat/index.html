@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>T Chat 开发日记 · Field Notes</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<header><a href="../../">← Field Notes</a></header>
+<main><article>
+<header><time datetime="2020-08-07">2020 年 8 月 7 日</time>
+<h1>T Chat 开发日记</h1></header>
+<h2>7 月 20 日</h2>
+<p>写了十来天聊天软件，今天第一次写开发日记。文字能发了，大文件和多媒体也能传了。有人进来，大家的成员列表也会跟着更新。</p>
+<p>没用前端框架，浏览器兼容性一言难尽，尤其是 Safari。这两天给触屏操作引了 Hammer.js，在 Safari 上还是没跑顺。</p>
+<p>聊天服务器倒挺省心。文件服务器用了 Multer，一传大文件，内存占用就往上蹿。得去看看怎么把上传的文件边收边写。</p>
+<figure><img src="./cover.svg" width="960" height="540" alt="一条小消息和一个大文件走向不同的服务器，文件服务器的内存曲线陡升。"></figure>
+<h2>7 月 21 日</h2>
+<p>今天花了几个小时，把原来用 CommonJS 组织的那套代码用 TypeScript 重写了一遍。基本功能移完了。接下来改前端，让它认得新协议。</p>
+<h2>7 月 22 日</h2>
+<p>后端连协议都换了，前端接收消息的地方反正得拆，顺手把自动重连和消息预处理也收进了 <code>TChatService</code>。</p>
+<p>新建连接只要告诉它两件事，连哪儿（<code>url</code>），断了重试几次（<code>retryLimit</code>）。至于对面发来的东西，拆完分四路走。</p>
+<dl>
+<dt><code>onMessage</code></dt><dd>收到聊天消息。</dd>
+<dt><code>onConfig</code></dt><dd>有人改名，或者成员列表变了。</dd>
+<dt><code>onAlert</code></dt><dd>需要弹个提醒。</dd>
+<dt><code>onNetworkChange</code></dt><dd>跟服务器断开了。</dd>
+</dl>
+<h2>7 月 29 日</h2>
+<p>后端总算稳了些。前端拆成几个模块，主程序只调 UI 类留出来的接口。按我现在的编译配置，出来的 JS 模块还不能直接扔给浏览器，索性用 webpack 打包，顺便省几次请求。</p>
+<p>记一下 0.1.1 的改动。图片、音频、视频都能当消息发了，修了几个类型问题。还有，Ctrl + V 终于能粘贴了。</p>
+</article></main></html>

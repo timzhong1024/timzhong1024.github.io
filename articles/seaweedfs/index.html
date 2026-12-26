@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>检查并迁移 SeaweedFS · Field Notes</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<header><a href="../../">← Field Notes</a></header>
+<style>article{overflow-wrap:anywhere}summary{cursor:pointer;font-weight:600}details{margin:1em 0;padding:.7em 0;border-block:1px solid var(--rule)}pre{font-size:.85em;line-height:1.6}h3,h4,h5{font-size:1.08em;font-weight:600}</style>
+<main><article>
+<header>
+<time datetime="2021-01-05">2021 年 1 月 5 日</time>
+<h1>检查并迁移 SeaweedFS</h1>
+</header>
+<p>同一个文件，这次能打开，下次却报 404 或 500。原先的 SeaweedFS 集群里，几个卷因为操作不规范，副本没同步。请求落到有问题的副本上，就会出错。</p>
+<figure><img src="./cover.svg" width="960" height="540" alt="检查 → 同一路径 → 副本 A → 200 OK。重试 → 同一路径 → 副本 B → 404 / 500。迁移 → 可读副本 → 导出文件 → 新集群"></figure>
+<p>修起来有点麻烦。算了算，数据一共才几十 GB，我干脆新建了一个 <a href="https://github.com/seaweedfs/seaweedfs">SeaweedFS</a> 集群，写脚本把文件逐个搬过去。</p>
+<h2>同一个文件，读三遍</h2>
+<p>我从根目录往下找，碰到文件就连读三次，记下 HTTP 状态码和 <code>Content-Length</code>。只读一遍，运气好反倒看不出毛病。</p>
+<details><summary>递归检查脚本</summary><pre><code>const VERBOSE = 1; // 1显示所有日志，0只显示错误的文件
+const URL = &quot;127.0.0.1&quot;; // 检查的ip，发博客隐藏一下实际ip
+const PORT = &quot;80&quot;; // 检查的端口
+const STARTPATH = &quot;/&quot;; // 起始路径
+
+const axios = require(&quot;axios&quot;);
+
+async function getOriginList(url, port, startPath) {
+  let data = null;
+  await axios
+    .get(`http://${url}:${port}${startPath}`, {
+      headers: { Accept: &quot;application/json&quot; },
+    })
+    .then((res) =&gt; {
+      if (VERBOSE == 1) console.log(`success path [200]: ${startPath}`);
+      data = res.data;
+    })
+    .catch((err) =&gt;
+      console.log(`error path [${err.response.status}]: ${startPath}`)
+    );
+  return data;
+}
+
+function checkAllFile(url, port, startPath) {
+  getOriginList(url, port, startPath)
+    .then((originList) =&gt; {
+      const folderList = [];
+      if (!originList) return;
+      originList.Entries.forEach((entry) =&gt; {
+        if (entry.chunks) {
+          // 有chunks说明是文件
+          checkFileStatus(url, port, entry.FullPath).then();
+        } else {
+          // 所有文件夹都没有chunks
+          folderList.push(entry.FullPath);
+        }
+      });
+      folderList.forEach((folderPath) =&gt; {
+        // 递归查询
+        checkAllFile(url, port, folderPath);
+      });
+    })
+    .catch((err) =&gt; {
+      return;
+    });
+}
+async function checkFileStatus(url, port, filePath) {
+  // 发送请求
+  // 状态码不为200，任务文件状态异常
+  let clens = [];
+  let code = [];
+  for (let i = 0; i &lt; 3; i++) {
+    await axios
+      .get(`http://${url}:${port}${filePath}`)
+      .then((res) =&gt; {
+        clens.push(res.headers[&quot;content-length&quot;]);
+        code.push(200);
+      })
+      .catch((err) =&gt; {
+        clens.push(-1);
+        try {
+          code.push(err.response.status);
+        } catch (error) {
+          code.push(-1);
+        }
+      });
+  }
+  if (
+    clens.length === 3 &amp;&amp;
+    clens[0] !== -1 &amp;&amp;
+    clens[0] === clens[1] &amp;&amp;
+    clens[1] === clens[2]
+  )
+    if (VERBOSE == 1) console.log(`success: ${filePath}, length: ${clens[0]}`);
+    else
+      console.log(
+        `
+      error: ${filePath}
+      content-length info:
+      0[${code[0]}]: ${clens[0]}
+      1[${code[1]}]: ${clens[1]}
+      2[${code[2]}]: ${clens[2]}
+      `
+      );
+}
+
+checkAllFile(URL, PORT, STARTPATH);
+</code></pre></details>
+<p>报错不少。好在当时查到的文件里，还没碰上一次都读不出来的。三次请求不保证能把所有副本都碰一遍，长度相同也只能说明字节数对得上。</p>
+<h2>照着旧账搬</h2>
+<p>用 Navicat 从 <code>filemeta</code> 表导出目录和文件名。脚本读的是 <code>RECORDS</code> 里的 <code>directory</code> 和 <code>name</code>，拼起来就是原路径。</p>
+<details open><summary>filemeta 字段结构</summary><pre><code>{
+  RECORDS:[
+    {
+      name: string,
+      directory: string
+    },
+    ...
+  ]
+}
+</code></pre></details>
+<p>一批 500 个，从旧集群读，再按原路径写进新集群。下面是当时的脚本，地址换成了示例值。</p>
+<details><summary>批量迁移脚本</summary><pre><code>require(&quot;events&quot;).EventEmitter.defaultMaxListeners = 0; // 防止内存限制报错
+const axios = require(&quot;axios&quot;);
+const FormData = require(&quot;form-data&quot;);
+const fs = require(&quot;fs&quot;);
+const batch = 500; // 批大小
+const startIndex = 0; // 开始位置
+const OLD_SERVER = {
+  host: &quot;127.0.0.1&quot;,
+  port: 80,
+};
+const NEW_SERVER = {
+  host: &quot;127.0.0.1&quot;,
+  port: 80,
+};
+
+console.log(&quot;loading filemeta...&quot;);
+const rawFileMeta = fs.readFileSync(&quot;filemeta.json&quot;);
+const fileMeta = JSON.parse(rawFileMeta)[&quot;RECORDS&quot;];
+console.log(&quot;load finish&quot;);
+
+axios.interceptors.response.use(undefined, (err) =&gt; {
+  var config = err.config;
+  // 如果配置不存在或未设置重试选项，则拒绝
+  if (!config || !config.retry) return Promise.reject(err);
+
+  // 设置变量以跟踪重试次数
+  config.__retryCount = config.__retryCount || 0;
+
+  // 判断是否超过总重试次数
+  if (config.__retryCount &gt;= config.retry) {
+    // 返回错误并退出自动重试
+    return Promise.reject(err);
+  }
+
+  // 增加重试次数
+  config.__retryCount += 1;
+
+  // 创建新的Promise
+  var backoff = new Promise((resolve) =&gt; {
+    setTimeout(() =&gt; resolve(), config.retryDelay || 1);
+  });
+
+  // 返回重试请求
+  return backoff.then(() =&gt; {
+    return axios(config);
+  });
+});
+
+/**
+ * 因为数据库提取出来的数据包括了文件夹，在文件夹上上传文件会发生异常
+ */
+function isFile(res) {
+  if (res.data.headers[&quot;transfer-encoding&quot;] === &quot;chunked&quot;) return false;
+  else return true;
+}
+
+async function move(oldServer, newServer, path) {
+  const res = await axios
+    .get(`http://${oldServer.host}:${oldServer.port}${encodeURI(path)}`, {
+      retry: 10,
+      retryDelay: 1000,
+      timeout: 10000,
+      responseType: &quot;stream&quot;,
+    })
+    .catch(() =&gt; {
+      console.log(&quot;download fail&quot;);
+      fs.appendFileSync(&quot;errorfile.list&quot;, `${path}\n`);
+    });
+  if (res &amp;&amp; !isFile(res)) {
+    return;
+  }
+  const formData = new FormData();
+  formData.append(&quot;file&quot;, res.data);
+  await axios
+    .post(
+      `http://${newServer.host}:${newServer.port}${encodeURI(path)}`,
+      formData,
+      {
+        headers: formData.getHeaders(),
+        retry: 0,
+        retryDelay: 500,
+        timeout: 10000,
+      }
+    )
+    .then()
+    .catch((err) =&gt; {
+      console.log(&quot;upload fail&quot;);
+      fs.appendFileSync(&quot;errorfile.list&quot;, `${path}\n`);
+    });
+}
+
+async function start(startIndex) {
+  let i = startIndex;
+  for (; i &lt; fileMeta.length; ) {
+    const qlist = [];
+    let j = 0;
+    for (; j &lt; batch; j++) {
+      const q = move(
+        OLD_SERVER,
+        NEW_SERVER,
+        `${fileMeta[i].directory}/${fileMeta[i].name}`
+      );
+      qlist.push(q);
+      if (i &lt; fileMeta.length) i++;
+    }
+    await Promise.all(qlist).catch((err) =&gt; {
+      console.log(err);
+      console.log(`error range: ${i - batch}-${i}`);
+    });
+    console.log(`${i}/${fileMeta.length}`);
+  }
+}
+
+start(startIndex);
+</code></pre></details>
+<p>这版有两个坑。超过 15 MB 的文件当时传不上去，得单独处理。还有，最后一批不满 500 个时，内层循环会越界，复用前得加上 <code>i &lt; fileMeta.length</code> 这个条件。</p>
+<h2>最后再查一次</h2>
+<p>换成新集群的地址再跑一遍检查。还得拿旧清单逐个对。漏搬的文件，在新集群里遍历多少遍也不会报错。</p>
+</article></main>
+</html>

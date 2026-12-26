@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>从安卓看 Linux 内核的 CPU 调速器 · Field Notes</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<header><a href="../../">← Field Notes</a></header>
+<style>article{overflow-wrap:anywhere}summary{cursor:pointer}figure img{display:block;margin:auto}pre{font-size:.85em}details{margin:1em 0}</style>
+<main><article>
+<header>
+<time datetime="2019-10-19">2019 年 10 月 19 日</time>
+<h1>从安卓看 Linux 内核的 CPU 调速器</h1>
+</header>
+<p>我在安卓手机上打开一个应用，CPU 一下就蹿到了 1.7 GHz。可应用还在加载，CPU 明明能跑到 1.98 GHz，怎么偏偏在这儿等了约 200 毫秒？</p>
+<figure><img src="./cover.svg" width="960" height="540" alt="打开应用后，CPU 先升到 1.7 GHz，稍等再升至 1.98 GHz，空闲后回落。"></figure>
+<p>再看原图，横轴每格 0.1 秒。加载完，频率又维持了一会儿才掉到 300 MHz。进了应用，手指一滑，UI 要重绘，频率又蹿到了同一个地方，1.7 GHz。</p>
+<figure><a href="./launch.png"><img loading="lazy" src="./launch.png" alt="打开应用和滑动界面时的 CPU 频率实测曲线"></a></figure>
+<h2>先试试自己调频</h2>
+<p>当时骁龙 855 的大核已经能跑到 2.84 GHz。即便用了 7 nm 工艺，高频通常还得配合较高的电压，代价就是耗电。我想看看，手机怎么决定什么时候值得花这份电。</p>
+<p>我用的是 LineageOS，关掉了高通的热插拔和跳频设置。MIUI、Flyme、EMUI 等系统还可能有别的策略干预。下面是我当时用 root 权限调 cpu0 的命令，单位是 kHz，具体档位要看设备。</p>
+<pre><code># 对cpu0进行调整
+cd /sys/devices/system/cpu/cpu0/cpufreq/
+# 调整cpu0最大频率
+echo 2200000 &gt; scaling_max_freq
+# 调整cpu最小频率
+echo 1596000 &gt; scaling_min_freq
+# 若将cpu最大最小频率设置为相同频率，即锁定cpu频率。
+</code></pre>
+<p>限定了上下限，中间选哪一档，就看 Linux 的 CPU 调速器（governor）了。当时安卓常见的是 interactive，还有 conservative、performance、powersave，以及 Wheatley、lionheart、smartass 和 smartassV2。我猜厂商宣传的 AI 优化里，也有一部分功劳该算给调频，当然还有动态分辨率之类的办法。</p>
+<h2>为什么总是先到 1.7 GHz？</h2>
+<p>拿 interactive 来说，设 <code>go_hispeed_load</code> 为 90，<code>hispeed_freq</code> 为 1728000。低频时负载一到 90%，就能直接跳到 1728 MHz。这一步优先于平常按 <code>target_loads</code> 选频。把 <code>boost</code> 设为非零也能让目标频率至少达到这一档，短时 boost 脉冲的持续时间由 <code>boostpulse_duration</code> 指定，单位是微秒。</p>
+<p>再往上走得看 <code>above_hispeed_delay</code>。我猜开头那段平台就跟它有关。举个跟图里不同的例子，填 <code>40000 1400000:30000</code>，已经达到 hispeed 的前提下，低于 1.4 GHz 等 40 毫秒，到了 1.4 GHz 就等 30 毫秒。如果 hispeed 本身就有 1.728 GHz，前一段自然用不上。</p>
+<p>降频也要等。<code>min_sample_time</code> 填 40000，就是至少保持 40 毫秒。我当时记下的 <code>sampling_down_factor</code> 默认值是 1。</p>
+<h2>同样的负载，换一档再算</h2>
+<p><code>target_loads</code> 可以分段写成 <code>85 1200000:75 1500000:85</code>。中间那段目标负载低，同样的活儿，调速器就倾向于选更高的频率。</p>
+<label>试着拖动频率 <input type="range" min="900" max="1800" step="25" value="1200" oninput="this.nextElementSibling.value=this.value+' MHz → 目标负载 '+(this.value>=1200&amp;&amp;this.value&lt;1500?75:85)+'%'"> <output>1200 MHz → 目标负载 75%</output></label>
+<details><summary>查看原文两张调频配图</summary><figure><a href="./loads-a.webp"><img loading="lazy" src="./loads-a.webp" alt="原文 target_loads 分段选频示例一"></a></figure><figure><a href="./loads-b.webp"><img loading="lazy" src="./loads-b.webp" alt="原文 target_loads 分段选频示例二"></a></figure></details>
+<p>想省电，我会调低 hispeed，调高目标负载。要让点开应用那一下更利索，我会提高 hispeed，再提高目标负载、延长升频等待，免得动不动就跑到顶。另一种试法是把起跳频率调低，同时降低目标负载、缩短等待，让后面的几档跟得上。</p>
+<p>要是再把前台应用、时间、刚拿起手机还是一直在滑屏这些信息用上，参数也许就不用一套管到底了。</p>
+<h2>2019 年 10 月 21 日补记</h2>
+<p>翻了翻代码，我才发现，没到 90% 也未必就要降频。没开 boost、负载又没过线时，代码照样调用 <code>choose_freq</code>。过了线，如果当前频率已经够高，也会调用它，只是结果不能低于 hispeed。</p>
+<details><summary>展开跳频判断</summary><pre><code>if (cpu_load &gt;= tunables-&gt;go_hispeed_load || tunables-&gt;boosted) {
+    if (pcpu-&gt;policy-&gt;cur &lt; tunables-&gt;hispeed_freq &amp;&amp;
+        cpu_load &lt;= MAX_LOCAL_LOAD) {
+        new_freq = tunables-&gt;hispeed_freq;
+    } else {
+        new_freq = choose_freq(pcpu, loadadjfreq);
+
+        if (new_freq &lt; tunables-&gt;hispeed_freq)
+            new_freq = tunables-&gt;hispeed_freq;
+    }
+} else {
+    new_freq = choose_freq(pcpu, loadadjfreq);
+}
+</code></pre></details>
+<p>选频时，先用工作量指标 <code>loadadjfreq</code> 除以当前档的目标负载，再从频率表里向上取整。麻烦就麻烦在，换一档，目标负载也可能变了。所以代码要反复查表，用试过的档位收紧上下界。</p>
+<details><summary>展开工作量计算和 choose_freq 源码节选</summary><pre><code>cputime_speedadj = (u64)sched_get_busy(data) * pcpu-&gt;policy-&gt;cpuinfo.max_freq;
+loadadjfreq = (unsigned int)cputime_speedadj * 100;//内核不支持浮点运算
+
+/*
+ * choose_freq函数用来选频，使选频后的系统workload小于或等于target load
+ * 核心思想是：选择最小的频率来满足target load
+ * loadadjfreq一段时间内工作量
+ */
+static unsigned int choose_freq(struct cpufreq_interactive_cpuinfo *pcpu,
+    unsigned int loadadjfreq)
+{
+    unsigned int freq = pcpu-&gt;policy-&gt;cur;//当前频率
+    unsigned int prevfreq, freqmin, freqmax;
+    unsigned int tl;//target load
+    int index;
+
+    freqmin = 0;
+    freqmax = UINT_MAX;
+
+    do {
+        prevfreq = freq;
+        //计算当前频率对应的workload
+        tl = freq_to_targetload(pcpu-&gt;policy-&gt;governor_data, freq);
+
+        /*
+         * Find the lowest frequency where the computed load is less
+         * than or equal to the target load.
+         */
+        //从freq_table中获取最优频率对应的index，取大于等于loadadjfreq / tl　(target freq)的最小值
+        if (cpufreq_frequency_table_target(
+                pcpu-&gt;policy, pcpu-&gt;freq_table, loadadjfreq / tl,
+                CPUFREQ_RELATION_L, &amp;index))
+            break;
+        freq = pcpu-&gt;freq_table[index].frequency;//**计算出的目标频率，调速器核心之一**
+
+        if (freq &gt; prevfreq) {//需要提高频率
+            /* The previous frequency is too low. */
+            freqmin = prevfreq;
+
+            if (freq &gt;= freqmax) {//如果目标频率高于最大频率，取最大频率
+                /*
+                 * Find the highest frequency that is less
+                 * than freqmax.
+                 */
+                if (cpufreq_frequency_table_target(
+                        pcpu-&gt;policy, pcpu-&gt;freq_table,
+                        freqmax - 1, CPUFREQ_RELATION_H,
+                        &amp;index))
+                    break;
+                freq = pcpu-&gt;freq_table[index].frequency;
+
+                if (freq == freqmin) {
+                    /*
+                     * The first frequency below freqmax
+                     * has already been found to be too
+                     * low.  freqmax is the lowest speed
+                     * we found that is fast enough.
+                     */
+                    freq = freqmax;
+                    break;
+                }
+            }
+        } else if (freq &lt; prevfreq) {//需要降低频率
+            /* The previous frequency is high enough. */
+            freqmax = prevfreq;
+
+            if (freq &lt;= freqmin) {//目标频率比最低频率还小，取最小频率
+                /*
+                 * Find the lowest frequency that is higher
+                 * than freqmin.
+                 */
+                if (cpufreq_frequency_table_target(
+                        pcpu-&gt;policy, pcpu-&gt;freq_table,
+                        freqmin + 1, CPUFREQ_RELATION_L,
+                        &amp;index))
+                    break;
+                freq = pcpu-&gt;freq_table[index].frequency;
+
+                /*
+                 * If freqmax is the first frequency above
+                 * freqmin then we have already found that
+                 * this speed is fast enough.
+                 */
+                if (freq == freqmax)
+                    break;
+            }
+        }
+
+        /* If same frequency chosen as previous then done. */
+    } while (freq != prevfreq);
+
+    return freq;
+}
+</code></pre></details>
+<p>这部分参考了 <a href="https://blog.csdn.net/xujianqun/article/details/7681011">xujianqun 的分析</a>和<a href="https://blog.csdn.net/u014089131/article/details/68490573">另一篇调速器笔记</a>。选出频率到真正应用之间还做了哪些事，我还没看完。</p>
+</article></main>
+</html>

@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matrix GitOps：把部署从 CI 交给 Argo CD · Field Notes</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<header><a href="../../">← Field Notes</a></header>
+<style>article{overflow-wrap:anywhere}summary{cursor:pointer;font-weight:600}details{margin:1em 0;padding:.7em 0;border-block:1px solid var(--rule)}pre{font-size:.85em;line-height:1.6}h3,h4,h5{font-size:1.08em;font-weight:600}</style>
+<main><article>
+<header>
+<time datetime="2021-03-09">2021 年 3 月 9 日</time>
+<h1>Matrix GitOps：把部署从 CI 交给 Argo CD</h1>
+</header>
+<p>要查 Matrix 的一个应用什么时候部署的、从哪儿部署的，我得先找出它的部署文件。偏偏各个项目放的位置还不一样。我们决定把这些文件集中放进 Git，让 Argo CD 接手部署。</p>
+<figure><img src="./cover.svg" width="960" height="540" alt="升级前 → 项目 CI → 部署脚本 → Kubernetes。升级后 → 项目 CI → Git 仓库 → Argo CD。同步 → Argo CD → 应用配置 → Kubernetes"></figure>
+<p>下面是当时 <a href="https://gitlab.matrix.moe/Matrix/infrastructure/-/issues/51">infrastructure 仓库的 issue 51</a> 里涉及的两种部署方式。大部分应用用 Helm，scheduler 和 git-service 直接写 YAML。</p>
+<h2>先拿 course-fe 开刀</h2>
+<p>以前顺着 <code>.gitlab-ci.yml</code> 里的 <code>deploy-test</code> 找下去，还要再翻一个 <code>k8s/deploy.sh</code>。脚本选集群、准备 namespace、拉 Helm chart，最后才轮到改镜像。非 test 分支还要管一套 AB 测试部署。</p>
+<details><summary>原 deploy-test</summary><pre><code class="language-yaml">deploy-test:
+  stage: deploy
+  image: harbor.matrix.moe/library/helm-kubectl
+  tags: [&quot;kubernetes&quot;]
+  variables:
+    DEPLOY_DOMAIN: staging.matrix.moe
+  only:
+    - test
+  before_script:
+    - echo &quot;Deploy to staging.matrix.moe&quot;
+  script:
+    - sh k8s/deploy.sh
+  environment:
+    name: staging
+    url: https://staging.matrix.moe
+    kubernetes:
+      namespace: course-fe
+</code></pre></details>
+<details><summary>k8s/deploy.sh</summary><pre><code class="language-sh">set -xe
+kubectl config set-cluster &quot;$CI_PROJECT_NAME&quot; --server=&quot;$KUBE_URL&quot; --certificate-authority=&quot;$KUBE_CA_PEM_FILE&quot;
+kubectl config set-credentials &quot;$CI_PROJECT_NAME&quot; --token=&quot;$KUBE_TOKEN&quot;
+kubectl config set-context &quot;$CI_PROJECT_NAME&quot; --namespace=&quot;$KUBE_NAMESPACE&quot; --cluster=&quot;$CI_PROJECT_NAME&quot; --user=&quot;$CI_PROJECT_NAME&quot;
+kubectl config use-context &quot;$CI_PROJECT_NAME&quot;
+kubectl create namespace &quot;$KUBE_NAMESPACE&quot; --save-config --dry-run -o yaml | kubectl apply -f -
+kubectl create secret docker-registry harbor-registry --docker-server=$HARBOR_REGISTRY --docker-username=$HARBOR_DEPLOY_USER --docker-password=$HARBOR_DEPLOY_PASSWORD --docker-email=$DEPLOY_EMAIL --save-config --dry-run -o yaml | kubectl apply -f -
+helm registry login -u $HARBOR_REGISTRY_USER --password $HARBOR_REGISTRY_PASSWORD $HARBOR_REGISTRY
+helm chart pull $DEPLOY_CHART_URL
+helm chart export $DEPLOY_CHART_URL
+
+if [ $CI_COMMIT_REF_SLUG = &quot;master&quot; ] || [ $CI_COMMIT_REF_SLUG = &quot;prerelease&quot; ]; then
+    CUSTOM_INGRESS=true
+    kubectl apply -f k8s/ingress.abtest.yaml
+fi
+
+helm upgrade --install $DEPLOY_NAME -n $KUBE_NAMESPACE \
+    --kube-context $CI_PROJECT_NAME \
+    --set image.repository=${DOCKER_IMAGE_REPOSITORY} \
+    --set image.tag=${DOCKER_IMAGE_TAG} \
+    --set ingress[0].host=${DEPLOY_DOMAIN} \
+    --set customIngress=$CUSTOM_INGRESS \
+    --set annotations.&quot;app\.gitlab\.com/app&quot;=${CI_PROJECT_PATH_SLUG} \
+    --set annotations.&quot;app\.gitlab\.com/env&quot;=${CI_ENVIRONMENT_SLUG} \
+    --set ingressAnnotations.&quot;traefik\.ingress\.kubernetes\.io/router\.tls&quot;=true \
+    --set imagePullSecret=&quot;harbor-registry&quot; \
+    $DEPLOY_CHART_NAME
+</code></pre></details>
+<p>这次我只想换个镜像版本。为什么连选哪个集群的事也得交给这个项目？</p>
+<p>新脚本拉下部署仓库，用 <code>yq</code> 改 <code>matrix/course-fe/app.yaml</code> 里的 <code>image.repository</code> 和 <code>image.tag</code>。提交、推送，CI 到这里就停了。</p>
+<details><summary>新版 deploy-test</summary><pre><code class="language-yaml">deploy-test:
+  stage: deploy
+  image: harbor.matrix.moe/devops-tools/matrix/gitops-helper:0.1.0
+  tags: [&quot;kubernetes&quot;]
+  only:
+    - test
+  before_script:
+    - echo &quot;Deploy to staging.matrix.moe&quot;
+  script: |
+    git clone &quot;https://${GITOPS_GIT_USERNAME}:${GITOPS_GIT_PASSWORD}@gitlab.matrix.moe/Matrix/infra/apps.git&quot; _argo &amp;&amp; cd _argo
+    yq e &#39;del (.spec.source.helm.parameters.[] | select (.name == &quot;image.repository&quot;)) | del (.spec.source.helm.parameters.[] | select (.name == &quot;image.tag&quot;)) | .spec.source.helm.parameters = .spec.source.helm.parameters + [{&quot;name&quot;: &quot;image.repository&quot;, &quot;value&quot;: env(DOCKER_IMAGE_REPOSITORY)}, {&quot;name&quot;: &quot;image.tag&quot;, &quot;value&quot;: env(DOCKER_IMAGE_TAG)}]&#39; -i matrix/course-fe/app.yaml
+    git add matrix/course-fe/app.yaml
+    git config user.email &quot;ops@matrix.moe&quot; &amp;&amp; git config user.name &quot;Matrix Ops Bot&quot;
+    git commit -m &quot;update: course-fe -&gt; ${DOCKER_IMAGE_TAG}&quot; &amp;&amp; git push
+  environment:
+    name: staging
+    url: https://staging.matrix.moe
+    kubernetes:
+      namespace: course-fe
+</code></pre></details>
+<h2>不用 Helm 的怎么办？</h2>
+<p>拿 scheduler 来说，原来先把变量替换进 YAML，接着直接调 <code>kubectl</code>。我把原来的 <code>k8s-deploy.test.yaml</code> 留作模板，换了个名字叫 <code>scheduler/template.yaml.bak</code>。照旧填变量，生成的文件这回也交给 Git。</p>
+<details><summary>原 deploy-test</summary><pre><code class="language-yaml">deploy-test:
+  stage: deploy
+  image: dtzar/helm-kubectl
+  only:
+    - test
+  script:
+    - ./deploy.sh k8s-deploy.test.yaml
+  environment:
+    name: staging
+  tags: [&quot;docker&quot;]
+</code></pre></details>
+<details><summary>deploy.sh</summary><pre><code class="language-sh">kubectl config set-cluster &quot;$CI_PROJECT_NAME&quot; --server=&quot;$KUBE_URL&quot; --certificate-authority=&quot;$KUBE_CA_PEM_FILE&quot;
+kubectl config set-credentials &quot;$CI_PROJECT_NAME&quot; --token=&quot;$KUBE_TOKEN&quot;
+kubectl config set-context &quot;$CI_PROJECT_NAME&quot; --namespace=&quot;$KUBE_NAMESPACE&quot; --cluster=&quot;$CI_PROJECT_NAME&quot; --user=&quot;$CI_PROJECT_NAME&quot;
+kubectl config use-context &quot;$CI_PROJECT_NAME&quot;
+sed -i &quot;s~&lt;IMAGE_NAME&gt;~${DOCKER_IMAGE_NAME}~g&quot; $1
+sed -i &quot;s~&lt;DEPLOY_NAME&gt;~${DEPLOY_NAME}~g&quot; $1
+sed -i &quot;s~&lt;DEPLOY_DOMAIN&gt;~${DEPLOY_DOMAIN}~g&quot; $1
+kubectl create namespace &quot;$KUBE_NAMESPACE&quot; --save-config --dry-run -o yaml | kubectl apply -f -
+kubectl create secret docker-registry gitlab-registry --docker-server=$CI_REGISTRY --docker-username=$DEPLOY_USER --docker-password=$DEPLOY_PASSWORD --docker-email=$DEPLOY_EMAIL --save-config --dry-run -o yaml | kubectl apply -f -
+kubectl patch serviceaccount default -p &#39;{&quot;imagePullSecrets&quot;:[{&quot;name&quot;:&quot;gitlab-registry&quot;}]}&#39;
+kubectl apply -f $1
+</code></pre></details>
+<details><summary>新版 deploy-test</summary><pre><code class="language-yaml">deploy-test:
+  stage: deploy
+  image: harbor.matrix.moe/devops-tools/matrix/gitops-helper:0.1.0
+  only:
+    - test
+  script: |
+    git clone &quot;https://${GITOPS_GIT_USERNAME}:${GITOPS_GIT_PASSWORD}@gitlab.matrix.moe/Matrix/infra/apps.git&quot; _argo &amp;&amp; cd _argo
+    cp scheduler/template.yaml.bak scheduler/defination.yaml
+    sed -i &quot;s~&lt;IMAGE_NAME&gt;~${DOCKER_IMAGE_NAME}~g&quot; scheduler/defination.yaml
+    sed -i &quot;s~&lt;DEPLOY_NAME&gt;~${DEPLOY_NAME}~g&quot; scheduler/defination.yaml
+    sed -i &quot;s~&lt;DEPLOY_DOMAIN&gt;~${DEPLOY_DOMAIN}~g&quot; scheduler/defination.yaml
+    git add scheduler/defination.yaml
+    git config user.email &quot;ops@matrix.moe&quot; &amp;&amp; git config user.name &quot;Matrix Ops Bot&quot;
+    git commit -m &quot;update: matrix-scheduler -&gt; ${DOCKER_IMAGE_TAG}&quot; &amp;&amp; git push
+  environment:
+    name: staging
+    kubernetes:
+      namespace: scheduler
+  tags: [&quot;docker&quot;]
+</code></pre></details>
+<p>这些是 2021 年的脚本，保留了当时的命令和变量名。那会儿连 bot 密码都放进了辅助镜像，别照搬这一点。</p>
+<p>现在想知道该跑哪个版本，翻 Git 就行。至于集群里实际跑的是不是这一版，打开 <a href="https://argo-cd.readthedocs.io/en/stable/">Argo CD</a> 看一眼。以前这两个问题得挨个项目翻流水线。</p>
+</article></main>
+</html>

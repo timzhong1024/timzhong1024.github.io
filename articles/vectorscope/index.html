@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3DLC 1.1 — 初识矢量示波器 · Field Notes</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<style>summary{cursor:pointer;text-decoration:underline;text-underline-offset:.25em}figure img{display:block;margin:auto}small{color:var(--muted)}</style>
+<header><a href="../../">← Field Notes</a></header>
+<main><article>
+<header>
+<time datetime="2019-12-16">2019 年 12 月 16 日</time>
+<h1>3DLC 1.1 — 初识矢量示波器</h1>
+</header>
+<p>第一次听说矢量示波器，我还以为要搬出台 Keysight。打开 3D LUT Creator（下文简称 3DLC）一看，一个圆，边上六个英文字母。这玩意儿怎么看？</p>
+<figure><a href="./1.png"><img src="./1.png" alt="3DLC 的空白矢量示波器，圆周上有六个色相标记"></a></figure>
+<p>拍照时我可以看直方图、开斑马线，看看哪儿过曝了。后期想知道照片里都有些什么颜色，就可以看看这个圆。</p>
+<p>先导入一张照片，看看波形。还挺新鲜。</p>
+<figure><a href="./2.jpg"><img src="./2.jpg" alt="深绿色树林前，几枝红叶从画面中央探出来"></a></figure>
+<figure><a href="./3.png"><img src="./3.png" alt="红叶照片的波形从中心向左上方伸出一大截"></a></figure>
+<h2>把照片换成一种颜色</h2>
+<p>这么多点挤在一起，看不出个所以然。要是整张图只剩一种橙色呢？</p>
+<figure><a href="./4.png"><img src="./4.png" alt="整幅纯橙色只在左上方留下一个点"></a></figure>
+<p>咦，就一个点，离圆心还挺远。我把橙色从下往上慢慢调淡，再看。</p>
+<figure><a href="./5.png"><img src="./5.png" alt="橙色渐变对应一串朝圆心延伸的点"></a></figure>
+<p>这回是一串点，排在一条直线上。顺着这条线往外走，橙色越来越鲜艳。那我要是只留一小条鲜橙色，剩下的全换成青色，橙色那个点会往回缩吗？</p>
+<details><summary>展开看这条橙色落在哪儿</summary>
+<figure><a href="./6.png"><img src="./6.png" alt="画面下方只有一条鲜橙色，左上方仍有一个离圆心很远的点"></a></figure>
+<p>还在老地方。橙色占的面积小了，橙色本身没变。就算把整张图涂满，同一种颜色的点也只会叠在一起。</p></details>
+<h2>哪个方向是红色？</h2>
+<p>把色相排成一圈，就有了色相环。要拿它看波形，得先把方向对齐。下面这张色相环和 3DLC 的红色就没摆在同一个地方。</p>
+<figure><a href="./7.png"><img src="./7.png" alt="色相环，红色在右上方，青色在左下方"></a></figure>
+<p>再看开头那张照片。树叶铺了一大片绿，伸得最远的那一撮点，会是绿色吗？</p>
+<details><summary>把波形叠到对齐的色相环上</summary>
+<figure><a href="./8.png"><img src="./8.png" alt="最长的一簇点落在红橙区，绿色聚在圆心附近"></a></figure>
+<p>是那几枝红叶。满眼的绿，倒是挤在圆心附近。</p></details>
+<p><a href="../orange-teal/index.html">下一篇拿几个电影镜头试试</a>。</p>
+</article></main>
+</html>
