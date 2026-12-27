@@ -89,7 +89,31 @@ figure .eq{margin:.35rem 0 .8rem;font-size:.96em}
 #mask[aria-pressed=true]{background:var(--ink);color:var(--paper)}
 #try .actions{flex-wrap:wrap;gap:.3rem}
 @media(max-width:580px){#readout{grid-row:1;justify-content:center}.view{width:min(100%,38svh);margin-bottom:0}}
+
+.lab,#weights{border-block:1px solid var(--rule);padding:1rem 0}
+.lab canvas,#orb{width:100%;display:block;margin:0 auto .65rem}
+#orb{max-width:540px}
+.choice{display:flex;gap:3px;margin:.7rem 0}
+.choice button{flex:1;padding:.2rem;font-size:.9em;background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.choice button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.lab output{display:block;text-align:center;font-variant-numeric:tabular-nums;font-size:.94em}
+.lab figcaption{margin-top:.8rem}
+#votes{display:flex;height:12px;margin:1rem 0 .5rem}
+#votes i:nth-child(1){background:#619edf}
+#votes i:nth-child(2){background:#228678}
+#votes i:last-child{background:#9999}
+#voteBar{display:flex;justify-content:space-between;font-size:.9em}
+#pipeline{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;font-size:.85em;text-align:center}
+#pipeline canvas{margin-bottom:.25rem}
+#pipeline .skip{opacity:.28}
+#pipeline .stop{box-shadow:0 3px #4896c9}
+#block{max-width:480px}
+#pairs{display:grid;grid-template-columns:auto repeat(8,1fr);gap:2px 3px;align-items:center;font-size:.8em}
+#pairs i{height:42px}
+#errors{display:flex;justify-content:space-between;font-size:.9em;margin-top:.8rem;font-variant-numeric:tabular-nums}
+@media(max-width:500px){#errors{font-size:.81em}.choice button{font-size:.85em}}
 </style>
+<script defer src="labs.js"></script>
 <header><a href="../../">← Field Notes</a><a href="./app/" target="_blank" rel="noopener">试玩完整版 ↗</a></header>
 <main><article>
 <header><time datetime="2026-12-27">2026 年 12 月 27 日</time>
@@ -133,20 +157,22 @@ figure .eq{margin:.35rem 0 .8rem;font-size:.96em}
 
 <h2 id="range-shape">02　用一个椭球选中天空</h2>
 <p>最初我想在这个空间里画个球。海水也进来了，缩小半径，又漏掉了天边稍微偏紫的那片蓝。</p>
-<p>天和海的明暗差得远。把球上下压扁，腰围留着。</p>
+<p>天和海的明暗差得远。把球上下压扁，腰围留着。试着把竖直方向的半径 H 从 0.30 缩到 0.10，看看海水还能分到多少。</p>
+<figure id="weights">
+<canvas id="orb" width="1000" height="660" role="img" aria-label="天空在椭球中心，半透明外壳上的颜色得到一半调整量"></canvas>
+<label for="depth">明度半径 H <output id="depthValue">0.30</output></label>
+<input id="depth" type="range" min="5" max="60" value="30">
+<p id="calc" class="eq"></p>
+<div class="track"><div id="bar"></div></div>
+<figcaption>蓝色外壳上，调色效果刚好减半。试玩和验算共用原图的两个取样值，天空 RGB(94, 144, 207)，海水 RGB(51, 70, 86)。这里固定天空转 −45°、R = 0.30。<a href="#try">回照片上试试</a>。</figcaption>
+</figure>
 <p>怎么算一个颜色离球心有多远？在网格上量一次，竖着再量一次。假如横向相距半个半径，竖向刚好一个半径，勾股定理算出来，距离的平方就是 0.5² + 1² = 1.25。</p>
 <p class="eq">d² = (D / R)² + (ΔL / H)²</p>
 <p>这里 D 是网格上两点的直线距离，ΔL 是明度差。Chroma 把 a、b 各除以 0.33 画到网里。R 是这张网上的半径，H 是明度方向的半径。开头你拖的就是 H。</p>
 <p>如果球里全转 45°，球外纹丝不动，天空里就会凭空多出一条色带。我想让边缘淡下去，又希望半径有个好记的含义，就把它定在效果减半的地方。</p>
 <p class="eq">w = 2<sup>−d²</sup>　　 转角 = w × 指定角度</p>
 <p>距离一个半径，转 22.5°。两个半径，剩下 45° 的十六分之一。明度范围从 30% 缩到 10%，同样的明度差，平方那一项放大了九倍。</p>
-<figure id="weights">
-<label for="depth">明度半径 H <output id="depthValue">0.30</output></label>
-<input id="depth" type="range" min="5" max="60" value="30">
-<p id="calc" class="eq"></p>
-<div class="track"><div id="bar"></div></div>
-<figcaption>试玩和验算共用原图的两个取样值，天空 RGB(94, 144, 207)，海水 RGB(51, 70, 86)。这里固定天空转 −45°、R = 0.30。把 H 往左拉，看海水还能分到多少。<a href="#try">回照片上试试</a>。</figcaption>
-</figure>
+
 <details><summary>为什么范围拉到 100% 会显示「不限」？</summary>
 <p>半径取 1，最黑和最白仍然差一个半径，影响还会减半。所以最后一格直接删去对应的距离项。删掉明度那一项，椭球就沿明度轴拉成了一根无限长的柱子。</p>
 </details>
@@ -157,6 +183,13 @@ figure .eq{margin:.35rem 0 .8rem;font-size:.96em}
 <p class="eq">票数 q = w / (1 − w)</p>
 <p>假设一块蓝同时落在两个选区的半径上。天空投一票 −45°，海水投一票 0°，原色还有一票 0°。三票平均，这块蓝就转 −15°。</p>
 <p class="eq">θ = (q₁θ₁ + q₂θ₂) / (1 + q₁ + q₂)</p>
+<figure class="lab" id="ballot">
+<div id="votes" aria-hidden="true"><i></i><i></i><i></i></div>
+<div id="voteBar"></div>
+<div class="choice" id="voteChoice"><button>只调天空</button><button>加上海水</button><button>靠近海水</button></div>
+<output id="voteResult"></output>
+<figcaption>这块蓝离天空一个半径。点「加上海水」，看多一票 0° 能拉回多少。再点「靠近海水」，海水就有九票了。</figcaption>
+</figure>
 <p>越靠近海水的取样色，海水的票数越大。到了圆心，几乎全听它的。开头只有一个控制点，把 q₂ 设成零，算一遍，恰好又回到了上一节的 w。</p>
 <details><summary>圆心处要除以零，程序怎么办？</summary>
 <p>分母最小取 0.0000001，最多投一千万票。两个点放在完全相同的颜色上，打成平手。Chroma 还按范围是否「不限」分组，每组各算一次票数，再把各组的调整相加。这样，整张照片提高明度，局部调色的点不会把这次提亮抵消掉。</p>
@@ -183,6 +216,12 @@ figure .eq{margin:.35rem 0 .8rem;font-size:.96em}
 <p>调范围时，按住 Shift 可以看黑白遮罩。有一阵子，滚轮调颜色范围挺顺，加个 Shift 调明度范围就卡得要死。</p>
 <p>一张 1,200 × 1,600 的预览图，有 192 万个像素。每个像素都算出了新颜色，费劲把它塞回屏幕的色域，最后全扔了。黑白遮罩只用得上第三节里那个控制点占的票数比例。</p>
 <p class="eq">1 号点的灰度 = q₁ / (1 + q₁ + q₂)</p>
+<figure class="lab" id="steps">
+<div id="pipeline"></div>
+<div class="choice" id="pathChoice"><button>输出照片</button><button>只看遮罩</button></div>
+<output id="pathResult"></output>
+<figcaption>切到「只看遮罩」。灰掉的步骤可以整张跳过。黑白图显示天空的权重，转角图里越亮的地方转得越多。</figcaption>
+</figure>
 <p>而且算左上角那一格，压根儿不用等右下角。照片已经在显存里，交给 GPU 同时算一批像素，算到这里就能画了。</p>
 <details><summary>这次改动省了多少时间？</summary>
 <p>用示例照片的两个控制点，在 Chrome 里连续调明度范围。原来主线程算一帧黑白预览要 300 毫秒左右。改用 WebGL 2 的片元着色器后，连续采样 20 个动画帧，平均间隔约 16.7 毫秒。</p>
@@ -196,6 +235,12 @@ figure .eq{margin:.35rem 0 .8rem;font-size:.96em}
 <p>先沿红色方向走。假如刚走完两个刻度间的四分之一，拿左端的结果 A 和右端的结果 B，按三比一混合。</p>
 <p class="eq">P(t) = (1 − t) A + t B</p>
 <p>放回立方体里，包住这个颜色的小方块有八个角。沿红轴混四次，剩四个点。沿绿轴混两次，剩两个点。沿蓝轴再混一次，就有了答案。这叫三线性插值。</p>
+<figure class="lab" id="trilinear">
+<canvas id="block" width="960" height="570" role="img" aria-label="八个角沿红、绿、蓝三个方向依次合并成一个颜色"></canvas>
+<div class="choice" id="axisChoice"><button>八个角</button><button>沿红轴</button><button>沿绿轴</button><button>沿蓝轴</button></div>
+<output id="blockText"></output>
+<figcaption>依次点三个轴。拿只有八个角的恒等 LUT 试算，沿红轴走 ¼，绿轴走 ½，蓝轴走 ¾。</figcaption>
+</figure>
 <p>代价也藏在这里。假如我把选区收得特别窄，八个角都没怎么动，正中间却转了 45°，这张表就把中间那一下漏掉了。</p>
 
 <h2 id="fit">07　从 LUT 猜回控制点</h2>
@@ -213,6 +258,13 @@ figure .eq{margin:.35rem 0 .8rem;font-size:.96em}
 <p>添点时，最多挑十处相隔较远的候选位置，每处先试 0.13、0.30、0.62 三种半径。留下总误差最小的方案，再一起微调所有点。误差已经够小、再添一点改进不足 0.3%，或者凑满十个点，就停下来。</p>
 </details>
 <p>我另取了 4,096 种颜色验算。把 OKLab 距离乘以 100，橙青这张表平均差 0.06，最差的那一个差了 4.93。换成底片反相，用完十个点，平均还差 8.07。</p>
+<figure class="lab" id="replay">
+<div id="pairs"></div>
+<div id="errors"></div>
+<div class="choice" id="fitChoice"><button>空白</button><button>1 点</button><button>2 点</button><button>3 点</button><button>4 点</button></div>
+<figcaption>回放这次拟合。每一步挑出当时偏差最大的八种颜色，上下对照。来回点「2 点」和「4 点」，留意最左边那一对。</figcaption>
+</figure>
+<p>从两个点加到四个点，平均色差降了，最差的那一对反倒差得更远。回头看看那个求和符号。只要别的地方省得够多，程序就肯做这笔交换。</p>
 <p>所以我给 Chroma 加了「保存工程」。下次还要接着调，存 <code>.chroma</code>。想把今天调的颜色带到另一张照片里，存 <code>.cube</code>。</p>
 <p>最后给开头那道题加点难度。窗台上搁着一只蓝杯子，颜色恰好和窗外的天一模一样。只把天调青，怎么办？</p>
 <p>这回，得把取样时丢掉的照片坐标捡回来，给窗户画个框。</p>
