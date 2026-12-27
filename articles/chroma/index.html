@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chroma，直接在照片上调色 · Field Notes</title>
+<link rel="canonical" href="https://blog.timzhong.top/articles/chroma/">
+<meta name="author" content="Tim Zhong">
+<meta name="description" content="把天空的蓝往青色转了 45°，海水也跟着变了。能不能让天保持这个颜色，把海水调回去？">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Field Notes">
+<meta property="og:title" content="Chroma，直接在照片上调色">
+<meta property="og:description" content="把天空的蓝往青色转了 45°，海水也跟着变了。能不能让天保持这个颜色，把海水调回去？">
+<meta property="og:url" content="https://blog.timzhong.top/articles/chroma/">
+<meta property="og:image" content="https://blog.timzhong.top/articles/chroma/share.jpg">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "url": "https://blog.timzhong.top/articles/chroma/",
+  "headline": "Chroma，直接在照片上调色",
+  "description": "把天空的蓝往青色转了 45°，海水也跟着变了。能不能让天保持这个颜色，把海水调回去？",
+  "inLanguage": "zh-CN",
+  "image": "https://blog.timzhong.top/articles/chroma/share.jpg",
+  "author": {
+    "@type": "Person",
+    "@id": "https://blog.timzhong.top/about/#tim",
+    "url": "https://blog.timzhong.top/about/",
+    "name": "Tim Zhong",
+    "sameAs": "https://github.com/timzhong1024"
+  },
+  "datePublished": "2026-12-27",
+  "dateModified": "2026-12-27"
+}
+</script>
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="color.js"></script>
+<script defer src="try.js"></script>
+<style>
+body>header{display:flex;align-items:center;justify-content:space-between}
+main{margin-top:clamp(1.5rem,5vw,3rem)}
+article>header{margin-bottom:1rem}
+article h1{font-size:clamp(1.25rem,6.15vw,2.28rem)}
+#try{margin:1.2rem 0 2rem}
+.play{display:grid;grid-template-columns:1.23fr 1fr;align-items:center;gap:clamp(1rem,3vw,2rem)}
+.view{position:relative;line-height:1}
+.view img,.view canvas{display:block;width:100%;height:auto}
+.view canvas{position:absolute;inset:0}
+.tag{position:absolute;display:flex;align-items:center;gap:7px;transform:translate(-7px,-50%);font:500 13px system-ui;color:white;white-space:nowrap}
+.tag::before{content:"";width:11px;height:11px;border:2px solid white;border-radius:50%;box-shadow:0 0 0 1px #0004}
+.tag span{background:#0d151fcc;padding:4px 7px;border-radius:4px}
+.tag b{font-weight:500;font-variant-numeric:tabular-nums}
+#controls{border:none;min-width:0;padding:0;margin:0}
+#controls label{display:flex;justify-content:space-between;font-weight:600}
+#controls output{font-variant-numeric:tabular-nums;font-weight:400}
+#controls input{display:block;width:100%;margin:0 0 1rem;accent-color:var(--ink);height:36px;cursor:ew-resize}
+.actions{display:flex;justify-content:space-between;gap:.4rem}
+button{font:inherit;font-size:.9rem;min-height:42px;border:none;background:none;padding:0 .4rem;color:inherit;cursor:pointer}
+#isolate{background:var(--ink);color:var(--paper);padding:0 .9rem;border-radius:5px}
+#reset{text-decoration:underline;text-underline-offset:4px}
+#try figcaption{margin-top:.7rem;font-size:.82rem}
+#controls small{display:block;margin:0 0 1.2rem;color:var(--muted);line-height:1.6}
+details{border-block:1px solid var(--rule);padding:.8rem 0}
+summary{cursor:pointer}
+@media(max-width:580px){
+ .play{display:block}
+ .view{width:min(100%,31svh);margin:0 auto 1rem}
+ .tag{font-size:11px;gap:3px}
+ .tag span{padding:3px}
+ #controls small{display:none}
+ #controls label{font-size:.95rem}
+ #controls input{height:32px;margin-bottom:.35rem}
+ #controls{display:grid;grid-template-columns:1fr 1fr;column-gap:1.25rem}
+ .actions{grid-column:1/-1}
+}
+.eq{text-align:center;font-size:1.05em;font-variant-numeric:tabular-nums;line-height:1.9;margin:1.4rem 0}
+#weights,#slice{border-block:1px solid var(--rule);padding:1.1rem 0}
+figure>label{display:flex;justify-content:space-between;font-weight:600;font-variant-numeric:tabular-nums}
+figure>input{width:100%;margin:0;height:40px;accent-color:var(--ink)}
+figure .eq{margin:.35rem 0 .8rem;font-size:.96em}
+.track{height:6px;background:var(--rule);margin-bottom:1rem}
+#bar{height:100%;background:#4388b9}
+#gamutPlot{display:block;width:100%;margin:0 auto 1rem}
+</style>
+<header><a href="../../">← Field Notes</a><a href="./app/" target="_blank" rel="noopener">试玩完整版 ↗</a></header>
+<main><article>
+<header><time datetime="2026-12-27">2026 年 12 月 27 日</time>
+<h1>Chroma，直接在照片上调色</h1></header>
+<p>我写了个调色工具。把天空的蓝往青色转了 45°，海水也跟着变了。</p>
+<p>能不能让天保持这个颜色，把海水调回去？</p>
+<figure id="try">
+<div class="play">
+<div class="view">
+<img id="scene" src="app/manarola.jpg" width="2248" height="2997" fetchpriority="high" alt="意大利马纳罗拉，彩色房子建在蓝天和海水之间的悬崖上">
+<canvas id="result" width="396" height="528" aria-hidden="true"></canvas>
+<div class="tag" style="left:56%;top:14%"><span>天 <b id="skyShift">0°</b></span></div>
+<div class="tag" style="left:63%;top:84%"><span>海 <b id="seaShift">0°</b></span></div>
+</div>
+<fieldset id="controls" disabled>
+<small>白圈旁的数字是色相的转角。0° 就是原来的颜色。</small>
+<div><label for="hue">色相 <output id="degrees" for="hue">−45°</output></label>
+<input type="range" id="hue" min="-90" max="90" value="-45"></div>
+<div><label for="range">明度范围 <output id="width" for="range">30%</output></label>
+<input type="range" id="range" min="5" max="100" value="30"></div>
+<div class="actions"><button id="isolate">缩小明度范围</button><button id="reset">重来</button></div>
+</fieldset>
+</div>
+<figcaption>把「明度范围」拉到 10%，看海面那个点。把「色相」拉回 0°，就能看到原图。</figcaption>
+<span hidden id="fallback">预览加载失败，请重新打开页面。</span>
+</figure>
+<h2 id="sky">01　把颜色画成一张网</h2>
+<p>几年前用 <a href="../orange-teal/">3D LUT Creator 调橙青色</a>，我最喜欢那张蜘蛛网。拽住一个交点，周围一片颜色跟着走。这次我让 AI 用 HTML 和 JavaScript 画一张，控制点想加在哪儿就加在哪儿。</p>
+<figure>
+<img src="grids.webp" loading="lazy" width="1612" height="1376" alt="Chroma 的两张调色网格，左图是色相和色度，右图是色度和明度。">
+<figcaption>同一个 1 号点，左图看它偏什么色，右图看它有多亮。</figcaption>
+</figure>
+<p>一张照片里，蓝天有三个数，红、绿、蓝。要把蓝往青转 45°，这三个数各加多少？</p>
+<p>我换了个坐标系。先把 sRGB 还原成线性光强，再换算到 <a href="https://bottosson.github.io/posts/oklab/">OKLab</a>。把明度 L 竖起来，剩下的 a、b 两根轴铺在桌上。正中间是灰色，从中心向外走，颜色越来越浓。</p>
+<p class="eq">C = √(a² + b²)　　h = atan2(b, a)</p>
+<p>这就是蜘蛛网。半径 C 叫色度，方向 h 叫色相。拿笔在纸上画个点，连到圆心，量一下线有多长、朝哪儿，就算完了上面两个式子。</p>
+<p>现在要转 45°，只管改角度。比如 a = 0、b = −0.10，方向是 −90°。顺时针转到 −135°，两个分量都变成约 −0.071。半径还是 0.10。</p>
+<p>做完照片和网格的联动，我才觉得多此一举。鼠标已经指到天上了，干嘛还要挪到网里去？于是我把网收进了专业模式。点照片，取的就是这个三维坐标。</p>
+
+<h2 id="range-shape">02　用一个椭球选中天空</h2>
+<p>最初我想在这个空间里画个球。海水也进来了，缩小半径，又漏掉了天边稍微偏紫的那片蓝。</p>
+<p>天和海的明暗差得远。把球上下压扁，腰围留着。</p>
+<p>怎么算一个颜色离球心有多远？在网格上量一次，竖着再量一次。假如横向相距半个半径，竖向刚好一个半径，勾股定理算出来，距离的平方就是 0.5² + 1² = 1.25。</p>
+<p class="eq">d² = (D / R)² + (ΔL / H)²</p>
+<p>这里 D 是网格上两点的直线距离，ΔL 是明度差。Chroma 把 a、b 各除以 0.33 画到网里。R 是这张网上的半径，H 是明度方向的半径。开头你拖的就是 H。</p>
+<p>如果球里全转 45°，球外纹丝不动，天空里就会凭空多出一条色带。我想让边缘淡下去，又希望半径有个好记的含义，就把它定在效果减半的地方。</p>
+<p class="eq">w = 2<sup>−d²</sup>　　 转角 = w × 指定角度</p>
+<p>距离一个半径，转 22.5°。两个半径，剩下 45° 的十六分之一。明度范围从 30% 缩到 10%，同样的明度差，平方那一项放大了九倍。</p>
+<figure id="weights">
+<label for="depth">明度半径 H <output id="depthValue">0.30</output></label>
+<input id="depth" type="range" min="5" max="60" value="30">
+<p id="calc" class="eq"></p>
+<div class="track"><div id="bar"></div></div>
+<figcaption>取开头两个白圈里的颜色，固定天空转 −45°、R = 0.30。把 H 往左拉，看海水还能分到多少。<a href="#try">回照片上试试</a>。</figcaption>
+</figure>
+<details><summary>为什么范围拉到 100% 会显示「不限」？</summary>
+<p>半径取 1，最黑和最白仍然差一个半径，影响还会减半。所以最后一格直接删去对应的距离项。删掉明度那一项，椭球就沿明度轴拉成了一根无限长的柱子。</p>
+</details>
+
+<h2 id="overlap">03　两个控制点抢同一种蓝</h2>
+<p>还有个办法能把海水调回去。直接在海面点一下，角度留在 0°。可要是把两次调整加起来，加个零有什么用？</p>
+<p>我需要这个零也能投票。先让原色投一票。一个点单独作用时，想占一半，就投一票。想占九成，就得投九票。</p>
+<p class="eq">票数 q = w / (1 − w)</p>
+<p>假设一块蓝同时落在两个选区的半径上。天空投一票 −45°，海水投一票 0°，原色还有一票 0°。三票平均，这块蓝就转 −15°。</p>
+<p class="eq">θ = (q₁θ₁ + q₂θ₂) / (1 + q₁ + q₂)</p>
+<p>越靠近海水的取样色，海水的票数越大。到了圆心，几乎全听它的。开头只有一个控制点，把 q₂ 设成零，算一遍，恰好又回到了上一节的 w。</p>
+<details><summary>圆心处要除以零，程序怎么办？</summary>
+<p>分母最小取 0.0000001，最多投一千万票。两个点放在完全相同的颜色上，打成平手。Chroma 还按范围是否「不限」分组，每组各算一次票数，再把各组的调整相加。这样，整张照片提高明度，局部调色的点不会把这次提亮抵消掉。</p>
+</details>
+
+<h2 id="gamut">04　转了个角度，颜色怎么淡了？</h2>
+<p>刚才明明保留了半径。把颜色转回 RGB，问题来了。有的分量大于 1，有的小于 0。屏幕上没法把蓝灯开到 120%。</p>
+<p>沿着蓝色的方向，把蜘蛛网从上到下切一刀。下面这片蓝，就是 sRGB 在这一刀上能显示的颜色。越靠近白色，留给蓝色的余地越小。</p>
+<figure id="slice">
+<canvas id="gamutPlot" width="960" height="480" role="img" aria-label="固定色相 250 度的 sRGB 色域截面，空心圆是想要的颜色，实心圆是映射结果"></canvas>
+<label for="mix">明度补偿 <output id="mixValue">0%</output></label>
+<input id="mix" type="range" min="0" max="100" value="0">
+<p class="eq" id="mapped"></p>
+<figcaption>空心圈是我想要的蓝。把补偿从 0 拉到 100%，看实心圈为了往右走，得往下挪多少。</figcaption>
+</figure>
+<p>如果坚持明度不变，只有沿水平方向往左退，退到刚好能显示为止。允许蓝色暗一点，就有机会多留一点色度。图里我想要的色度是 0.20。挪到这片蓝最宽的地方，也只能保住约 0.187。</p>
+<details><summary>每个像素都要找一次边界吗？</summary>
+<p>我先算好一张表。色相每半度一列，明度从 0 到 1 分成 256 段。每个格子记下这个方向最远能走到哪儿，记作 Cₘₐₓ。</p>
+<p>找边界用二分法。先试色度 0.165，换回线性 RGB，三个分量都在 0 到 1 之间，就往外试，否则往里退。对半分 14 次，起初宽 0.33 的区间只剩约 0.00002。</p>
+<p>调色时查附近四格，插出边界。想保住色度，就朝这条切片最宽的地方找，找到能容下目标色度的最近明度。整片都容不下，就往最宽处挪。补偿开一半，只挪一半路程，剩下超出的色度再收回来。</p>
+</details>
+
+<h2 id="preview">05　算到哪一步就能停？</h2>
+<p>调范围时，按住 Shift 可以看黑白遮罩。有一阵子，滚轮调颜色范围挺顺，加个 Shift 调明度范围就卡得要死。</p>
+<p>一张 1,200 × 1,600 的预览图，有 192 万个像素。每个像素都算出了新颜色，费劲把它塞回屏幕的色域，最后全扔了。黑白遮罩只用得上第三节里那个控制点占的票数比例。</p>
+<p class="eq">1 号点的灰度 = q₁ / (1 + q₁ + q₂)</p>
+<p>而且算左上角那一格，压根儿不用等右下角。照片已经在显存里，交给 GPU 同时算一批像素，算到这里就能画了。</p>
+<details><summary>这次改动省了多少时间？</summary>
+<p>用示例照片的两个控制点，在 Chrome 里连续调明度范围。原来主线程算一帧黑白预览要 300 毫秒左右。改用 WebGL 2 的片元着色器后，连续采样 20 个动画帧，平均间隔约 16.7 毫秒。</p>
+</details>
+
+<h2 id="cube">06　拿 35,937 种颜色，调一张没见过的照片</h2>
+<p>写导出时，我发现连照片都不用读。前面这套算法，控制点定下来以后，输入三个数，输出三个数。</p>
+<p class="eq">F(R, G, B) = (R′, G′, B′)</p>
+<p>红、绿、蓝各取 33 个刻度，从 0、1/32 一直取到 1。把 33³ 种组合调一遍，依次记下结果，就是 Chroma 导出的 3D LUT。</p>
+<p>8 位照片有 1,677 万种可能的颜色。表里只记了三万多种，夹在中间的怎么办？</p>
+<p>先沿红色方向走。假如刚走完两个刻度间的四分之一，拿左端的结果 A 和右端的结果 B，按三比一混合。</p>
+<p class="eq">P(t) = (1 − t) A + t B</p>
+<p>放回立方体里，包住这个颜色的小方块有八个角。沿红轴混四次，剩四个点。沿绿轴混两次，剩两个点。沿蓝轴再混一次，就有了答案。这叫三线性插值。</p>
+<p>代价也藏在这里。假如我把选区收得特别窄，八个角都没怎么动，正中间却转了 45°，这张表就把中间那一下漏掉了。</p>
+
+<h2 id="fit">07　从 LUT 猜回控制点</h2>
+<p>我拿「橙青预设」试了一次。导出前只有两个点，把<a href="orange-teal.cube" download>这张表</a>导回来，点「拟合控制点」，算出了四个。</p>
+<p>能不能保证找回原来的两个？想想一张什么都没调的照片。空白工程直接导出，和先在天上点一下、什么都不改再导出，得到的每一行都相同。光看这张表，连我点没点过都猜不出来。</p>
+<p>换个问题。给我一盒颜色，让这组控制点和这张表各调一次，能不能让两盒结果尽量接近？</p>
+<p class="eq">E = Σ [(ΔL)² + (Δa)² + (Δb)²]</p>
+<p>每种颜色在 OKLab 里量一次距离，平方后加起来。差得越远，罚得越重。一个地方差 3，得 9 分，三个地方各差 1，才得 3 分。这也解释了为什么程序添点时，要先去偏得厉害的地方试。</p>
+<p>我让它从空白开始，挑偏差大的颜色试着放一个点。位置往左挪一点，误差变大还是变小？范围放宽一点呢？麻烦的是，这两件事一起做，可能正好互相抵消。</p>
+<details><summary>怎么同时调整一个点的八个参数？</summary>
+<p>取样位置占三个数，两个半径，再加上色相、色度和明度的调整量。先给一个参数加 0.0002，记下 480 种颜色的误差分别变了多少，再换下一个参数。</p>
+<p>把每次变化除以 0.0002，排成一张表 J。每一列写一个参数的影响，每三行对应一种颜色的 L、a、b。四个点时，表就有 1,440 行、32 列。</p>
+<p class="eq">新误差 ≈ 当前误差 + J Δp</p>
+<p>Δp 是准备给这 32 个数各挪多少。先在这张局部近似的表里求一组能减小误差的改动，再回到真正的调色程序里验算。步子迈大了，近似就不准。算完反倒更差，就加重对大步子的惩罚，重新求一次。这是带阻尼的高斯–牛顿法。</p>
+<p>添点时，最多挑十处相隔较远的候选位置，每处先试 0.13、0.30、0.62 三种半径。留下总误差最小的方案，再一起微调所有点。误差已经够小、再添一点改进不足 0.3%，或者凑满十个点，就停下来。</p>
+</details>
+<p>我另取了 4,096 种颜色验算。把 OKLab 距离乘以 100，橙青这张表平均差 0.06，最差的那一个差了 4.93。换成底片反相，用完十个点，平均还差 8.07。</p>
+<p>所以我给 Chroma 加了「保存工程」。下次还要接着调，存 <code>.chroma</code>。想把今天调的颜色带到另一张照片里，存 <code>.cube</code>。</p>
+<p>最后给开头那道题加点难度。窗台上搁着一只蓝杯子，颜色恰好和窗外的天一模一样。只把天调青，怎么办？</p>
+<p>这回，得把取样时丢掉的照片坐标捡回来，给窗户画个框。</p>
+<p><a href="./app/" target="_blank" rel="noopener">拿自己的照片试试 Chroma ↗</a></p>
+<footer><small>示例照片 <a href="https://commons.wikimedia.org/wiki/File:Manarola_2021.jpg">Manarola · 29C</a>，<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>。文中调色预览沿用同一许可。</small></footer>
+</article></main>
+</html>
