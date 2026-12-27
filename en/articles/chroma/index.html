@@ -176,11 +176,18 @@ figure .eq{margin:.35rem 0 .8rem;font-size:.96em}
 <p>A LUT maps one color to another. The same patch of sky gets different RGB values in Standard and V-Log. Start with the Photo Style you’ll use in the camera.</p>
 <ol>
 <li>Shoot a JPEG in Standard with no LUT applied. <a href="../../../articles/chroma/app/?lang=en" target="_blank" rel="noopener">Open the Chroma 3D LUT editor ↗</a>, import the JPEG and grade it.</li>
-<li>Choose Export → LUMIX LUT (Standard .cube). Copy <code>CHROMA.cube</code> to the top level of the SD card.</li>
+<li>Choose Export → Camera LUT → Panasonic LUMIX S9. Copy <code>CHROMA.cube</code> to the top level of the SD card.</li>
 <li>On the S9, open LUT Library and load the file into an empty slot. Select Real Time LUT in Photo Style, pick the new LUT and check the same scene.</li>
 </ol>
 <p>The <a href="https://www.panasonic.com/content/dam/Panasonic/au/en/PDF/DC-S9GN-Complete-Operating-Instructions.pdf#page=332">S9 reads the base Photo Style</a> from a line just below the title. Without it, the S9 uses V-Log. Chroma’s LUMIX export adds <code>#LUMIXPHOTOSTYLE STD</code> so the camera starts from Standard.</p>
-<p>For other cameras, check both the grid size and the expected input. The <a href="https://helpguide.sony.net/ilc/2240/v1/en/print.pdf#page=269">Sony FR7</a> also accepts 33-point LUTs, but its Base Look expects S-Log3. A grade made on a Standard JPEG has no S-Log3 conversion built in.</p>
+<h2 id="camera-luts">Can I use the same LUT on a Sony, Canon or Nikon?</h2>
+<p>A 33-point grid tells the camera how many colors to read. It says nothing about which blue the camera will feed into the table. Pick the camera under Export → Camera LUT.</p>
+<ul>
+<li><a href="https://cam.start.canon/en/C017/manual/html/UG-03_Shooting-2_0130.html">Canon EOS R5 Mark II</a> · Grade a frame recorded in BT.709 Standard. Register the file under Custom Picture → Look File Setup. Keep both input and output at BT.709 Standard / BT.709 to record the look in video.</li>
+<li><a href="https://helpguide.sony.net/ilc/2360/v1/en/contents/211h_manage_lut.html">Sony α7C II</a> and <a href="https://helpguide.sony.net/ilc/2540/v1/en/contents/211h_manage_lut.html">α7 V</a> · Copy the file to <code>/Private/Sony/PRO/LUT</code> on the SD card. Import it under Manage User LUTs, match the S-Log3 input gamut and assign it to PPLUT1–4 for video.</li>
+<li><a href="https://onlinemanual.nikonimglib.com/zr/en/19-12.html">Nikon ZR</a> · For R3D NE, put the file in <code>NIKON/LUTS</code> and import it under g15 → 3D LUT. This changes the shooting display and leaves the RAW recording untouched.</li>
+</ul>
+<p>For Sony and Nikon, Chroma can combine two LUTs. Choose a matching conversion to Rec.709 for <a href="https://www.sony.com/zh-cn/electronics/support/e-mount-body-ilce-7-series/ilce-7m3/articles/00197011">Sony S-Log3</a> or <a href="https://onlinemanual.nikonimglib.com/download_red/en/">RED Log3G10</a>. Chroma runs each sample through that conversion and then through your grade. If your base LUT already converts the footage, check the box to skip the extra conversion.</p>
 <h2 id="design">My cursor was already in the sky</h2>
 <p>Years ago I used <a href="../../../articles/orange-teal/">3D LUT Creator to grade a shot in orange and teal</a>. My favorite part was the spiderweb. Pull one intersection and a whole neighborhood of colors moved with it. I asked AI to draw me one in HTML and JavaScript, with control points I could put anywhere.</p>
 <p>The first thing I wanted to know was where, on that web, I could find the blue above the houses.</p>

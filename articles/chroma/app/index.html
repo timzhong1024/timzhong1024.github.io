@@ -333,6 +333,14 @@ html:lang(en) #touchGrade button{font-size:12px}
  html:lang(en) #touchGrade button{padding-inline:7px}
  html:lang(en) #guide small{white-space:normal}
 }
+#cameraDialog{overflow-wrap:anywhere;max-height:90dvh;overflow:auto}
+#cameraDialog select,#camInput{display:block;width:100%;margin:12px 0 16px;background:#25292e;color:inherit;font:inherit;border:1px solid var(--edge);border-radius:7px;padding:9px}
+#cameraDialog button{min-height:42px}
+#camSave{background:var(--mint);color:#10201a}
+#camMode,#camError{color:var(--mint)}
+#camLog{font-size:13px}
+#camReady{accent-color:var(--mint)}
+#cameraDialog :disabled{opacity:.45}
 </style>
 <main class="focus">
 <header><div><b><i></i>Chroma</b>　<small>3D LUT 编辑器</small></div><nav>
@@ -348,7 +356,7 @@ html:lang(en) #touchGrade button{font-size:12px}
 <div class="files"><button id="import" aria-expanded="false">导入</button><div id="imports" class="menu" hidden>
 <button id="open">导入图片<small>RAW · HEIF · AVIF 等</small></button><button id="openProject">打开工程<small>.chroma</small></button><button id="pickCube">导入 LUT<small>.cube</small></button></div></div>
 <div class="files"><button id="export" aria-expanded="false">导出</button><div id="exports" class="menu" hidden>
-<button id="heic">导出图片<small>HEIF (.heic)</small></button><button id="jpg">导出图片<small>JPEG</small></button><button id="saveProject" title="包含原始照片、底层 LUT 和撤销历史">保存工程<small>含原片 · .chroma</small></button><button id="saveCube">导出 LUT<small>33³ .cube</small></button><button id="saveLumix">LUMIX LUT<small>标准 .cube</small></button></div></div>
+<button id="heic">导出图片<small>HEIF (.heic)</small></button><button id="jpg">导出图片<small>JPEG</small></button><button id="saveProject" title="包含原始照片、底层 LUT 和撤销历史">保存工程<small>含原片 · .chroma</small></button><button id="saveCube">导出 LUT<small>33³ .cube</small></button><button id="saveCamera">相机 LUT<small>33³ .cube</small></button></div></div>
 <input type="file" accept="image/*,.heic,.heif,.hif,.avif,.dng,.arw,.cr2,.cr3,.nef,.nrw,.raf,.orf,.rw2,.pef,.srw,.raw,.rwl,.3fr,.iiq,.x3f" id="file" hidden><input type="file" accept=".chroma" id="projectFile" hidden><input type="file" accept=".cube" id="cubeFile" hidden></nav></header>
 <details id="guide">
 <script>
@@ -389,7 +397,7 @@ guide.open=savedGuide!=='closed';
 <div class="touch">
 <dl><dt>选区</dt><dd>创建点<kbd>点照片</kbd></dd><dd>移动取样<kbd>拖编号</kbd></dd><dd>预览选区<kbd>按住编号</kbd></dd><dd>调范围<kbd>按住按钮 ↔</kbd></dd></dl>
 <dl><dt>调色与查看</dt><dd>三项调色<kbd>按住按钮 ↔</kbd></dd><dd>忽略某一范围<kbd>拖到不限</kbd></dd><dd>选区平移<kbd>拖照片</kbd></dd><dd>缩放 / 平移<kbd>双指</kbd></dd><dd>还原视图<kbd>适应</kbd></dd></dl>
-</div><a id="lutGuide" href="../#lumix" target="_blank" rel="noopener">松下 LUMIX S9 机内 LUT 导入指南 ↗</a></details>
+</div><a id="lutGuide" href="../#lumix" target="_blank" rel="noopener">相机 LUT 导入指南 ↗</a></details>
 <section>
 <article><div id="credit"><a href="https://commons.wikimedia.org/wiki/File:Manarola_2021.jpg" target="_blank" rel="noopener" title="Manarola · 29C / Wikimedia Commons · 调色预览">© 29C</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></div><div id="viewport"><canvas id="photo"></canvas><canvas id="screen" hidden></canvas><canvas id="detail" hidden style="position:absolute;pointer-events:none;max-width:none;max-height:none"></canvas><div id="markers" aria-hidden="true"></div><div id="badge" hidden>原图</div></div><button id="fit" hidden>适应</button><button id="expand" aria-controls="professional" aria-label="专业模式" aria-pressed="false">专业</button><div id="dock"><nav id="tools" aria-label="照片拖动模式"><span id="current" class="current" hidden></span><button data-mode="2" class="on" aria-pressed="true">选区</button><button data-mode="0">调色</button></nav>
 <div id="modeHint" role="tooltip" aria-live="polite"></div><div id="types" aria-label="选区范围">点照片，选取要调整的颜色</div>
@@ -419,6 +427,24 @@ guide.open=savedGuide!=='closed';
 <small id="fitDetail"></small>
 <nav style="margin-top:18px"><button id="keepLut">取消</button><button id="applyFit" hidden>采用拟合</button></nav>
 </dialog>
+<dialog id="cameraDialog" aria-labelledby="camTitle">
+<h2 id="camTitle">相机 LUT</h2>
+<select id="camModel" aria-labelledby="camTitle">
+<option value="lumix">Panasonic LUMIX S9</option>
+<option value="canon">Canon EOS R5 Mark II</option>
+<option value="sony">Sony α7C II / α7 V</option>
+<option value="nikon">Nikon ZR</option>
+</select>
+<strong id="camMode"></strong>
+<p id="camPath"></p>
+<div id="camLog">
+<label id="camLabel" for="camInput"></label>
+<input id="camInput" type="file" accept=".cube">
+<label><input type="checkbox" id="camReady"> <span id="camAlready"></span></label>
+</div>
+<p id="camError" role="alert"></p>
+<nav><button id="camCancel">取消</button><button id="camSave">导出 33³ LUT</button></nav>
+</dialog>
 <dialog id="projectBusy">正在恢复工程…</dialog>
 <div id="notice" role="status" hidden></div></main>
 <script>
@@ -431,8 +457,9 @@ if(isEnglish){
  document.title='Chroma · Online 3D LUT Editor for Photos and .cube Files';
  const labels={
   "3D LUT 编辑器": "3D LUT editor",
-  "标准 .cube": "Standard .cube",
-  "松下 LUMIX S9 机内 LUT 导入指南 ↗": "Panasonic LUMIX S9 Real Time LUT guide ↗",
+  "相机 LUT": "Camera LUT",
+  "导出 33³ LUT": "Export 33³ LUT",
+  "相机 LUT 导入指南 ↗": "Camera LUT guide ↗",
   "照片缩放": "Photo zoom",
   "缩小": "Zoom out",
   "切换到 100% 原始像素": "View at 100%",
@@ -1995,14 +2022,63 @@ function transform(lut=cube,controls=points){
   tmp[0]=srgb(red);tmp[1]=srgb(green);tmp[2]=srgb(blue)
  }
 }
-function exportCube(lumix=false){
- const convert=transform(),tmp=[0,0,0],lines=['TITLE "Chroma"',...(lumix?['#LUMIXPHOTOSTYLE STD','LUT_3D_SIZE 33']:['LUT_3D_SIZE 33','DOMAIN_MIN 0 0 0','DOMAIN_MAX 1 1 1'])];
+function exportCube(target='generic',input=null){
+ const convert=transform(),tmp=[0,0,0],lines=['TITLE "Chroma"'];
+ if(target==='lumix')lines.push('#LUMIXPHOTOSTYLE STD');
+ lines.push('LUT_3D_SIZE 33');
+ if(target==='generic')lines.push('DOMAIN_MIN 0 0 0','DOMAIN_MAX 1 1 1');
+ if(target==='canon')lines.push('LUT_3D_INPUT_RANGE 0.0 1.0');
  for(let b=0;b<33;b++)for(let g=0;g<33;g++)for(let r=0;r<33;r++){
-  convert(r/32,g/32,b/32,tmp);lines.push(tmp.map(v=>v.toFixed(7)).join(' '))
+  // Camera log -> display RGB -> the same grade as the editor.
+  lookup(input,r/32,g/32,b/32,tmp);
+  convert(tmp[0],tmp[1],tmp[2],tmp);
+  lines.push(tmp.map(v=>clamp(v).toFixed(7)).join(' '))
  }
- download(new Blob([lines.join('\n')+'\n'],{type:'text/plain'}),lumix?'CHROMA.cube':filename+'-chroma.cube');
- notice((isEnglish?'33³ LUT saved with base LUT and edits':'已生成 33³ LUT，包含底层 LUT 和网格调整'))
+ const name=target==='generic'?filename+'-chroma.cube':target==='nikon'?'CHROMA.CUBE':'CHROMA.cube';
+ download(new Blob([lines.join('\n')+'\n'],{type:'text/plain'}),name);
+ notice(camText('已生成 33³ LUT','33³ LUT saved')+' · '+name)
 }
+const camText=(zh,en)=>isEnglish?en:zh;
+const cameraOptions={
+ lumix:[camText('照片与视频 · 标准','Photos and video · Standard'),camText('用标准风格 JPEG 调色。将 CHROMA.cube 放在卡根目录，通过 LUT 库载入，选择实时 LUT。','Grade a Standard JPEG. Copy CHROMA.cube to the card root, load it in LUT Library and select Real Time LUT.')],
+ canon:[camText('视频 · BT.709 标准','Video · BT.709 Standard'),camText('用同一模式的视频截图调色。把 CHROMA.cube 复制到卡上，在自定义图像中选 Look File Setup → Register。输入与输出均选 BT.709 Standard / BT.709。','Grade a frame shot in this mode. Copy CHROMA.cube to the card. In Custom Picture, select Look File Setup → Register. Use BT.709 Standard / BT.709 for both input and output.')],
+ sony:[camText('视频 · PPLUT','Video · PPLUT'),camText('SD 卡目录 /Private/Sony/PRO/LUT。通过管理用户 LUT 导入，输入色域与转换表保持一致。在 PPLUT1–4 中选择这张表。','SD card folder: /Private/Sony/PRO/LUT. Import via Manage User LUTs. Match the input gamut to the conversion, then select it in PPLUT1–4.'),'S-Log3'],
+ nikon:[camText('R3D NE · 仅监看','R3D NE · Monitoring only'),camText('将 CHROMA.CUBE 放入相机格式化的 exFAT 卡（大于 64 GB）的 NIKON/LUTS 目录。在 g15 → 3D LUT 导入。RAW 保持原样。','Copy CHROMA.CUBE to NIKON/LUTS on a camera-formatted exFAT card over 64 GB. Import via g15 → 3D LUT. RAW stays unchanged.'),'REDWideGamutRGB / Log3G10']
+};
+const cameraDialog=$('cameraDialog'),cameraModel=$('camModel'),camInput=$('camInput'),camReady=$('camReady'),camSave=$('camSave');
+function showCamera(){
+ const [mode,path,log]=cameraOptions[cameraModel.value];
+ $('camMode').textContent=mode;$('camPath').textContent=path;
+ $('camLog').hidden=!log;camInput.value='';camReady.checked=false;
+ if(log){
+  $('camLabel').textContent=log+camText(' → Rec.709 转换表（.cube）。导出时先转换，再套当前调色。',' → Rec.709 conversion (.cube). Applied before the current grade on export.');
+  $('camAlready').textContent=camText('当前调色已包含这一步转换','My grade already includes this conversion')
+ }
+ checkCamera()
+}
+function checkCamera(){
+ camInput.disabled=camReady.checked;
+ camSave.disabled=!$('camLog').hidden&&!camReady.checked&&!camInput.files.length;
+ $('camError').textContent=''
+}
+cameraModel.onchange=showCamera;
+camInput.onchange=camReady.onchange=checkCamera;
+$('camCancel').onclick=()=>cameraDialog.close();
+camSave.onclick=async()=>{
+ const model=cameraModel.value,file=camInput.files[0];
+ try{
+  let input=null;
+  if(cameraOptions[model][2]&&!camReady.checked){
+   if(!file)return;
+   if(file.size>100*1024*1024)throw Error(camText('转换表超过 100 MB','LUT exceeds 100 MB'));
+   camSave.disabled=true;
+   const data=await file.text();
+   if(!cameraDialog.open||cameraModel.value!==model||camInput.files[0]!==file||camReady.checked)return;
+   input=parseCube(data)
+  }
+  exportCube(model,input);cameraDialog.close()
+ }catch(error){$('camError').textContent=error.message;camSave.disabled=false}
+};
 function heicWorker({data:{pixels,w,h}}){
  const fail=e=>self.postMessage({error:String(e)});
  const lib={onAbort:fail,onRuntimeInitialized(){
@@ -2081,7 +2157,7 @@ $('cubeFile').onchange=async e=>{
 };
 $('removeCube').onclick=()=>{save();cube=null;applyBase();notice((isEnglish?'Base LUT removed. Edits retained.':'已移除底层 LUT，保留网格调整'))};
 $('saveCube').onclick=()=>exportCube();
-$('saveLumix').onclick=()=>exportCube(true);
+$('saveCamera').onclick=()=>{showCamera();cameraDialog.showModal()};
 $('heic').onclick=()=>exportImage('heic');
 $('jpg').onclick=()=>exportImage('jpeg');
 

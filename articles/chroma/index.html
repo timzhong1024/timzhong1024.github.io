@@ -171,11 +171,18 @@ figure .eq{margin:.35rem 0 .8rem;font-size:.96em}
 <p>相机拍同一片天，选「标准」和选 V-Log，交给 LUT 的 RGB 值就不同。想把刚才调好的蓝带回相机，得先让两边从同一种蓝出发。</p>
 <ol>
 <li>用「标准」照片风格拍一张 JPEG，先别套 LUT。<a href="./app/" target="_blank" rel="noopener">打开 Chroma 在线 3D LUT 编辑器 ↗</a>，导入这张照片，调到满意。</li>
-<li>点「导出」，选「LUMIX LUT」（标准 .cube）。把 <code>CHROMA.cube</code> 放到 SD 卡根目录。</li>
+<li>点「导出」，选「相机 LUT」里的 Panasonic LUMIX S9。把 <code>CHROMA.cube</code> 放到 SD 卡根目录。</li>
 <li>在 S9 的「LUT 库」里选个空位，载入文件。把照片风格切到「实时 LUT」（Real Time LUT），选中刚导入的表，对着原来的场景试拍。</li>
 </ol>
 <p><a href="https://www.panasonic.com/content/dam/Panasonic/au/en/PDF/DC-S9GN-Complete-Operating-Instructions.pdf#page=332">S9 说明书</a>里有个容易漏掉的细节。文件没写基础照片风格时，相机会用 V-Log。Chroma 的 LUMIX 选项在标题下多写一行 <code>#LUMIXPHOTOSTYLE STD</code>，让相机先用「标准」出图，再套这张表。</p>
-<p>换一台相机，除了看支持多少个采样点，还得看 LUT 接收什么画面。比如<a href="https://helpguide.sony.net/ilc/2240/v1/en/print.pdf#page=269">索尼 FR7</a> 的 Base Look 也能读 33 点的表，输入却是 S-Log3。拿标准 JPEG 调出来的表，少了从 S-Log3 还原画面这一步。</p>
+<h2 id="camera-luts">索尼、佳能、尼康能用同一张 LUT 吗？</h2>
+<p>33 点只规定了表里有多少种颜色。相机把哪一种蓝送进来，还得看它用什么模式拍。打开「导出 → 相机 LUT」，按机型选。</p>
+<ul>
+<li><a href="https://cam.start.canon/en/C017/manual/html/UG-03_Shooting-2_0130.html">佳能 EOS R5 Mark II</a>。截一帧 BT.709 标准的视频来调色。在自定义图像的 Look File Setup 里注册文件，输入、输出都选 BT.709 Standard / BT.709，效果就能录进视频。</li>
+<li><a href="https://helpguide.sony.net/ilc/2360/v1/en/contents/211h_manage_lut.html">索尼 α7C II</a> 和 <a href="https://helpguide.sony.net/ilc/2540/v1/en/contents/211h_manage_lut.html">α7 V</a>。把文件放进 SD 卡的 <code>/Private/Sony/PRO/LUT</code>，在「管理用户 LUT」里导入。选好对应的 S-Log3 输入色域，再用 PPLUT1–4 把效果录进视频。</li>
+<li><a href="https://onlinemanual.nikonimglib.com/zr/en/19-12.html">尼康 ZR</a>。拍 R3D NE 时，把文件放进 <code>NIKON/LUTS</code>，在 g15 的「3D LUT」里导入。屏幕上能看到调色，卡里的 RAW 保留原样。</li>
+</ul>
+<p>索尼和尼康还得多做一步。导出时，选一张从<a href="https://www.sony.com/zh-cn/electronics/support/e-mount-body-ilce-7-series/ilce-7m3/articles/00197011">索尼 S-Log3</a> 或 <a href="https://onlinemanual.nikonimglib.com/download_red/en/">RED Log3G10</a> 转到 Rec.709 的表。Chroma 把每种颜色先过这张表，再套上刚才的调色，合成一个文件。底层 LUT 已经做过转换，就勾选跳过这一步。</p>
 <h2 id="design">鼠标都指到天上了</h2>
 <p>几年前用 <a href="../orange-teal/">3D LUT Creator 调橙青色</a>，我最喜欢那张蜘蛛网。拽住一个交点，周围一片颜色跟着走。这次我让 AI 用 HTML 和 JavaScript 画一张，控制点想加在哪儿就加在哪儿。</p>
 <p>网画好了，我碰到的第一个问题是，天上这块蓝，在网的哪儿？</p>
