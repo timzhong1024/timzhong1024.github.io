@@ -199,3 +199,4 @@ article nav{grid-template-columns:1fr}
 .dispatch-edges.lit svg{stroke:#70e0c4}
 .dispatch-info{min-height:3.2em;margin:.8em 0}
 #agents [hidden]{display:none}
+.equation{text-align:center;font-weight:500;font-variant-numeric:tabular-nums;line-height:1.95;text-wrap:balance}

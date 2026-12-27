@@ -2,16 +2,16 @@
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chroma，直接在照片上调色 · Field Notes</title>
+<title>Chroma，在照片上调色，做一张自己的 3D LUT · Field Notes</title>
 <link rel="canonical" href="https://blog.timzhong.top/articles/chroma/">
 <link rel="alternate" hreflang="zh-CN" href="https://blog.timzhong.top/articles/chroma/">
 <link rel="alternate" hreflang="en" href="https://blog.timzhong.top/en/articles/chroma/">
 <meta name="author" content="Tim Zhong">
-<meta name="description" content="把天空的蓝往青色转了 45°，海水也跟着变了。能不能让天保持这个颜色，把海水调回去？">
+<meta name="description" content="用 Chroma 在线制作 3D LUT，导出 33 点 .cube 文件。以松下 LUMIX S9 为例，把照片上的调色带回相机，用实时 LUT 拍摄。">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Field Notes">
-<meta property="og:title" content="Chroma，直接在照片上调色">
-<meta property="og:description" content="把天空的蓝往青色转了 45°，海水也跟着变了。能不能让天保持这个颜色，把海水调回去？">
+<meta property="og:title" content="Chroma，在照片上调色，做一张自己的 3D LUT">
+<meta property="og:description" content="用 Chroma 在线制作 3D LUT，导出 33 点 .cube 文件。以松下 LUMIX S9 为例，把照片上的调色带回相机，用实时 LUT 拍摄。">
 <meta property="og:url" content="https://blog.timzhong.top/articles/chroma/">
 <meta property="og:image" content="https://blog.timzhong.top/articles/chroma/share.jpg">
 <script type="application/ld+json">
@@ -19,8 +19,8 @@
   "@context": "https://schema.org",
   "@type": "BlogPosting",
   "url": "https://blog.timzhong.top/articles/chroma/",
-  "headline": "Chroma，直接在照片上调色",
-  "description": "把天空的蓝往青色转了 45°，海水也跟着变了。能不能让天保持这个颜色，把海水调回去？",
+  "headline": "Chroma，在照片上调色，做一张自己的 3D LUT",
+  "description": "用 Chroma 在线制作 3D LUT，导出 33 点 .cube 文件。以松下 LUMIX S9 为例，把照片上的调色带回相机，用实时 LUT 拍摄。",
   "inLanguage": "zh-CN",
   "image": "https://blog.timzhong.top/articles/chroma/share.jpg",
   "author": {
@@ -139,11 +139,11 @@ figure .eq{margin:.35rem 0 .8rem;font-size:.96em}
 </style>
 <script defer src="design.js"></script>
 <script defer src="labs.js"></script>
-<header><a href="../../">← Field Notes</a><a href="../../en/articles/chroma/" lang="en">English</a><a href="./app/" target="_blank" rel="noopener">试玩完整版 ↗</a></header>
+<header><a href="../../">← Field Notes</a><a href="../../en/articles/chroma/" lang="en">English</a><a href="./app/" target="_blank" rel="noopener">打开 Chroma ↗</a></header>
 <main><article>
 <header><time datetime="2026-12-27">2026 年 12 月 27 日</time>
-<h1>Chroma，直接在照片上调色</h1></header>
-<p>我写了个调色工具。把天空的蓝往青色转了 45°，海水也跟着变了。</p>
+<h1>Chroma，在照片上调色，做一张自己的 3D LUT</h1></header>
+<p>我写了个直接在照片上做 3D LUT 的工具。把天空的蓝往青色转了 45°，海水也跟着变了。</p>
 <p>能不能让天保持这个颜色，把海水调回去？</p>
 <figure id="try">
 <div class="play">
@@ -167,6 +167,15 @@ figure .eq{margin:.35rem 0 .8rem;font-size:.96em}
 <figcaption>点照片任意位置取样，再把明度范围缩到 10%。打开遮罩，越亮的地方受影响越大。</figcaption>
 <span hidden id="fallback">预览加载失败，请重新打开页面。</span>
 </figure>
+<h2 id="lumix">怎么给松下 LUMIX S9 做一张机内 LUT？</h2>
+<p>相机拍同一片天，选「标准」和选 V-Log，交给 LUT 的 RGB 值就不同。想把刚才调好的蓝带回相机，得先让两边从同一种蓝出发。</p>
+<ol>
+<li>用「标准」照片风格拍一张 JPEG，先别套 LUT。<a href="./app/" target="_blank" rel="noopener">打开 Chroma 在线 3D LUT 编辑器 ↗</a>，导入这张照片，调到满意。</li>
+<li>点「导出」，选「LUMIX LUT」（标准 .cube）。把 <code>CHROMA.cube</code> 放到 SD 卡根目录。</li>
+<li>在 S9 的「LUT 库」里选个空位，载入文件。把照片风格切到「实时 LUT」（Real Time LUT），选中刚导入的表，对着原来的场景试拍。</li>
+</ol>
+<p><a href="https://www.panasonic.com/content/dam/Panasonic/au/en/PDF/DC-S9GN-Complete-Operating-Instructions.pdf#page=332">S9 说明书</a>里有个容易漏掉的细节。文件没写基础照片风格时，相机会用 V-Log。Chroma 的 LUMIX 选项在标题下多写一行 <code>#LUMIXPHOTOSTYLE STD</code>，让相机先用「标准」出图，再套这张表。</p>
+<p>换一台相机，除了看支持多少个采样点，还得看 LUT 接收什么画面。比如<a href="https://helpguide.sony.net/ilc/2240/v1/en/print.pdf#page=269">索尼 FR7</a> 的 Base Look 也能读 33 点的表，输入却是 S-Log3。拿标准 JPEG 调出来的表，少了从 S-Log3 还原画面这一步。</p>
 <h2 id="design">鼠标都指到天上了</h2>
 <p>几年前用 <a href="../orange-teal/">3D LUT Creator 调橙青色</a>，我最喜欢那张蜘蛛网。拽住一个交点，周围一片颜色跟着走。这次我让 AI 用 HTML 和 JavaScript 画一张，控制点想加在哪儿就加在哪儿。</p>
 <p>网画好了，我碰到的第一个问题是，天上这块蓝，在网的哪儿？</p>
@@ -283,7 +292,7 @@ figure .eq{margin:.35rem 0 .8rem;font-size:.96em}
 <p>用示例照片的两个控制点，在 Chrome 里连续调明度范围。原来主线程算一帧黑白预览要 300 毫秒左右。改用 WebGL 2 的片元着色器后，连续采样 20 个动画帧，平均间隔约 16.7 毫秒。</p>
 </details>
 
-<h2 id="cube">06　拿 35,937 种颜色，调一张没见过的照片</h2>
+<h2 id="cube">06　一个 .cube 文件里的 35,937 种颜色</h2>
 <p>写导出时，我发现连照片都不用读。前面这套算法，控制点定下来以后，输入三个数，输出三个数。</p>
 <p class="eq">F(R, G, B) = (R′, G′, B′)</p>
 <p>红、绿、蓝各取 33 个刻度，从 0、1/32 一直取到 1。把 33³ 种组合调一遍，依次记下结果，就是 Chroma 导出的 3D LUT。</p>

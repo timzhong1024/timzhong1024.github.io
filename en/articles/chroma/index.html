@@ -2,16 +2,16 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chroma: Grading Color Directly on a Photo · Field Notes</title>
+<title>Chroma: Make a 3D LUT from a Photo · Field Notes</title>
 <link rel="canonical" href="https://blog.timzhong.top/en/articles/chroma/">
 <link rel="alternate" hreflang="zh-CN" href="https://blog.timzhong.top/articles/chroma/">
 <link rel="alternate" hreflang="en" href="https://blog.timzhong.top/en/articles/chroma/">
 <meta name="author" content="Tim Zhong">
-<meta name="description" content="I turned the blue of the sky 45° toward cyan. The sea came along for the ride. Can you keep the new sky and get the old sea back?">
+<meta name="description" content="Make a 33-point .cube LUT in your browser, then load it on a Panasonic LUMIX S9 for Real Time LUT shooting. Try the editor with your own photo.">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Field Notes">
-<meta property="og:title" content="Chroma: Grading Color Directly on a Photo">
-<meta property="og:description" content="I turned the blue of the sky 45° toward cyan. The sea came along for the ride. Can you keep the new sky and get the old sea back?">
+<meta property="og:title" content="Chroma: Make a 3D LUT from a Photo">
+<meta property="og:description" content="Make a 33-point .cube LUT in your browser, then load it on a Panasonic LUMIX S9 for Real Time LUT shooting. Try the editor with your own photo.">
 <meta property="og:url" content="https://blog.timzhong.top/en/articles/chroma/">
 <meta property="og:image" content="https://blog.timzhong.top/articles/chroma/share.jpg">
 <script type="application/ld+json">
@@ -19,8 +19,8 @@
   "@context": "https://schema.org",
   "@type": "BlogPosting",
   "url": "https://blog.timzhong.top/en/articles/chroma/",
-  "headline": "Chroma: Grading Color Directly on a Photo",
-  "description": "I turned the blue of the sky 45° toward cyan. The sea came along for the ride. Can you keep the new sky and get the old sea back?",
+  "headline": "Chroma: Make a 3D LUT from a Photo",
+  "description": "Make a 33-point .cube LUT in your browser, then load it on a Panasonic LUMIX S9 for Real Time LUT shooting. Try the editor with your own photo.",
   "inLanguage": "en",
   "image": "https://blog.timzhong.top/articles/chroma/share.jpg",
   "author": {
@@ -147,8 +147,8 @@ figure .eq{margin:.35rem 0 .8rem;font-size:.96em}
 <header><a href="../../">← Field Notes</a><a lang="zh-CN" href="../../../articles/chroma/">中文</a><a href="../../../articles/chroma/app/?lang=en" target="_blank" rel="noopener">Open Chroma ↗</a></header>
 <main><article>
 <header><time datetime="2026-12-27">December 27, 2026</time>
-<h1>Chroma: Grading Color Directly on a Photo</h1></header>
-<p>I built a color grading tool. I turned the blue of the sky 45° toward cyan. The sea came along for the ride.</p>
+<h1>Chroma: Make a 3D LUT from a Photo</h1></header>
+<p>I built Chroma to make 3D LUTs directly on a photo. I turned the blue of the sky 45° toward cyan. The sea came along for the ride.</p>
 <p>Can you keep the new sky and get the old sea back?</p>
 <figure id="try">
 <div class="play">
@@ -172,6 +172,15 @@ figure .eq{margin:.35rem 0 .8rem;font-size:.96em}
 <figcaption>Tap the photo to sample a color. Narrow the lightness range to 10%, then turn on the mask. Brighter areas get more of the adjustment.</figcaption>
 <span hidden id="fallback">Preview failed to load. Reload to try again.</span>
 </figure>
+<h2 id="lumix">How to make a Real Time LUT for the Panasonic LUMIX S9</h2>
+<p>A LUT maps one color to another. The same patch of sky gets different RGB values in Standard and V-Log. Start with the Photo Style you’ll use in the camera.</p>
+<ol>
+<li>Shoot a JPEG in Standard with no LUT applied. <a href="../../../articles/chroma/app/?lang=en" target="_blank" rel="noopener">Open the Chroma 3D LUT editor ↗</a>, import the JPEG and grade it.</li>
+<li>Choose Export → LUMIX LUT (Standard .cube). Copy <code>CHROMA.cube</code> to the top level of the SD card.</li>
+<li>On the S9, open LUT Library and load the file into an empty slot. Select Real Time LUT in Photo Style, pick the new LUT and check the same scene.</li>
+</ol>
+<p>The <a href="https://www.panasonic.com/content/dam/Panasonic/au/en/PDF/DC-S9GN-Complete-Operating-Instructions.pdf#page=332">S9 reads the base Photo Style</a> from a line just below the title. Without it, the S9 uses V-Log. Chroma’s LUMIX export adds <code>#LUMIXPHOTOSTYLE STD</code> so the camera starts from Standard.</p>
+<p>For other cameras, check both the grid size and the expected input. The <a href="https://helpguide.sony.net/ilc/2240/v1/en/print.pdf#page=269">Sony FR7</a> also accepts 33-point LUTs, but its Base Look expects S-Log3. A grade made on a Standard JPEG has no S-Log3 conversion built in.</p>
 <h2 id="design">My cursor was already in the sky</h2>
 <p>Years ago I used <a href="../../../articles/orange-teal/">3D LUT Creator to grade a shot in orange and teal</a>. My favorite part was the spiderweb. Pull one intersection and a whole neighborhood of colors moved with it. I asked AI to draw me one in HTML and JavaScript, with control points I could put anywhere.</p>
 <p>The first thing I wanted to know was where, on that web, I could find the blue above the houses.</p>
@@ -288,7 +297,7 @@ figure .eq{margin:.35rem 0 .8rem;font-size:.96em}
 <p>I adjusted the lightness range continuously in Chrome with two points on the sample photo. The old mask took about 300 ms of main-thread work per frame. With a WebGL 2 fragment shader, the interval between animation frames averaged about 16.7 ms over 20 frames.</p>
 </details>
 
-<h2 id="cube">06　Grading a photo I’ve never seen</h2>
+<h2 id="cube">06　Inside a 33-point .cube LUT</h2>
 <p>When I wrote the export code, I realized I didn’t even need to read the photo. Once the control points are fixed, three numbers go in and three come out.</p>
 <p class="eq">F(R, G, B) = (R′, G′, B′)</p>
 <p>Sample each channel at 33 positions from 0 to 1 in steps of 1/32. Grade all 33³ combinations and write down the 35,937 results in order. That’s the 3D lookup table, or LUT, that Chroma exports.</p>

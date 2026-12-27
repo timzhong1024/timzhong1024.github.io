@@ -1,7 +1,10 @@
 <!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex">
-<title>Chroma · 自由色彩网格</title>
+<link rel="canonical" href="https://blog.timzhong.top/articles/chroma/app/">
+<link rel="alternate" hreflang="zh-CN" href="https://blog.timzhong.top/articles/chroma/app/">
+<link rel="alternate" hreflang="en" href="https://blog.timzhong.top/articles/chroma/app/?lang=en">
+<meta name="description" content="用 Chroma 在浏览器中导入照片和 3D LUT，调整色相、色度与明度，导出 33 点 .cube 或松下 LUMIX 实时 LUT（标准照片风格）。照片在本地处理。">
+<title>Chroma · 在线 3D LUT 编辑器，制作与导出 .cube</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#111315;color:#f0f2f4;font:14px system-ui,sans-serif;--mint:#a7ebcb;--edge:#33373b}main{width:min(1100px,96vw,134vh);margin:auto;padding:0 0 18px}header,.row,nav{display:flex;align-items:center;gap:10px}header,.row{justify-content:space-between}header{height:44px}b{font-size:21px;letter-spacing:-.7px}i{display:inline-block;width:23px;height:23px;border-radius:50%;background:conic-gradient(#ecd482,#ec8884,#b990fa,#6ca1ff,#6edfc3,#ecd482);mask:radial-gradient(transparent 34%,black 37%);vertical-align:-4px;margin-right:9px}
 small,a,.muted{color:#9fa6ae;font-size:12px}button{font:inherit;font-size:13px;background:#272a2e;color:inherit;border:1px solid #393d42;cursor:pointer;padding:8px 13px;border-radius:7px;touch-action:manipulation;user-select:none;-webkit-user-select:none}button:hover{border-color:#838891}button:disabled{opacity:.43}button.on,#open{background:var(--mint);color:#121c19;border-color:transparent}
@@ -332,7 +335,7 @@ html:lang(en) #touchGrade button{font-size:12px}
 }
 </style>
 <main class="focus">
-<header><div><b><i></i>Chroma</b>　<small>自由色彩网格</small></div><nav>
+<header><div><b><i></i>Chroma</b>　<small>3D LUT 编辑器</small></div><nav>
 <div id="zoomBar" role="group" aria-label="照片缩放">
 <button id="smaller" title="缩小" aria-label="缩小">−</button>
 <button id="zoomLabel" title="切换到 100% 原始像素" aria-label="切换到原始像素">适应</button>
@@ -345,7 +348,7 @@ html:lang(en) #touchGrade button{font-size:12px}
 <div class="files"><button id="import" aria-expanded="false">导入</button><div id="imports" class="menu" hidden>
 <button id="open">导入图片<small>RAW · HEIF · AVIF 等</small></button><button id="openProject">打开工程<small>.chroma</small></button><button id="pickCube">导入 LUT<small>.cube</small></button></div></div>
 <div class="files"><button id="export" aria-expanded="false">导出</button><div id="exports" class="menu" hidden>
-<button id="heic">导出图片<small>HEIF (.heic)</small></button><button id="jpg">导出图片<small>JPEG</small></button><button id="saveProject" title="包含原始照片、底层 LUT 和撤销历史">保存工程<small>含原片 · .chroma</small></button><button id="saveCube">导出 LUT<small>33³ .cube</small></button></div></div>
+<button id="heic">导出图片<small>HEIF (.heic)</small></button><button id="jpg">导出图片<small>JPEG</small></button><button id="saveProject" title="包含原始照片、底层 LUT 和撤销历史">保存工程<small>含原片 · .chroma</small></button><button id="saveCube">导出 LUT<small>33³ .cube</small></button><button id="saveLumix">LUMIX LUT<small>标准 .cube</small></button></div></div>
 <input type="file" accept="image/*,.heic,.heif,.hif,.avif,.dng,.arw,.cr2,.cr3,.nef,.nrw,.raf,.orf,.rw2,.pef,.srw,.raw,.rwl,.3fr,.iiq,.x3f" id="file" hidden><input type="file" accept=".chroma" id="projectFile" hidden><input type="file" accept=".cube" id="cubeFile" hidden></nav></header>
 <details id="guide">
 <script>
@@ -386,7 +389,7 @@ guide.open=savedGuide!=='closed';
 <div class="touch">
 <dl><dt>选区</dt><dd>创建点<kbd>点照片</kbd></dd><dd>移动取样<kbd>拖编号</kbd></dd><dd>预览选区<kbd>按住编号</kbd></dd><dd>调范围<kbd>按住按钮 ↔</kbd></dd></dl>
 <dl><dt>调色与查看</dt><dd>三项调色<kbd>按住按钮 ↔</kbd></dd><dd>忽略某一范围<kbd>拖到不限</kbd></dd><dd>选区平移<kbd>拖照片</kbd></dd><dd>缩放 / 平移<kbd>双指</kbd></dd><dd>还原视图<kbd>适应</kbd></dd></dl>
-</div></details>
+</div><a id="lutGuide" href="../#lumix" target="_blank" rel="noopener">松下 LUMIX S9 机内 LUT 导入指南 ↗</a></details>
 <section>
 <article><div id="credit"><a href="https://commons.wikimedia.org/wiki/File:Manarola_2021.jpg" target="_blank" rel="noopener" title="Manarola · 29C / Wikimedia Commons · 调色预览">© 29C</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></div><div id="viewport"><canvas id="photo"></canvas><canvas id="screen" hidden></canvas><canvas id="detail" hidden style="position:absolute;pointer-events:none;max-width:none;max-height:none"></canvas><div id="markers" aria-hidden="true"></div><div id="badge" hidden>原图</div></div><button id="fit" hidden>适应</button><button id="expand" aria-controls="professional" aria-label="专业模式" aria-pressed="false">专业</button><div id="dock"><nav id="tools" aria-label="照片拖动模式"><span id="current" class="current" hidden></span><button data-mode="2" class="on" aria-pressed="true">选区</button><button data-mode="0">调色</button></nav>
 <div id="modeHint" role="tooltip" aria-live="polite"></div><div id="types" aria-label="选区范围">点照片，选取要调整的颜色</div>
@@ -422,9 +425,14 @@ guide.open=savedGuide!=='closed';
 const isEnglish=new URLSearchParams(location.search).get('lang')==='en';
 if(isEnglish){
  document.documentElement.lang='en';
- document.title='Chroma · Freeform color grid';
+ document.querySelector('link[rel=canonical]').href+='?lang=en';
+ document.querySelector('meta[name=description]').content='Create and edit 33-point .cube LUTs in your browser. Grade your own photos locally and export a Panasonic LUMIX Real Time LUT for the Standard Photo Style.';
+ document.getElementById('lutGuide').href='../../../en/articles/chroma/#lumix';
+ document.title='Chroma · Online 3D LUT Editor for Photos and .cube Files';
  const labels={
-  "自由色彩网格": "Freeform color grid",
+  "3D LUT 编辑器": "3D LUT editor",
+  "标准 .cube": "Standard .cube",
+  "松下 LUMIX S9 机内 LUT 导入指南 ↗": "Panasonic LUMIX S9 Real Time LUT guide ↗",
   "照片缩放": "Photo zoom",
   "缩小": "Zoom out",
   "切换到 100% 原始像素": "View at 100%",
@@ -1987,12 +1995,12 @@ function transform(lut=cube,controls=points){
   tmp[0]=srgb(red);tmp[1]=srgb(green);tmp[2]=srgb(blue)
  }
 }
-function exportCube(){
- const convert=transform(),tmp=[0,0,0],lines=['TITLE "Chroma"','LUT_3D_SIZE 33','DOMAIN_MIN 0 0 0','DOMAIN_MAX 1 1 1'];
+function exportCube(lumix=false){
+ const convert=transform(),tmp=[0,0,0],lines=['TITLE "Chroma"',...(lumix?['#LUMIXPHOTOSTYLE STD','LUT_3D_SIZE 33']:['LUT_3D_SIZE 33','DOMAIN_MIN 0 0 0','DOMAIN_MAX 1 1 1'])];
  for(let b=0;b<33;b++)for(let g=0;g<33;g++)for(let r=0;r<33;r++){
   convert(r/32,g/32,b/32,tmp);lines.push(tmp.map(v=>v.toFixed(7)).join(' '))
  }
- download(new Blob([lines.join('\n')+'\n'],{type:'text/plain'}),filename+'-chroma.cube');
+ download(new Blob([lines.join('\n')+'\n'],{type:'text/plain'}),lumix?'CHROMA.cube':filename+'-chroma.cube');
  notice((isEnglish?'33³ LUT saved with base LUT and edits':'已生成 33³ LUT，包含底层 LUT 和网格调整'))
 }
 function heicWorker({data:{pixels,w,h}}){
@@ -2072,7 +2080,8 @@ $('cubeFile').onchange=async e=>{
  }catch(err){notice(err.message)}
 };
 $('removeCube').onclick=()=>{save();cube=null;applyBase();notice((isEnglish?'Base LUT removed. Edits retained.':'已移除底层 LUT，保留网格调整'))};
-$('saveCube').onclick=exportCube;
+$('saveCube').onclick=()=>exportCube();
+$('saveLumix').onclick=()=>exportCube(true);
 $('heic').onclick=()=>exportImage('heic');
 $('jpg').onclick=()=>exportImage('jpeg');
 
