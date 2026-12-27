@@ -80,6 +80,15 @@ figure .eq{margin:.35rem 0 .8rem;font-size:.96em}
 .track{height:6px;background:var(--rule);margin-bottom:1rem}
 #bar{height:100%;background:#4388b9}
 #gamutPlot{display:block;width:100%;margin:0 auto 1rem}
+#result{cursor:crosshair;touch-action:manipulation}
+.tag{pointer-events:none}
+#marker{position:absolute;width:16px;height:16px;border:2px solid white;box-shadow:0 0 0 2px #191919;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+#readout{grid-column:1/-1;display:flex;align-items:center;gap:.5em;font-size:.87rem;font-variant-numeric:tabular-nums;min-height:2.8rem}
+#chip{width:1em;height:1em;border-radius:50%;border:1px solid #8888}
+#mask{border:1px solid var(--rule);border-radius:5px}
+#mask[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+#try .actions{flex-wrap:wrap;gap:.3rem}
+@media(max-width:580px){#readout{grid-row:1;justify-content:center}.view{width:min(100%,38svh);margin-bottom:0}}
 </style>
 <header><a href="../../">← Field Notes</a><a href="./app/" target="_blank" rel="noopener">试玩完整版 ↗</a></header>
 <main><article>
@@ -90,27 +99,29 @@ figure .eq{margin:.35rem 0 .8rem;font-size:.96em}
 <figure id="try">
 <div class="play">
 <div class="view">
-<img id="scene" src="app/manarola.jpg" width="2248" height="2997" fetchpriority="high" alt="意大利马纳罗拉，彩色房子建在蓝天和海水之间的悬崖上">
-<canvas id="result" width="396" height="528" aria-hidden="true"></canvas>
+<img id="scene" src="manarola.avif" width="900" height="1200" fetchpriority="high" alt="意大利马纳罗拉，彩色房子建在蓝天和海水之间的悬崖上">
+<canvas id="result" width="396" height="528" tabindex="0" role="application" aria-label="点照片取样，或用方向键移动取样点"></canvas>
+<span id="marker" hidden></span>
 <div class="tag" style="left:56%;top:14%"><span>天 <b id="skyShift">0°</b></span></div>
 <div class="tag" style="left:63%;top:84%"><span>海 <b id="seaShift">0°</b></span></div>
 </div>
 <fieldset id="controls" disabled>
-<small>白圈旁的数字是色相的转角。0° 就是原来的颜色。</small>
+<small>点照片取样，看看别处的颜色跟着转了多少。</small>
 <div><label for="hue">色相 <output id="degrees" for="hue">−45°</output></label>
 <input type="range" id="hue" min="-90" max="90" value="-45"></div>
 <div><label for="range">明度范围 <output id="width" for="range">30%</output></label>
 <input type="range" id="range" min="5" max="100" value="30"></div>
-<div class="actions"><button id="isolate">缩小明度范围</button><button id="reset">重来</button></div>
+<div id="readout"><span id="chip"></span><output id="probe"></output></div>
+<div class="actions"><button id="isolate">缩到 10%</button><button id="mask" aria-pressed="false">看遮罩</button><button id="reset">重来</button></div>
 </fieldset>
 </div>
-<figcaption>把「明度范围」拉到 10%，看海面那个点。把「色相」拉回 0°，就能看到原图。</figcaption>
+<figcaption>点照片任意位置取样，再把明度范围缩到 10%。打开遮罩，越亮的地方受影响越大。</figcaption>
 <span hidden id="fallback">预览加载失败，请重新打开页面。</span>
 </figure>
 <h2 id="sky">01　把颜色画成一张网</h2>
 <p>几年前用 <a href="../orange-teal/">3D LUT Creator 调橙青色</a>，我最喜欢那张蜘蛛网。拽住一个交点，周围一片颜色跟着走。这次我让 AI 用 HTML 和 JavaScript 画一张，控制点想加在哪儿就加在哪儿。</p>
 <figure>
-<img src="grids.webp" loading="lazy" width="1612" height="1376" alt="Chroma 的两张调色网格，左图是色相和色度，右图是色度和明度。">
+<img src="grids.avif" loading="lazy" width="1200" height="1024" alt="Chroma 的两张调色网格，左图是色相和色度，右图是色度和明度。">
 <figcaption>同一个 1 号点，左图看它偏什么色，右图看它有多亮。</figcaption>
 </figure>
 <p>一张照片里，蓝天有三个数，红、绿、蓝。要把蓝往青转 45°，这三个数各加多少？</p>
@@ -134,7 +145,7 @@ figure .eq{margin:.35rem 0 .8rem;font-size:.96em}
 <input id="depth" type="range" min="5" max="60" value="30">
 <p id="calc" class="eq"></p>
 <div class="track"><div id="bar"></div></div>
-<figcaption>取开头两个白圈里的颜色，固定天空转 −45°、R = 0.30。把 H 往左拉，看海水还能分到多少。<a href="#try">回照片上试试</a>。</figcaption>
+<figcaption>试玩和验算共用原图的两个取样值，天空 RGB(94, 144, 207)，海水 RGB(51, 70, 86)。这里固定天空转 −45°、R = 0.30。把 H 往左拉，看海水还能分到多少。<a href="#try">回照片上试试</a>。</figcaption>
 </figure>
 <details><summary>为什么范围拉到 100% 会显示「不限」？</summary>
 <p>半径取 1，最黑和最白仍然差一个半径，影响还会减半。所以最后一格直接删去对应的距离项。删掉明度那一项，椭球就沿明度轴拉成了一根无限长的柱子。</p>

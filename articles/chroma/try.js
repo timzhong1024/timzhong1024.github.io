@@ -4,7 +4,30 @@
  const hue=$('hue'),range=$('range');
  const pixels=ctx.createImageData(canvas.width,canvas.height);
  const labData=new Float32Array(pixels.data.length);
- let sky,sea,frame;
+ let sky,sea,frame,original,mask=false,probe=null;
+ function report(warp,angle){
+   let rgb=[51,70,86],p=sea;
+   if(probe){
+     const i=4*(probe.y*canvas.width+probe.x);
+     rgb=original.subarray(i,i+3);
+     p=point(labData[i],labData[i+1],labData[i+2])
+   }
+   const w=warp(p.x,p.y,p.l,0)[5];
+   $('chip').style.background='rgb('+rgb.join(',')+')';
+   $('probe').textContent=(probe?'取样点':'海水')+' · 权重 '+(100*w).toFixed(2)+'% · 转 '+(angle*w).toFixed(2)+'°'
+ }
+ function pick(x,y){
+   x=Math.max(0,Math.min(canvas.width-1,Math.floor(x)));
+   y=Math.max(0,Math.min(canvas.height-1,Math.floor(y)));
+   probe={x,y};
+   const m=$('marker');
+   m.hidden=false;m.style.left=100*(x+.5)/canvas.width+'%';m.style.top=100*(y+.5)/canvas.height+'%';
+   report(field([sky]),+hue.value)
+ }
+ function setMask(on){
+   mask=on;$('mask').setAttribute('aria-pressed',String(on));
+   $('mask').textContent=on?'看照片':'看遮罩'
+ }
  function draw(){
    frame=0;
    const angle=+hue.value;
@@ -16,6 +39,16 @@
    $('width').value=range.value==='100'?'不限':range.value+'%';
    $('skyShift').textContent=angle+'°';
    $('seaShift').textContent=Math.round(angle*weight)+'°';
+   report(warp,angle);
+   if(mask){
+     const r=precisionOf(sky.r),h=precisionOf(sky.lr);
+     for(let i=0;i<labData.length;i+=4){
+       const d2=((labData[i]-sky.x)**2+(labData[i+1]-sky.y)**2)*r+(labData[i+2]-sky.l)**2*h;
+       pixels.data[i]=pixels.data[i+1]=pixels.data[i+2]=255*2**(-d2);
+       pixels.data[i+3]=255
+     }
+     ctx.putImageData(pixels,0,0);return
+   }
    if(!angle){ctx.drawImage(img,0,0,canvas.width,canvas.height);return}
    for(let i=0;i<labData.length;i+=4){
      const l=labData[i+2];
@@ -27,16 +60,14 @@
  }
  function schedule(){if(!frame)frame=requestAnimationFrame(draw)}
  function init(){
-   const full=document.createElement('canvas');
-   full.width=1200;full.height=1600;
-   const source=full.getContext('2d',{willReadFrequently:true});
-   source.drawImage(img,0,0,1200,1600);
-   function sample(x,y){
-     const [r,g,b]=source.getImageData(x*1200,y*1600,1,1).data;
+   // Sampled from app/manarola.jpg on the original 1200 × 1600 canvas.
+   // Keep the experiment independent of preview compression and browser resampling.
+   function sample(r,g,b){
      const [l,a,c]=lab(decode[r],decode[g],decode[b]);
      return point(a/scale,c/scale,l)
    }
-   sky=sample(.56,.14);sea=sample(.63,.84);
+   sky=sample(94,144,207); // (56%, 14%)
+   sea=sample(51,70,86);   // (63%, 84%)
    function calculate(){
      const H=+$('depth').value/100;
      const horizontal=((sea.x-sky.x)**2+(sea.y-sky.y)**2)/sky.r**2;
@@ -48,14 +79,26 @@
    }
    $('depth').oninput=calculate;calculate();
    ctx.drawImage(img,0,0,canvas.width,canvas.height);
-   const a=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+   const a=original=ctx.getImageData(0,0,canvas.width,canvas.height).data;
    for(let i=0;i<a.length;i+=4){
      const [l,x,y]=lab(decode[a[i]],decode[a[i+1]],decode[a[i+2]]);
      labData[i]=x/scale;labData[i+1]=y/scale;labData[i+2]=l
    }
+   canvas.onclick=e=>{
+     const rect=canvas.getBoundingClientRect();
+     pick((e.clientX-rect.left)*canvas.width/rect.width,(e.clientY-rect.top)*canvas.height/rect.height)
+   };
+   canvas.onkeydown=e=>{
+     const delta={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+     if(!delta)return;
+     e.preventDefault();
+     const step=e.shiftKey?10:1;
+     pick((probe?.x??canvas.width*.63)+delta[0]*step,(probe?.y??canvas.height*.84)+delta[1]*step)
+   };
+   $('mask').onclick=()=>{setMask(!mask);draw()};
    hue.oninput=range.oninput=schedule;
    $('isolate').onclick=()=>{range.value=10;draw()};
-   $('reset').onclick=()=>{hue.value=-45;range.value=30;draw()};
+   $('reset').onclick=()=>{probe=null;$('marker').hidden=true;setMask(false);hue.value=-45;range.value=30;draw()};
    $('controls').disabled=false;draw()
  }
  img.decode().then(init).catch(()=>{$('fallback').hidden=false})
