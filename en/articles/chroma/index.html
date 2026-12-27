@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chroma: Grading Color Directly on a Photo · Field Notes</title>
+<link rel="canonical" href="https://blog.timzhong.top/en/articles/chroma/">
+<link rel="alternate" hreflang="zh-CN" href="https://blog.timzhong.top/articles/chroma/">
+<link rel="alternate" hreflang="en" href="https://blog.timzhong.top/en/articles/chroma/">
+<meta name="author" content="Tim Zhong">
+<meta name="description" content="I turned the blue of the sky 45° toward cyan. The sea came along for the ride. Can you keep the new sky and get the old sea back?">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Field Notes">
+<meta property="og:title" content="Chroma: Grading Color Directly on a Photo">
+<meta property="og:description" content="I turned the blue of the sky 45° toward cyan. The sea came along for the ride. Can you keep the new sky and get the old sea back?">
+<meta property="og:url" content="https://blog.timzhong.top/en/articles/chroma/">
+<meta property="og:image" content="https://blog.timzhong.top/articles/chroma/share.jpg">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "url": "https://blog.timzhong.top/en/articles/chroma/",
+  "headline": "Chroma: Grading Color Directly on a Photo",
+  "description": "I turned the blue of the sky 45° toward cyan. The sea came along for the ride. Can you keep the new sky and get the old sea back?",
+  "inLanguage": "en",
+  "image": "https://blog.timzhong.top/articles/chroma/share.jpg",
+  "author": {
+    "@type": "Person",
+    "@id": "https://blog.timzhong.top/about/#tim",
+    "url": "https://blog.timzhong.top/about/",
+    "name": "Tim Zhong",
+    "sameAs": "https://github.com/timzhong1024"
+  },
+  "datePublished": "2026-12-27",
+  "dateModified": "2026-12-27"
+}
+</script>
+<link rel="stylesheet" href="../../../assets/site.css">
+<script defer src="../../../articles/chroma/color.js"></script>
+<script defer src="../../../articles/chroma/try.js"></script>
+<style>
+body>header{display:flex;align-items:center;justify-content:space-between}
+main{margin-top:clamp(1.5rem,5vw,3rem)}
+article>header{margin-bottom:1rem}
+article h1{font-size:clamp(1.25rem,6.15vw,2.28rem)}
+#try{margin:1.2rem 0 2rem}
+.play{display:grid;grid-template-columns:1.23fr 1fr;align-items:center;gap:clamp(1rem,3vw,2rem)}
+.view{position:relative;line-height:1}
+.view img,.view canvas{display:block;width:100%;height:auto}
+.view canvas{position:absolute;inset:0}
+.tag{position:absolute;display:flex;align-items:center;gap:7px;transform:translate(-7px,-50%);font:500 13px system-ui;color:white;white-space:nowrap}
+.tag::before{content:"";width:11px;height:11px;border:2px solid white;border-radius:50%;box-shadow:0 0 0 1px #0004}
+.tag span{background:#0d151fcc;padding:4px 7px;border-radius:4px}
+.tag b{font-weight:500;font-variant-numeric:tabular-nums}
+#controls{border:none;min-width:0;padding:0;margin:0}
+#controls label{display:flex;justify-content:space-between;font-weight:600}
+#controls output{font-variant-numeric:tabular-nums;font-weight:400}
+#controls input{display:block;width:100%;margin:0 0 1rem;accent-color:var(--ink);height:36px;cursor:ew-resize}
+.actions{display:flex;justify-content:space-between;gap:.4rem}
+button{font:inherit;font-size:.9rem;min-height:42px;border:none;background:none;padding:0 .4rem;color:inherit;cursor:pointer}
+#isolate{background:var(--ink);color:var(--paper);padding:0 .9rem;border-radius:5px}
+#reset{text-decoration:underline;text-underline-offset:4px}
+#try figcaption{margin-top:.7rem;font-size:.82rem}
+#controls small{display:block;margin:0 0 1.2rem;color:var(--muted);line-height:1.6}
+details{border-block:1px solid var(--rule);padding:.8rem 0}
+summary{cursor:pointer}
+@media(max-width:580px){
+ .play{display:block}
+ .view{width:min(100%,31svh);margin:0 auto 1rem}
+ .tag{font-size:11px;gap:3px}
+ .tag span{padding:3px}
+ #controls small{display:none}
+ #controls label{font-size:.95rem}
+ #controls input{height:32px;margin-bottom:.35rem}
+ #controls{display:grid;grid-template-columns:1fr 1fr;column-gap:1.25rem}
+ .actions{grid-column:1/-1}
+}
+.eq{text-align:center;font-size:1.05em;font-variant-numeric:tabular-nums;line-height:1.9;margin:1.4rem 0}
+#weights,#slice{border-block:1px solid var(--rule);padding:1.1rem 0}
+figure>label{display:flex;justify-content:space-between;font-weight:600;font-variant-numeric:tabular-nums}
+figure>input{width:100%;margin:0;height:40px;accent-color:var(--ink)}
+figure .eq{margin:.35rem 0 .8rem;font-size:.96em}
+.track{height:6px;background:var(--rule);margin-bottom:1rem}
+#bar{height:100%;background:#4388b9}
+#gamutPlot{display:block;width:100%;margin:0 auto 1rem}
+#result{cursor:crosshair;touch-action:manipulation}
+.tag{pointer-events:none}
+#marker{position:absolute;width:16px;height:16px;border:2px solid white;box-shadow:0 0 0 2px #191919;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+#readout{grid-column:1/-1;display:flex;align-items:center;gap:.5em;font-size:.87rem;font-variant-numeric:tabular-nums;min-height:2.8rem}
+#chip{width:1em;height:1em;border-radius:50%;border:1px solid #8888}
+#mask{border:1px solid var(--rule);border-radius:5px}
+#mask[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+#try .actions{flex-wrap:wrap;gap:.3rem}
+@media(max-width:580px){#readout{grid-row:1;justify-content:center}.view{width:min(100%,38svh);margin-bottom:0}}
+
+.lab,#weights{border-block:1px solid var(--rule);padding:1rem 0}
+.lab canvas,#orb{width:100%;display:block;margin:0 auto .65rem}
+#orb{max-width:540px}
+.choice{display:flex;gap:3px;margin:.7rem 0}
+.choice button{flex:1;padding:.2rem;font-size:.9em;background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.choice button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.lab output{display:block;text-align:center;font-variant-numeric:tabular-nums;font-size:.94em}
+.lab figcaption{margin-top:.8rem}
+#votes{display:flex;height:12px;margin:1rem 0 .5rem}
+#votes i:nth-child(1){background:#619edf}
+#votes i:nth-child(2){background:#228678}
+#votes i:last-child{background:#9999}
+#voteBar{display:flex;justify-content:space-between;font-size:.9em}
+#pipeline{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;font-size:.85em;text-align:center}
+#pipeline canvas{margin-bottom:.25rem}
+#pipeline .skip{opacity:.28}
+#pipeline .stop{box-shadow:0 3px #4896c9}
+#block{max-width:480px}
+#pairs{display:grid;grid-template-columns:auto repeat(8,1fr);gap:2px 3px;align-items:center;font-size:.8em}
+#pairs i{height:42px}
+#errors{display:flex;justify-content:space-between;font-size:.9em;margin-top:.8rem;font-variant-numeric:tabular-nums}
+@media(max-width:500px){#errors{font-size:.81em}.choice button{font-size:.85em}}
+
+.twins,.selectLayout{display:grid;grid-template-columns:1fr 1.23fr;align-items:center;gap:4%}
+.skyPhoto{position:relative}
+#gesture canvas,#selectionView{margin:0}
+.handle{position:absolute;left:56%;top:14%;width:17px;height:17px;transform:translate(-50%,-50%);border:2px solid white;box-shadow:0 0 0 1.5px #183248;border-radius:50%;pointer-events:none}
+#disc,#gradeView{touch-action:pan-y}
+#disc[tabindex="0"]{touch-action:none;cursor:grab}
+#gradeView[tabindex="0"]{cursor:ew-resize}
+#gesture canvas:focus-visible{outline:2px solid #4196cc}
+.trial,#selection-demo label{display:flex;justify-content:space-between;align-items:center}
+.trial{margin-top:.6rem}
+.trial button{text-decoration:underline;text-underline-offset:4px}
+#selectWidth{width:100%;margin:0;height:40px;accent-color:var(--ink)}
+#explain{font-size:.94em;min-height:4em;margin:.3rem 0}
+#task{min-height:3em}
+@media(max-width:530px){
+.selectLayout{display:block}
+#selectionView{width:min(100%,32svh);margin-inline:auto}
+#explain{min-height:3em}
+.twins{grid-template-columns:1fr 1.12fr;gap:2%}
+.trial button{padding:0}
+}
+
+#controls label{flex-wrap:wrap;gap:.2em}
+#errors,#voteBar{flex-wrap:wrap;gap:.4em}
+#pipeline{font-size:.78em}
+@media(max-width:420px){.tag{font-size:10px}.tag:last-child{transform:translate(-7px,-50%)}#controls label{font-size:.86em}.choice button{padding:.2rem}.actions button{padding:.2rem}}
+</style>
+<script defer src="../../../articles/chroma/design.js"></script>
+<script defer src="../../../articles/chroma/labs.js"></script>
+<header><a href="../../">← Field Notes</a><a lang="zh-CN" href="../../../articles/chroma/">中文</a><a href="../../../articles/chroma/app/?lang=en" target="_blank" rel="noopener">Open Chroma ↗</a></header>
+<main><article>
+<header><time datetime="2026-12-27">December 27, 2026</time>
+<h1>Chroma: Grading Color Directly on a Photo</h1></header>
+<p>I built a color grading tool. I turned the blue of the sky 45° toward cyan. The sea came along for the ride.</p>
+<p>Can you keep the new sky and get the old sea back?</p>
+<figure id="try">
+<div class="play">
+<div class="view">
+<img id="scene" src="../../../articles/chroma/manarola.avif" width="900" height="1200" fetchpriority="high" alt="The colorful houses of Manarola, Italy, between the sky and the sea">
+<canvas id="result" width="396" height="528" tabindex="0" role="application" aria-label="Tap to sample or use the arrow keys to move the sample"></canvas>
+<span id="marker" hidden></span>
+<div class="tag" style="left:56%;top:14%"><span>Sky <b id="skyShift">0°</b></span></div>
+<div class="tag" style="left:63%;top:84%"><span>Sea <b id="seaShift">0°</b></span></div>
+</div>
+<fieldset id="controls" disabled>
+<small>Tap the photo to see how far another color turns.</small>
+<div><label for="hue">Hue <output id="degrees" for="hue">−45°</output></label>
+<input type="range" id="hue" min="-90" max="90" value="-45"></div>
+<div><label for="range">Lightness <output id="width" for="range">30%</output></label>
+<input type="range" id="range" min="5" max="100" value="30"></div>
+<div id="readout"><span id="chip"></span><output id="probe"></output></div>
+<div class="actions"><button id="isolate">Set to 10%</button><button id="mask" aria-pressed="false">Mask</button><button id="reset">Reset</button></div>
+</fieldset>
+</div>
+<figcaption>Tap the photo to sample a color. Narrow the lightness range to 10%, then turn on the mask. Brighter areas get more of the adjustment.</figcaption>
+<span hidden id="fallback">Preview failed to load. Reload to try again.</span>
+</figure>
+<h2 id="design">My cursor was already in the sky</h2>
+<p>Years ago I used <a href="../../../articles/orange-teal/">3D LUT Creator to grade a shot in orange and teal</a>. My favorite part was the spiderweb. Pull one intersection and a whole neighborhood of colors moved with it. I asked AI to draw me one in HTML and JavaScript, with control points I could put anywhere.</p>
+<p>The first thing I wanted to know was where, on that web, I could find the blue above the houses.</p>
+<p>I added an eyedropper. Moving over the sky lit up a point on the grid. I’d remember where it was, move my cursor across to it, then pull it toward cyan.</p>
+<p>Hang on. My cursor was already in the sky. Why move it?</p>
+<figure class="lab" id="gesture">
+<div class="choice" id="where"><button>Drag the grid</button><button>Drag the photo</button></div>
+<div class="twins">
+<div class="skyPhoto"><canvas width="300" height="400" id="gradeView" aria-label="Live grade of the sky and sea"></canvas><span class="handle" aria-hidden="true"></span></div>
+<canvas width="540" height="540" id="disc" aria-label="Hue grid with a blue sample and a cyan target"></canvas>
+</div>
+<div class="trial"><button id="again">Reset</button><output id="turn"></output><button id="swap">Switch</button></div>
+<figcaption id="task"></figcaption>
+</figure>
+<p>Both gestures change a single angle. On the grid I can see how far I have to go to reach cyan. On the photo I can keep an eye on the sea. For this shot I cared more about the sea. I tucked the grid away in Pro mode.</p>
+<h2 id="selection">What did I just select?</h2>
+<p>At first I painted the selection yellow. That made it easy to spot. I missed being able to see the blue.</p>
+<figure class="lab" id="selection-demo">
+<div class="selectLayout">
+<canvas width="300" height="400" id="selectionView" role="img" aria-label="Three ways to display the same selection"></canvas>
+<div><div class="choice" id="displayMode"><button>Yellow</button><button>Outline</button><button>Mask</button></div>
+<label for="selectWidth">Lightness <output id="spanValue"></output></label>
+<input type="range" id="selectWidth" min="5" max="60" value="30">
+<p id="explain"></p></div>
+</div>
+<figcaption>Keep the range fixed and switch views. Watch the water outside the white line. Now narrow the range to 10% and see how much light remains in the mask.</figcaption>
+</figure>
+<p>A line suggests a hard boundary. But colors on the line still get half the adjustment. Just outside it they might get 40%. That’s a very visible shade of gray in a mask.</p>
+<p>I split the gesture in two. In Select, dragging a numbered point changes the color it samples. In Grade, dragging the same point edits that color. Otherwise, when I drag from the sky to a roof, how would Chroma know whether to sample the roof or make the sky more vivid?</p>
+<p>With a mouse I drag sideways for hue, vertically for chroma, and roll the wheel for lightness. On a phone I lose the wheel and my finger covers the sample. So I put three controls beside the point. I slide a finger across one of them, leaving the blue in plain sight.</p>
+<p><a href="../../../articles/chroma/app/?lang=en" target="_blank" rel="noopener">Try Select and Grade in Chroma ↗</a></p>
+<h2 id="sky">01　A web of colors</h2>
+<p>Let’s bring the grid back. Here’s the same point in two views.</p>
+<figure>
+<img src="../../../articles/chroma/grids.avif" loading="lazy" width="1200" height="1024" alt="Chroma grids for hue and chroma on the left, chroma and lightness on the right">
+<figcaption>Point 1 on the left shows the hue and chroma. The right view adds lightness.</figcaption>
+</figure>
+<p>A pixel of sky has three numbers, red, green and blue. How much do I add to each to turn it 45° toward cyan?</p>
+<p>I changed coordinates. First I decoded sRGB to linear light, then converted it to <a href="https://bottosson.github.io/posts/oklab/">OKLab</a>. Stand the lightness axis L upright and lay the a and b axes flat on the table. Gray sits at the center. Colors get more vivid as you move out.</p>
+<p class="eq">C = √(a² + b²)　　h = atan2(b, a)</p>
+<p>There’s the web. The radius C is chroma. The angle h is hue. Draw a line from the center to the dot, measure its length and direction, and you’ve done both calculations.</p>
+<p>Now all I need to change is the angle. Start at a = 0 and b = −0.10, pointing at −90°. Turn clockwise to −135° and both components become about −0.071. The radius stays at 0.10.</p>
+<p>Clicking the sky gives me a point in this three-dimensional space. How much the sea changes depends on how far away it is.</p>
+
+<h2 id="range-shape">02　Selecting the sky with an ellipsoid</h2>
+<p>I started with a sphere. It picked up the sea too. When I shrank it, I lost the slightly purple blue along the horizon.</p>
+<p>The sky is much lighter than the sea. I could flatten the sphere without changing its waistline. Try reducing its vertical radius H from 0.30 to 0.10.</p>
+<figure id="weights">
+<canvas id="orb" width="1000" height="660" role="img" aria-label="The sky is at the center. Colors on the shell get half the adjustment."></canvas>
+<label for="depth">Lightness radius H <output id="depthValue">0.30</output></label>
+<input id="depth" type="range" min="5" max="60" value="30">
+<p id="calc" class="eq"></p>
+<div class="track"><div id="bar"></div></div>
+<figcaption>Colors on the blue shell get half the adjustment. Both demos use the same original samples, sky RGB(94, 144, 207) and sea RGB(51, 70, 86). Here the sky turns −45° and R stays at 0.30. <a href="#try">Back to the photo</a>.</figcaption>
+</figure>
+<p>Measure the distance across the grid, then vertically. Suppose you’re half a radius across and one full radius down. By Pythagoras, the squared distance is 0.5² + 1² = 1.25.</p>
+<p class="eq">d² = (D / R)² + (ΔL / H)²</p>
+<p>D is the straight-line distance across the grid. ΔL is the difference in lightness. Chroma divides a and b by 0.33 to put them on the grid. R is the horizontal radius and H is the vertical one, the slider from the first experiment.</p>
+<p>If everything inside turned 45° and everything outside stayed put, I’d draw a stripe across the sky. I wanted a gradual fade and a radius I could explain. I put the radius where the effect drops by half.</p>
+<p class="eq">w = 2<sup>−d²</sup>　　rotation = w × requested angle</p>
+<p>One radius away, a 45° turn becomes 22.5°. Two radii away, only one sixteenth remains. Narrowing the lightness range from 30% to 10% multiplies the squared lightness term by nine.</p>
+
+<details><summary>Why does 100% say “All”?</summary>
+<p>With H = 1, black and white are still one radius apart. The effect would be halved. At the last tick I remove the lightness term altogether. The ellipsoid stretches into a cylinder.</p>
+</details>
+
+<h2 id="overlap">03　Two points want the same blue</h2>
+<p>There’s another way to get the sea back. Add a point on the water and leave its rotation at 0°. But if I just add the two adjustments, what good is adding zero?</p>
+<p>I need zero to get a vote. Give the original color one vote. To claim half the total, a lone control point needs one vote too. To claim 90%, it needs nine.</p>
+<p class="eq">votes q = w / (1 − w)</p>
+<p>Imagine a blue one radius from each point. The sky casts one vote for −45°. The sea casts one for 0°. The original color gets another for 0°. The average is −15°.</p>
+<p class="eq">θ = (q₁θ₁ + q₂θ₂) / (1 + q₁ + q₂)</p>
+<figure class="lab" id="ballot">
+<div id="votes" aria-hidden="true"><i></i><i></i><i></i></div>
+<div id="voteBar"></div>
+<div class="choice" id="voteChoice"><button>Sky only</button><button>Add sea</button><button>Closer to sea</button></div>
+<output id="voteResult"></output>
+<figcaption>This blue stays one radius from the sky. Add the sea, then move closer to it to give the sea nine votes.</figcaption>
+</figure>
+<p>As the sample approaches the sea point, the sea gets more votes. At the center it gets almost all of them. Set q₂ to zero and the formula collapses back to w from the last section.</p>
+<details><summary>What about division by zero at the center?</summary>
+<p>I put a floor of 0.0000001 under the denominator. A point can cast up to ten million votes. Two points at exactly the same color tie. Chroma counts votes separately for each combination of unrestricted axes, then adds the groups’ adjustments. A local edit can coexist with a global lift in lightness.</p>
+</details>
+
+<h2 id="gamut">04　Where did the color go?</h2>
+<p>I kept the radius constant. Then I converted back to RGB and found values above 1 and below 0. I can’t turn the blue light on my screen up to 120%.</p>
+<p>Slice vertically through the web in the direction of blue. The colored area shows what sRGB can display in that slice. Near white, there’s very little room for blue.</p>
+<figure id="slice">
+<canvas id="gamutPlot" width="960" height="480" role="img" aria-label="sRGB at a hue of 250 degrees. The hollow dot is the target and the solid dot is the result."></canvas>
+<label for="mix">Lightness compensation <output id="mixValue">0%</output></label>
+<input id="mix" type="range" min="0" max="100" value="0">
+<p class="eq" id="mapped"></p>
+<figcaption>The hollow circle is the blue I want. Move compensation from 0 to 100%. How far down must the solid dot go to move right?</figcaption>
+</figure>
+<p>To keep lightness fixed, I have to retreat to the left until I reach the boundary. If I let the blue get darker, I can keep more chroma. I asked for 0.20. Even the widest part of this slice only gives me about 0.187.</p>
+<details><summary>Do I have to find the boundary for every pixel?</summary>
+<p>I precompute a table. Each column covers half a degree of hue. Lightness runs from 0 to 1 in 256 intervals. Each entry stores the furthest I can go, Cₘₐₓ.</p>
+<p>A binary search starts at chroma 0.165. If all three linear RGB values fall between 0 and 1, I try farther out. Otherwise I move inward. Fourteen halvings shrink the initial interval of 0.33 to about 0.00002.</p>
+<p>I interpolate between four nearby entries. To preserve chroma, I search toward the widest part of the slice for the nearest lightness that fits. If the color won’t fit anywhere, I aim for that widest point. Half compensation takes me halfway there. I trim any remaining excess chroma.</p>
+</details>
+
+<h2 id="preview">05　How early can I stop?</h2>
+<p>Holding Shift while hovering over a point shows a grayscale mask. For a while, the wheel adjusted the color range smoothly, but holding Shift to adjust the lightness range brought everything to a crawl.</p>
+<p>A 1,200 × 1,600 preview has 1.92 million pixels. For each one I computed a new color, squeezed it back into gamut, then threw it away. The mask only needs the sky’s share of the votes.</p>
+<p class="eq">gray level = q₁ / (1 + q₁ + q₂)</p>
+<figure class="lab" id="steps">
+<div id="pipeline"></div>
+<div class="choice" id="pathChoice"><button>Photo</button><button>Mask</button></div>
+<output id="pathResult"></output>
+<figcaption>Switch to Mask. The dimmed steps can be skipped for every pixel. The grayscale image shows the sky’s weight. Brighter cyan means a larger turn.</figcaption>
+</figure>
+<p>The top left pixel can be computed without waiting for the bottom right one. The photo is already in GPU memory. I can process many pixels in parallel and write the mask as soon as I have the weights.</p>
+<details><summary>How much time did that save?</summary>
+<p>I adjusted the lightness range continuously in Chrome with two points on the sample photo. The old mask took about 300 ms of main-thread work per frame. With a WebGL 2 fragment shader, the interval between animation frames averaged about 16.7 ms over 20 frames.</p>
+</details>
+
+<h2 id="cube">06　Grading a photo I’ve never seen</h2>
+<p>When I wrote the export code, I realized I didn’t even need to read the photo. Once the control points are fixed, three numbers go in and three come out.</p>
+<p class="eq">F(R, G, B) = (R′, G′, B′)</p>
+<p>Sample each channel at 33 positions from 0 to 1 in steps of 1/32. Grade all 33³ combinations and write down the 35,937 results in order. That’s the 3D lookup table, or LUT, that Chroma exports.</p>
+<p>An 8-bit RGB photo can contain any of 16,777,216 colors. What happens between entries?</p>
+<p>Start along the red axis. If we’re a quarter of the way from A to B, mix their outputs three to one.</p>
+<p class="eq">P(t) = (1 − t) A + t B</p>
+<p>The small cube around our color has eight corners. Mix four pairs along red to get four points. Mix twice along green to get two. One last mix along blue gives the answer. That’s trilinear interpolation.</p>
+<figure class="lab" id="trilinear">
+<canvas id="block" width="960" height="570" role="img" aria-label="Eight corners blended successively along red, green and blue"></canvas>
+<div class="choice" id="axisChoice"><button>Corners</button><button>Red</button><button>Green</button><button>Blue</button></div>
+<output id="blockText"></output>
+<figcaption>Tap each axis in turn. This identity LUT has just eight corners. Move ¼ along red, ½ along green and ¾ along blue.</figcaption>
+</figure>
+<p>There’s a price. A very narrow selection could leave all eight corners almost untouched while rotating the center by 45°. The table would miss the whole turn.</p>
+
+<h2 id="fit">07　Guessing the control points from a LUT</h2>
+<p>I tried the Orange &amp; Teal preset. There were two points when I exported it. I loaded <a href="../../../articles/chroma/orange-teal.cube" download>the resulting table</a> back into Chroma and clicked Fit points. I got four.</p>
+<p>Could I ever guarantee I’d get the original two back? Export an empty project. Now click the sky once, change nothing and export again. Every line is identical. The table can’t even tell me whether I clicked.</p>
+<p>Here’s a question I can answer. Give the control points and the table the same box of colors. How close can I get the two sets of results?</p>
+<p class="eq">E = Σ [(ΔL)² + (Δa)² + (Δb)²]</p>
+<p>Measure the distance in OKLab for each color, square it and add everything up. A single miss of 3 costs 9. Three misses of 1 cost only 3. That gives me a good place to try adding a point.</p>
+<p>Start with no points. Pick a color with a large error. Would nudging the new point left help? Would widening its range help? The tricky bit is that the two changes can cancel each other out.</p>
+<details><summary>How do you adjust eight parameters at once?</summary>
+<p>Three coordinates, two radii, a hue rotation, a chroma change and a lightness change. I add 0.0002 to one parameter at a time and record how the errors change for 480 colors.</p>
+<p>Divide by 0.0002 and arrange the results in a table J. Each column is one parameter. Every three rows describe one color’s L, a and b. Four points give me 1,440 rows and 32 columns.</p>
+<p class="eq">new error ≈ current error + J Δp</p>
+<p>Δp tells me how far to move each of those 32 numbers. I find a step that reduces the error in this local approximation, then try it in the real grading code. If it makes things worse, I penalize large steps more heavily and solve again. This is a damped Gauss–Newton method.</p>
+<p>For each new point I try up to ten well-separated positions and three radii, 0.13, 0.30 and 0.62. I keep the best starting guess and refine all points together. I stop when the error is small enough, the gain drops below 0.3%, or I reach ten points.</p>
+</details>
+<p>I checked another 4,096 colors. In units of OKLab distance × 100, the mean error was 0.06 and the worst was 4.93. For a color negative, even ten points left a mean error of 8.07.</p>
+<figure class="lab" id="replay">
+<div id="pairs"></div>
+<div id="errors"></div>
+<div class="choice" id="fitChoice"><button>None</button><button>1 pt</button><button>2 pts</button><button>3 pts</button><button>4 pts</button></div>
+<figcaption>Replay the fit. Each step shows its own eight worst misses. Compare the two rows. Switch between two and four points and watch the leftmost pair.</figcaption>
+</figure>
+<p>Going from two points to four brought the average down and made the worst miss worse. Look back at that summation sign. The solver will take the trade if it saves enough elsewhere.</p>
+<p>So I added Save project. To keep editing tomorrow, save a <code>.chroma</code> file. To take today’s grade to another photo, save a <code>.cube</code>.</p>
+<p>One last wrinkle. Imagine a blue cup on the windowsill, exactly the same blue as the sky outside. I want to turn just the sky toward cyan.</p>
+<p>I’d have to bring back the two numbers I threw away when I sampled the color. Where in the photo was it?</p>
+<p><a href="../../../articles/chroma/app/?lang=en" target="_blank" rel="noopener">Try Chroma with your own photo ↗</a></p>
+<footer><small>Sample photo <a href="https://commons.wikimedia.org/wiki/File:Manarola_2021.jpg">Manarola · 29C</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. The grade previews use the same license.</small></footer>
+</article></main>
+</html>

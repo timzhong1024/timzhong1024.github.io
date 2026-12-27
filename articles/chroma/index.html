@@ -4,6 +4,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chroma，直接在照片上调色 · Field Notes</title>
 <link rel="canonical" href="https://blog.timzhong.top/articles/chroma/">
+<link rel="alternate" hreflang="zh-CN" href="https://blog.timzhong.top/articles/chroma/">
+<link rel="alternate" hreflang="en" href="https://blog.timzhong.top/en/articles/chroma/">
 <meta name="author" content="Tim Zhong">
 <meta name="description" content="把天空的蓝往青色转了 45°，海水也跟着变了。能不能让天保持这个颜色，把海水调回去？">
 <meta property="og:type" content="article">
@@ -112,9 +114,32 @@ figure .eq{margin:.35rem 0 .8rem;font-size:.96em}
 #pairs i{height:42px}
 #errors{display:flex;justify-content:space-between;font-size:.9em;margin-top:.8rem;font-variant-numeric:tabular-nums}
 @media(max-width:500px){#errors{font-size:.81em}.choice button{font-size:.85em}}
+
+.twins,.selectLayout{display:grid;grid-template-columns:1fr 1.23fr;align-items:center;gap:4%}
+.skyPhoto{position:relative}
+#gesture canvas,#selectionView{margin:0}
+.handle{position:absolute;left:56%;top:14%;width:17px;height:17px;transform:translate(-50%,-50%);border:2px solid white;box-shadow:0 0 0 1.5px #183248;border-radius:50%;pointer-events:none}
+#disc,#gradeView{touch-action:pan-y}
+#disc[tabindex="0"]{touch-action:none;cursor:grab}
+#gradeView[tabindex="0"]{cursor:ew-resize}
+#gesture canvas:focus-visible{outline:2px solid #4196cc}
+.trial,#selection-demo label{display:flex;justify-content:space-between;align-items:center}
+.trial{margin-top:.6rem}
+.trial button{text-decoration:underline;text-underline-offset:4px}
+#selectWidth{width:100%;margin:0;height:40px;accent-color:var(--ink)}
+#explain{font-size:.94em;min-height:4em;margin:.3rem 0}
+#task{min-height:3em}
+@media(max-width:530px){
+.selectLayout{display:block}
+#selectionView{width:min(100%,32svh);margin-inline:auto}
+#explain{min-height:3em}
+.twins{grid-template-columns:1fr 1.12fr;gap:2%}
+.trial button{padding:0}
+}
 </style>
+<script defer src="design.js"></script>
 <script defer src="labs.js"></script>
-<header><a href="../../">← Field Notes</a><a href="./app/" target="_blank" rel="noopener">试玩完整版 ↗</a></header>
+<header><a href="../../">← Field Notes</a><a href="../../en/articles/chroma/" lang="en">English</a><a href="./app/" target="_blank" rel="noopener">试玩完整版 ↗</a></header>
 <main><article>
 <header><time datetime="2026-12-27">2026 年 12 月 27 日</time>
 <h1>Chroma，直接在照片上调色</h1></header>
@@ -142,8 +167,39 @@ figure .eq{margin:.35rem 0 .8rem;font-size:.96em}
 <figcaption>点照片任意位置取样，再把明度范围缩到 10%。打开遮罩，越亮的地方受影响越大。</figcaption>
 <span hidden id="fallback">预览加载失败，请重新打开页面。</span>
 </figure>
-<h2 id="sky">01　把颜色画成一张网</h2>
+<h2 id="design">鼠标都指到天上了</h2>
 <p>几年前用 <a href="../orange-teal/">3D LUT Creator 调橙青色</a>，我最喜欢那张蜘蛛网。拽住一个交点，周围一片颜色跟着走。这次我让 AI 用 HTML 和 JavaScript 画一张，控制点想加在哪儿就加在哪儿。</p>
+<p>网画好了，我碰到的第一个问题是，天上这块蓝，在网的哪儿？</p>
+<p>于是给照片加了个取色器。鼠标移到天上，网里亮起一个点。我记住它的位置，把鼠标移过去，再把它往青色的方向拖。</p>
+<p>做完这一步我才觉得奇怪。刚才鼠标都指到天上了，干嘛还要挪过去？</p>
+<figure class="lab" id="gesture">
+<div class="choice" id="where"><button>拖网格</button><button>拖照片</button></div>
+<div class="twins">
+<div class="skyPhoto"><canvas width="300" height="400" id="gradeView" aria-label="天空和海水的调色预览"></canvas><span class="handle" aria-hidden="true"></span></div>
+<canvas width="540" height="540" id="disc" aria-label="蓝色取样点与青色目标点所在的色相网格"></canvas>
+</div>
+<div class="trial"><button id="again">重来</button><output id="turn"></output><button id="swap">换一种</button></div>
+<figcaption id="task"></figcaption>
+</figure>
+<p>这两个动作，最后都只改了一个角度。留着网有个好处，我一眼能看出离青色还有多远。直接拖照片，眼睛就能一直盯着海面。调这张照片时，我更关心后者。于是把网收进了「专业模式」。</p>
+<h2 id="selection">还没调色，怎么知道选中了什么？</h2>
+<p>最早我把选中的地方涂成黄色。哪儿被选中倒是清楚了，可我正想看那块蓝。</p>
+<figure class="lab" id="selection-demo">
+<div class="selectLayout">
+<canvas width="300" height="400" id="selectionView" role="img" aria-label="同一个天空选区的三种显示方式"></canvas>
+<div><div class="choice" id="displayMode"><button>涂黄</button><button>白线</button><button>黑白</button></div>
+<label for="selectWidth">明度范围 <output id="spanValue"></output></label>
+<input type="range" id="selectWidth" min="5" max="60" value="30">
+<p id="explain"></p></div>
+</div>
+<figcaption>先别动范围，切换三种预览，看看白线外的海水。再把范围缩到 10%，看海面还剩多少亮度。</figcaption>
+</figure>
+<p>画白线也有个麻烦。线一画上去，很容易以为线外就没选中。其实线上的颜色还会跟着转一半，线外再远一点，也许还有四成。换成黑白图，这四成就看得清了。</p>
+<p>我把调色拆成了两步。在「选区」里拖动编号，换一块蓝。到了「调色」，再拖同一个编号，改的是这块蓝。否则我把鼠标从天上拖到屋顶，程序怎么知道我想换个颜色取样，还是想把天调得浓一点？</p>
+<p>鼠标还有个滚轮。左右转色相，上下调浓淡，滚轮管明暗。换成手指，少了一个滚轮，手指还挡着取样点。我把三个调整项摆在点旁边，按住其中一项，左右拖。手指离开了那块蓝，眼睛反倒看得清了。</p>
+<p><a href="./app/" target="_blank" rel="noopener">在 Chroma 里试试这两个步骤 ↗</a></p>
+<h2 id="sky">01　把颜色画成一张网</h2>
+<p>把藏起来的网翻出来看看。刚才那个小圆点，在这里有两个位置。</p>
 <figure>
 <img src="grids.avif" loading="lazy" width="1200" height="1024" alt="Chroma 的两张调色网格，左图是色相和色度，右图是色度和明度。">
 <figcaption>同一个 1 号点，左图看它偏什么色，右图看它有多亮。</figcaption>
@@ -153,7 +209,7 @@ figure .eq{margin:.35rem 0 .8rem;font-size:.96em}
 <p class="eq">C = √(a² + b²)　　h = atan2(b, a)</p>
 <p>这就是蜘蛛网。半径 C 叫色度，方向 h 叫色相。拿笔在纸上画个点，连到圆心，量一下线有多长、朝哪儿，就算完了上面两个式子。</p>
 <p>现在要转 45°，只管改角度。比如 a = 0、b = −0.10，方向是 −90°。顺时针转到 −135°，两个分量都变成约 −0.071。半径还是 0.10。</p>
-<p>做完照片和网格的联动，我才觉得多此一举。鼠标已经指到天上了，干嘛还要挪到网里去？于是我把网收进了专业模式。点照片，取的就是这个三维坐标。</p>
+<p>点一下天空，取到的就是这个三维坐标。海水该不该跟着变，得看它离这里有多远。</p>
 
 <h2 id="range-shape">02　用一个椭球选中天空</h2>
 <p>最初我想在这个空间里画个球。海水也进来了，缩小半径，又漏掉了天边稍微偏紫的那片蓝。</p>

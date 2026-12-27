@@ -23,11 +23,11 @@ async function saveProject(){
    length.setUint32(0,header.length,true);
    const photoBlob=src||await (await fetch(sourceImage.src)).blob();
    download(new Blob([signature,length.buffer,header,...blocks,photoBlob],{type:'application/octet-stream'}),name+'.chroma');
-   notice('工程已保存，内含原始照片和编辑历史')
- }catch(err){console.warn(err);notice('工程保存失败')}
+   notice((isEnglish?'Project saved with the original photo and edit history':'工程已保存，内含原始照片和编辑历史'))
+ }catch(err){console.warn(err);notice((isEnglish?'Could not save project':'工程保存失败'))}
 }
 async function readProject(file){
- function requireValid(ok){if(!ok)throw Error('工程文件无效或版本不支持')}
+ function requireValid(ok){if(!ok)throw Error((isEnglish?'Invalid or unsupported project':'工程文件无效或版本不支持'))}
  const prefix=new DataView(await file.slice(0,12).arrayBuffer());
  requireValid(prefix.byteLength===12&&new TextDecoder().decode(prefix.buffer.slice(0,8))===signature);
  const length=prefix.getUint32(8,true);
@@ -36,7 +36,7 @@ async function readProject(file){
  const m=JSON.parse(await file.slice(12,offset).text());
  const nums=(a,n)=>Array.isArray(a)&&a.length===n&&a.every(Number.isFinite);
  requireValid(m&&typeof m.file==='string'&&typeof m.name==='string'&&typeof m.mime==='string'&&typeof m.demo==='boolean');
- requireValid([0,2].includes(m.mode)&&nums(m.pan,2)&&Number.isFinite(m.zoom)&&m.zoom>=1&&m.zoom<=8);
+ requireValid([0,2].includes(m.mode)&&nums(m.pan,2)&&Number.isFinite(m.zoom)&&m.zoom>0&&m.zoom<=100000);
  requireValid(Array.isArray(m.tables)&&m.tables.length<=61&&Array.isArray(m.past)&&Array.isArray(m.future)&&m.past.length+m.future.length<=60);
  const tables=[];
  for(const {size,name,min,step} of m.tables){
@@ -67,7 +67,7 @@ $('saveProject').onclick=saveProject;
 $('openProject').onclick=()=>$('projectFile').click();
 $('projectFile').onchange=async e=>{
  const file=e.target.files[0];e.target.value='';if(!file)return;
- notice('正在打开工程…',true);
+ notice((isEnglish?'Opening project…':'正在打开工程…'),true);
  const lock=$('projectBusy');lock.oncancel=e=>e.preventDefault();lock.showModal();
  try{
    const {m,src,img,state,past,next}=await readProject(file);
@@ -76,7 +76,7 @@ $('projectFile').onchange=async e=>{
    points=state.points;sel=state.sel;historyList=past;future=next;
    setMode(points[sel]?m.mode:2);
    zoom=m.zoom;panX=m.pan[0]*viewport.clientWidth;panY=m.pan[1]*viewport.clientHeight;
-   setView();refresh();notice('已恢复工程 · '+points.length+' 个控制点')
- }catch(err){console.warn(err);notice('无法打开工程，请检查文件和版本')}
+   setView();refresh();notice((isEnglish?'Project restored · ':'已恢复工程 · ')+points.length+(isEnglish?(points.length===1?' point':' points'):' 个控制点'))
+ }catch(err){console.warn(err);notice((isEnglish?'Could not open project. Check the file and version.':'无法打开工程，请检查文件和版本'))}
  finally{lock.close()}
 };

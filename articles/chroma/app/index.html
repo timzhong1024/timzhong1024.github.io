@@ -126,7 +126,7 @@ main:has(#guide:not([open])) section{height:calc(100dvh - 62px)}
  header nav{gap:3px}header button{padding:7px}header b{font-size:15px}header i{width:17px;height:17px;margin-right:4px}
  #clearCube{max-width:44%}
 }
-@media(max-width:460px){#compare{font-size:0}#compare:after{content:'原图';font-size:12px}header>div{font-size:0}}
+@media(max-width:460px){#compare{font-size:0}#compare:after{content:var(--before-label,"原图");font-size:12px}header>div{font-size:0}}
 @media(max-width:355px){header i{display:none}header button{padding:6px 4px}}
 .history{display:flex;gap:4px}.history button{min-width:35px;white-space:nowrap;padding:7px 10px;font-size:16px;line-height:19px}.history span{font-size:12px;vertical-align:1px}
 @media(max-width:1200px){.history span{display:none}.history button{padding:6px 7px}}
@@ -206,7 +206,7 @@ article.editing #types{visibility:hidden}
  header small{display:none}header nav{gap:5px}header button{padding:7px 9px}
 }
 @media(min-width:761px) and (max-width:875px){
- header b{font-size:17px}header #compare{font-size:0}header #compare:after{content:'原图';font-size:13px}
+ header b{font-size:17px}header #compare{font-size:0}header #compare:after{content:var(--before-label,"原图");font-size:13px}
  header button{padding:7px 6px}header .history button{min-width:29px}
 }
 @media(max-width:760px){
@@ -269,7 +269,7 @@ article.editing #types{visibility:hidden}
  }
 }
 article :is(#tools,#touchGrade,#types,#modeHint,#hint,#badge,#markers,#expand,#fit,#credit,#clearCube){transition:opacity .18s ease-out}
-article:is(.editing,.transient,.gridEdit,:has(.adjusting,.moving)) :is(#tools,#touchGrade,#types,#modeHint,#hint,#badge,#markers,#expand,#fit,#credit,#clearCube){
+article:is(.editing,.transient,.gridEdit,:has(.adjusting,.moving)) :is(#tools,#touchGrade,#types,#modeHint,#hint,#badge,#markers,#expand,#fit,#credit,#clearCube):not(.zooming #fit){
  opacity:0;transition-duration:0s;pointer-events:none
 }
 article.editing #markers{opacity:.5}
@@ -318,12 +318,24 @@ dialog nav{justify-content:flex-end}
 #fitDetail{color:#babfc6}
 #fitDialog button{min-height:40px}
 @media(max-width:460px){#fitDialog{padding:15px}#removeCube{max-width:120px}}
+html:lang(en){--before-label:"Before"}
+html:lang(en) #guide summary::after{content:"Open ⌄"}
+html:lang(en) #guide[open] summary::after{content:"Close ⌃"}
+html:lang(en) #guide dd{flex-wrap:wrap;gap:2px}
+html:lang(en) #touchGrade button{font-size:12px}
+@media(max-width:760px){
+
+ html:lang(en) header button{padding-inline:6px}
+ html:lang(en) #tools button{padding-inline:10px}
+ html:lang(en) #touchGrade button{padding-inline:7px}
+ html:lang(en) #guide small{white-space:normal}
+}
 </style>
 <main class="focus">
 <header><div><b><i></i>Chroma</b>　<small>自由色彩网格</small></div><nav>
 <div id="zoomBar" role="group" aria-label="照片缩放">
 <button id="smaller" title="缩小" aria-label="缩小">−</button>
-<button id="zoomLabel" title="点击适应画面" aria-label="适应画面">适应</button>
+<button id="zoomLabel" title="切换到 100% 原始像素" aria-label="切换到原始像素">适应</button>
 <button id="bigger" title="放大" aria-label="放大">+</button>
 <button id="panTool" title="按住 Space + 拖动，或用鼠标中键拖动" aria-label="拖动画面" aria-pressed="false"><svg viewBox="0 0 20 20" width="16" height="16" stroke="currentColor" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 1v18M1 10h18M7 4l3-3 3 3M7 16l3 3 3-3M4 7l-3 3 3 3M16 7l3 3-3 3"/></svg></button></div>
 <button id="warnings" aria-label="溢出警告" title="溢出警告 (J) · 红色高光、蓝色阴影、紫色色域" aria-keyshortcuts="J" aria-pressed="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 4a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3zM12 9v5M12 17v.1"/></svg></button>
@@ -376,7 +388,7 @@ guide.open=savedGuide!=='closed';
 <dl><dt>调色与查看</dt><dd>三项调色<kbd>按住按钮 ↔</kbd></dd><dd>忽略某一范围<kbd>拖到不限</kbd></dd><dd>选区平移<kbd>拖照片</kbd></dd><dd>缩放 / 平移<kbd>双指</kbd></dd><dd>还原视图<kbd>适应</kbd></dd></dl>
 </div></details>
 <section>
-<article><div id="credit"><a href="https://commons.wikimedia.org/wiki/File:Manarola_2021.jpg" target="_blank" rel="noopener" title="Manarola · 29C / Wikimedia Commons · 调色预览">© 29C</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></div><div id="viewport"><canvas id="photo"></canvas><canvas id="screen" hidden></canvas><div id="markers" aria-hidden="true"></div><div id="badge" hidden>原图</div></div><button id="fit" hidden>适应</button><button id="expand" aria-controls="professional" aria-label="专业模式" aria-pressed="false">专业</button><div id="dock"><nav id="tools" aria-label="照片拖动模式"><span id="current" class="current" hidden></span><button data-mode="2" class="on" aria-pressed="true">选区</button><button data-mode="0">调色</button></nav>
+<article><div id="credit"><a href="https://commons.wikimedia.org/wiki/File:Manarola_2021.jpg" target="_blank" rel="noopener" title="Manarola · 29C / Wikimedia Commons · 调色预览">© 29C</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></div><div id="viewport"><canvas id="photo"></canvas><canvas id="screen" hidden></canvas><canvas id="detail" hidden style="position:absolute;pointer-events:none;max-width:none;max-height:none"></canvas><div id="markers" aria-hidden="true"></div><div id="badge" hidden>原图</div></div><button id="fit" hidden>适应</button><button id="expand" aria-controls="professional" aria-label="专业模式" aria-pressed="false">专业</button><div id="dock"><nav id="tools" aria-label="照片拖动模式"><span id="current" class="current" hidden></span><button data-mode="2" class="on" aria-pressed="true">选区</button><button data-mode="0">调色</button></nav>
 <div id="modeHint" role="tooltip" aria-live="polite"></div><div id="types" aria-label="选区范围">点照片，选取要调整的颜色</div>
 <div id="touchGrade" hidden aria-label="按住左右拖动调整">
 <button data-axis="hue">色相<output></output><span class="rail" aria-hidden="true"></span></button><button data-axis="chroma">浓淡<output></output><span class="rail" aria-hidden="true"></span></button><button data-axis="light">明暗<output></output><span class="rail" aria-hidden="true"></span></button>
@@ -406,6 +418,148 @@ guide.open=savedGuide!=='closed';
 </dialog>
 <dialog id="projectBusy">正在恢复工程…</dialog>
 <div id="notice" role="status" hidden></div></main>
+<script>
+const isEnglish=new URLSearchParams(location.search).get('lang')==='en';
+if(isEnglish){
+ document.documentElement.lang='en';
+ document.title='Chroma · Freeform color grid';
+ const labels={
+  "自由色彩网格": "Freeform color grid",
+  "照片缩放": "Photo zoom",
+  "缩小": "Zoom out",
+  "切换到 100% 原始像素": "View at 100%",
+  "切换到原始像素": "Actual pixels",
+  "适应": "Fit",
+  "放大": "Zoom in",
+  "按住 Space + 拖动，或用鼠标中键拖动": "Drag with Space or the middle mouse button",
+  "拖动画面": "Pan",
+  "溢出警告": "Clipping warnings",
+  "溢出警告 (J) · 红色高光、蓝色阴影、紫色色域": "Clipping (J) · Red highlights, blue shadows, purple gamut",
+  "上手指南": "Quick start",
+  "操作历史": "History",
+  "撤销": "Undo",
+  "重做": "Redo",
+  "显示色彩和明度网格": "Show color and lightness grids",
+  "专业模式": "Pro mode",
+  "按住反斜杠键看原图": "Hold backslash to see the original",
+  "按住看原图": "Hold for original",
+  "导入": "Import",
+  "导入图片": "Open photo",
+  "RAW · HEIF · AVIF 等": "RAW · HEIF · AVIF and more",
+  "打开工程": "Open project",
+  "导入 LUT": "Import LUT",
+  "导出": "Export",
+  "导出图片": "Save photo",
+  "包含原始照片、底层 LUT 和撤销历史": "Includes the original, base LUT and history",
+  "保存工程": "Save project",
+  "含原片 · .chroma": "Original included · .chroma",
+  "导出 LUT": "Export LUT",
+  "在「选区」点照片取色，左右拖动底部按钮调整范围，再切到调色工具。范围拉到「不限」可忽略该维度。": "In Select, tap the photo to sample a color. Drag the range controls sideways, then switch to Grade. Set a range to All to ignore that axis.",
+  "照片 · 选点调色": "Photo",
+  "创建控制点": "Add point",
+  "选区 → 点照片": "Select → click",
+  "调色 · 色相": "Hue",
+  "↔ 拖动": "↔ Drag",
+  "调色 · 浓淡": "Chroma",
+  "↕ 拖动": "↕ Drag",
+  "调色 · 明暗": "Lightness",
+  "滚轮 ↑ 亮 ↓ 暗": "Scroll ↑ light ↓ dark",
+  "网格 · 拖动控制点": "Grid",
+  "改变色相": "Rotate hue",
+  "沿圆周": "Around center",
+  "增加色度": "Add chroma",
+  "向外拖": "Drag out",
+  "调整浓淡": "Chroma",
+  "↔ 左右": "↔ Drag",
+  "调整明暗": "Lightness",
+  "↕ 上下": "↕ Drag",
+  "影响范围": "Selection",
+  "颜色范围": "Color range",
+  "滚轮": "Scroll",
+  "明度范围": "Light range",
+  "Shift + 滚轮": "Shift + scroll",
+  "快捷调整": "Quick edit",
+  "拖动": "Drag",
+  "预览选区": "Preview",
+  "悬停控制点": "Hover point",
+  "黑白遮罩": "Mask",
+  "悬停": "Hover",
+  "对比与修正": "Compare and edit",
+  "选区平移": "Pan in Select",
+  "拖照片": "Drag photo",
+  "通用平移": "Pan anywhere",
+  "Space + 拖动": "Space + drag",
+  "看原图": "Original",
+  "按住 \\": "Hold \\",
+  "撤销一步": "Undo",
+  "重做一步": "Redo",
+  "还原 / 删除": "Reset / delete",
+  "双击编号 /": "Double-click /",
+  "选区": "Select",
+  "创建点": "Add point",
+  "点照片": "Tap photo",
+  "移动取样": "Move point",
+  "拖编号": "Drag dot",
+  "按住编号": "Hold dot",
+  "调范围": "Range",
+  "按住按钮 ↔": "Slide ↔",
+  "调色与查看": "Grade",
+  "三项调色": "Adjust color",
+  "忽略某一范围": "Skip axis",
+  "拖到不限": "Slide to All",
+  "缩放 / 平移": "Zoom / pan",
+  "双指": "Two fingers",
+  "还原视图": "Reset view",
+  "Manarola · 29C / Wikimedia Commons · 调色预览": "Manarola · 29C / Wikimedia Commons · Preview",
+  "原图": "Original",
+  "专业": "Pro",
+  "照片拖动模式": "Photo gestures",
+  "调色": "Grade",
+  "选区范围": "Selection range",
+  "点照片，选取要调整的颜色": "Tap a color on the photo",
+  "按住左右拖动调整": "Hold and slide sideways",
+  "色相": "Hue",
+  "浓淡": "Chroma",
+  "明暗": "Lightness",
+  "用可编辑控制点逼近当前调色": "Approximate this grade with editable points",
+  "拟合控制点": "Fit points",
+  "移除底层 LUT": "Remove base LUT",
+  "色彩网格": "Color grid",
+  "A/B 色相": "A/B Hue",
+  "C/L 明度": "C/L Light",
+  "试试橙青预设": "Try Orange & Teal",
+  "拖动 1 号点，让天空偏青。点照片可添加新颜色。": "Drag point 1 toward cyan. Tap the photo to sample another color.",
+  "A/B · 色相与色度": "A/B · Hue and chroma",
+  "A/B 色相与色度": "A/B Hue and chroma",
+  "C/L · 色度与明度": "C/L · Chroma and lightness",
+  "C/L 色度与明度": "C/L Chroma and lightness",
+  "原色": "Before",
+  "调色后": "After",
+  "精细调整": "Fine tune",
+  "明度补偿": "Lightness compensation",
+  "超出色域时，向左保明度，向右保色度。": "Out of gamut? Slide left to preserve lightness or right to preserve chroma.",
+  "固定颜色": "Lock color",
+  "还原此点": "Reset point",
+  "删除": "Delete",
+  "当前效果": "Current",
+  "拟合效果": "Fitted",
+  "取消": "Cancel",
+  "采用拟合": "Apply fit",
+  "正在恢复工程…": "Restoring project…"
+};
+ const walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+ while(walk.nextNode()){
+   const text=walk.currentNode,key=text.data.trim();
+   if(Object.hasOwn(labels,key))text.data=text.data.replace(key,labels[key])
+ }
+ for(const node of document.querySelectorAll('[title],[aria-label]')){
+   for(const attr of ['title','aria-label']){
+     const key=node.getAttribute(attr);
+     if(Object.hasOwn(labels,key))node.setAttribute(attr,labels[key])
+   }
+ }
+}
+</script>
 <script src="../color.js"></script>
 <script>window.chromaCodecs={}</script>
 <!-- inline-codecs -->
@@ -428,13 +582,26 @@ function rgb(x,y){const v=[];mapped(.72,x*scale,y*scale,.6,v,0);return 'rgb('+v.
 const narrow=matchMedia('(max-width:760px)');
 let mobileCL=false;
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.l-b.l);
-function sample(x,y){
+const pixelCanvas=document.createElement('canvas');
+pixelCanvas.width=pixelCanvas.height=1;
+const pixelReader=pixelCanvas.getContext('2d',{willReadFrequently:true});
+function sample(x,y,precise=false){
+ if(precise&&sourceImage&&sourceImage.width>photo.width){
+   const sx=Math.min(sourceImage.width-1,Math.floor(clamp(x)*sourceImage.width));
+   const sy=Math.min(sourceImage.height-1,Math.floor(clamp(y)*sourceImage.height));
+   pixelReader.clearRect(0,0,1,1);
+   pixelReader.drawImage(sourceImage,sx,sy,1,1,0,0,1,1);
+   const [r,g,b]=pixelReader.getImageData(0,0,1,1).data,rgb=[];
+   lookup(cube,r/255,g/255,b/255,rgb);
+   const [l,a,c]=lab(...rgb.map(v=>decode[Math.round(v*255)]));
+   return {...point(a/scale,c/scale,l),anchor:[x,y]}
+ }
  let i=4*(Math.min(photo.height-1,Math.floor(y*photo.height))*photo.width+Math.min(photo.width-1,Math.floor(x*photo.width)));
  return {...point(coords[i],coords[i+1]),l:coords[i+2],anchor:[x,y]}
 }
 function load(src,demo,name="manarola"){
  const img=new Image();img.onload=()=>{if(!sourceImage)usePhoto(img,demo,name)};
- img.onerror=()=>notice('无法加载示例照片');img.src=src
+ img.onerror=()=>notice((isEnglish?'Could not load the demo photo':'无法加载示例照片'));img.src=src
 }
 function usePhoto(img,demo,name){
  $('look').hidden=!demo;
@@ -468,8 +635,8 @@ function reset(){points=structuredClone(base);sel=points.length?0:-1;refresh()}
 // LUT arrays are immutable and shared. Only the small control-point array is copied.
 let future=[],pending=null,group=null;
 const mac=/Mac|iPhone|iPad/.test(navigator.platform);
-$('undo').title=mac?'撤销  ⌘ Z':'撤销  Ctrl Z';
-$('redo').title=mac?'重做  ⇧ ⌘ Z':'重做  Ctrl Shift Z / Ctrl Y';
+$('undo').title=mac?(isEnglish?'Undo  ⌘ Z':'撤销  ⌘ Z'):(isEnglish?'Undo  Ctrl Z':'撤销  Ctrl Z');
+$('redo').title=mac?(isEnglish?'Redo  ⇧ ⌘ Z':'重做  ⇧ ⌘ Z'):(isEnglish?'Redo  Ctrl Shift Z / Ctrl Y':'重做  Ctrl Shift Z / Ctrl Y');
 function snapshot(){return {points:structuredClone(points),sel,cube}}
 function save(key=null){
  if(pending)return;
@@ -504,14 +671,14 @@ function add(p){
  let idx=points.findIndex(q=>distance(p,q)<.045);
  if(idx>=0)sel=idx;
 
- else if(points.length>=10){$('message').textContent='已有 10 个控制点，先删除一个再取色。';return}
+ else if(points.length>=10){$('message').textContent=(isEnglish?'Remove a point before adding another. The limit is 10.':'已有 10 个控制点，先删除一个再取色。');return}
  else{save();sel=points.push(p)-1}
  refresh()
 }
 // Each radius is the half-weight distance. At 100% that axis is unrestricted.
 // Normalize competing anchors within each set of constrained axes.
 let shiftMask=false,hover=-1,probe=null,dirty=true;
-const rangeText=v=>v>=1?'不限':Math.round(v*100)+'%';
+const rangeText=v=>v>=1?(isEnglish?'All':'不限'):Math.round(v*100)+'%';
 const limitRange=v=>v>=.995?1:Math.max(.05,v);
 let weights;
 // Evaluate the same 3D radial basis field on the GPU and CPU.
@@ -642,12 +809,13 @@ const workspace=photo.closest('article');
 let fadeTimer;
 function restoreOverlays(){
  clearTimeout(fadeTimer);
- workspace.classList.remove('transient');
+ workspace.classList.remove('transient','zooming');
  touchGrade.querySelector('.wheelActive')?.classList.remove('wheelActive')
 }
 function fadeOverlays(axis){
  if(adjusting||stroke)return;
  workspace.classList.add('transient');
+ workspace.classList.toggle('zooming',axis==='zoom');
  for(const btn of touchGrade.children)btn.classList.toggle('wheelActive',axis===btn.dataset.axis);
  clearTimeout(fadeTimer);
  fadeTimer=setTimeout(restoreOverlays,260)
@@ -674,13 +842,14 @@ let warnings=false;
 function toggleWarnings(){
  warnings=!warnings;
  $('warnings').setAttribute('aria-pressed',String(warnings));
- notice(warnings?'溢出警告 · 红色高光　蓝色阴影　紫色色域':'已关闭溢出警告');
+ notice(warnings?(isEnglish?'Red highlights · Blue shadows · Purple gamut':'溢出警告 · 红色高光　蓝色阴影　紫色色域'):(isEnglish?'Warnings off':'已关闭溢出警告'));
  render()
 }
 $('warnings').onclick=toggleWarnings;
 const warningColors=[[255,26,38],[26,122,255],[201,46,255]];
 let revision=0;
 function grade(f){
+ queueDetail();
  const ticket=++revision;
  if(compare||(hover<0&&!points.some(p=>p.x!==p.u||p.y!==p.v||p.light!==0||p.angle||p.delta))){screenCanvas.hidden=true;ctx.putImageData(compare?original:raw,0,0);return}
  if((hover<0||shiftMask)&&gpu&&gpu(f)){screenCanvas.hidden=false;return}
@@ -809,8 +978,8 @@ function drawCL(f){
  }
  g.restore();
  g.fillStyle='#c5cbd1';g.font='12px system-ui';g.textBaseline='middle';g.textAlign='center';
- g.fillText('亮',-R-14,-R+5);g.fillText('暗',-R-14,R-5);
- g.fillText('淡',-R+6,R+14);g.fillText('浓',R-6,R+14);
+ g.fillText((isEnglish?'Hi':'亮'),-R-14,-R+5);g.fillText((isEnglish?'Lo':'暗'),-R-14,R-5);
+ g.fillText((isEnglish?'−':'淡'),-R+6,R+14);g.fillText((isEnglish?'+':'浓'),R-6,R+14);
  for(const q of points){
   const [u,v]=clPos(q),a=(2*Math.hypot(q.x,q.y)-1)*R,b=(2*q.l-1)*R;
   g.beginPath();g.moveTo(a,-b);g.lineTo(u*R,-v*R);g.strokeStyle='#fff';g.lineWidth=1.5;g.stroke();
@@ -908,8 +1077,8 @@ function locatePoint(p){
  if(cached?.source===coords)return cached.at;
  let at=p.anchor;
  if(at){
-  const q=sample(...at);
-  if(distance(q,p)>.06)at=null
+  const q=sample(...at,true);
+  if(distance(q,p)>.06&&distance(sample(...at),p)>.06)at=null
  }
  if(!at){
   let best=.06**2;
@@ -969,17 +1138,17 @@ function updateSwatches(f){
    swatch.style.backgroundColor='rgb('+pixel.join(',')+')';
    swatch.title=label+'  #'+pixel.map(n=>n.toString(16).padStart(2,'0')).join('').toUpperCase()
  }
- paint('beforeColor','原色',p.l,p.x,p.y);
- paint('afterColor','调色后',p.l+light,x,y)
+ paint('beforeColor',(isEnglish?'Before':'原色'),p.l,p.x,p.y);
+ paint('afterColor',(isEnglish?'After':'调色后'),p.l+light,x,y)
 }
 function render(photoChanged=true){
  if(photoChanged)dirty=true;
  if(!raf)raf=requestAnimationFrame(()=>{
  raf=0;workspace.classList.toggle("gridEdit",!!drag);let f=field();updateSwatches(f);for(const paint of painters)paint(f);
  $('badge').hidden=!compare&&hover<0;
- const maskHint=shiftMask?'越亮的地方，调色效果越强':'白线处的调色强度约为一半';
- const step=mode===2?'先调好范围，再调色\n':'';
- $('badge').textContent=compare?'原图':(hover+1)+' 号点 · '+step+maskHint;
+ const maskHint=shiftMask?(isEnglish?'Brighter areas get more of the adjustment':'越亮的地方，调色效果越强'):(isEnglish?'White marks half strength':'白线处的调色强度约为一半');
+ const step=mode===2?(isEnglish?'Set the range before grading\n':'先调好范围，再调色\n'):'';
+ $('badge').textContent=compare?(isEnglish?'Original':'原图'):(hover+1)+(isEnglish?' · ':' 号点 · ')+step+maskHint;
  drawMarkers();placeTouch();if(raw&&dirty)grade(f);dirty=false
  })
 }
@@ -1070,7 +1239,7 @@ function endAdjustment(cancel=false){
  touchGrade.classList.remove('adjusting');inspect(-1);refresh()
 }
 for(const btn of touchGrade.children){
- btn.title=btn.dataset.axis==='r'||btn.dataset.axis==='lr'?'右拖扩大，左拖缩小':'按住左右拖动';
+ btn.title=btn.dataset.axis==='r'||btn.dataset.axis==='lr'?(isEnglish?'Right to widen, left to narrow':'右拖扩大，左拖缩小'):(isEnglish?'Hold and drag sideways':'按住左右拖动');
  btn.onpointerenter=e=>{if(mode===2&&e.pointerType==='mouse'&&!adjusting&&!stroke)inspect(sel)};
  btn.onpointerleave=e=>{if(mode===2&&e.pointerType==='mouse'&&!adjusting&&!stroke)inspect(-1)};
  btn.onpointerdown=e=>{
@@ -1123,7 +1292,7 @@ function professionalMode(on,remember=true){
 }
 $('focus').onclick=$('expand').onclick=()=>professionalMode(photo.closest('main').classList.contains('focus'));
 narrow.addEventListener('change',()=>setMode(2));
-const modes=['左右拖动按钮，或在照片上拖动调色、滚轮调明暗。','向左压暗，向右提亮。拖空白处调整选中点。','单击取色，拖编号移点，放大后拖照片平移。'];
+const modes=[(isEnglish?'Drag on the photo to grade. Scroll for lightness.':'左右拖动按钮，或在照片上拖动调色、滚轮调明暗。'),(isEnglish?'Left to darken, right to brighten.':'向左压暗，向右提亮。拖空白处调整选中点。'),(isEnglish?'Click to sample. Drag a point to move it or drag the zoomed photo to pan.':'单击取色，拖编号移点，放大后拖照片平移。')];
 let tipTimer;
 function hideTip(){
  clearTimeout(tipTimer);$('modeHint').classList.remove('entering')
@@ -1139,7 +1308,7 @@ function updateHint(){
  const active=tools.find(btn=>btn.matches(':hover'))||tools.find(btn=>btn.matches(':focus-visible'));
  $('modeHint').textContent=active?modes[active.dataset.mode]:$('modeHint').classList.contains('entering')?modes[mode]:''
 }
-function mobileHint(){return ['按住色相、浓淡或明暗，左右拖动。','左拖压暗，右拖提亮。','点照片取色，拖编号移点，放大后拖照片平移。'][mode]}
+function mobileHint(){return [(isEnglish?'Slide Hue, Chroma or Lightness sideways.':'按住色相、浓淡或明暗，左右拖动。'),(isEnglish?'Left to darken, right to brighten.':'左拖压暗，右拖提亮。'),(isEnglish?'Tap to sample. Drag a point to move it. Pinch to zoom.':'点照片取色，拖编号移点，放大后拖照片平移。')][mode]}
 function setMode(next){
  restoreOverlays();
  hideTip();if(next===2)enterTip();
@@ -1153,7 +1322,7 @@ tools.forEach(btn=>{
  btn.onpointerenter=btn.onpointerleave=btn.onfocus=btn.onblur=updateHint;
  btn.onclick=()=>{
   const next=+btn.dataset.mode;
-  if(next!==2&&!points[sel]){notice('先点照片添加控制点');setMode(2);return}
+  if(next!==2&&!points[sel]){notice((isEnglish?'Add a point on the photo first':'先点照片添加控制点'));setMode(2);return}
   setMode(next)
  }
 });
@@ -1171,11 +1340,11 @@ function previewStroke(state=stroke){
   return 'rgb('+pixel.join(',')+')'
  };
  if(kind===2){
-  hint.innerHTML='<em style="background:'+tone(p.u,p.v,p.light)+'"></em>'+'颜色 '+rangeText(p.r)+'　明度 '+rangeText(p.lr);
+  hint.innerHTML='<em style="background:'+tone(p.u,p.v,p.light)+'"></em>'+(isEnglish?'Color ':'颜色 ')+rangeText(p.r)+(isEnglish?'　Light ':'　明度 ')+rangeText(p.lr);
   return
  }
  const before=tone(sampleColor.x,sampleColor.y,0),after=tone(p.u,p.v,p.light);
- hint.innerHTML='<em style="background:linear-gradient(90deg,'+before+' 50%,'+after+' 50%)"></em>'+[narrow.matches?'↔ 色相　↕ 浓淡':'↔ 色相　↕ 浓淡　滚轮明暗',state.vertical?'↑ 提亮　↓ 压暗':'← 压暗　提亮 →','↑ 扩大　↓ 缩小'][kind]
+ hint.innerHTML='<em style="background:linear-gradient(90deg,'+before+' 50%,'+after+' 50%)"></em>'+[narrow.matches?(isEnglish?'↔ Hue　↕ Chroma':'↔ 色相　↕ 浓淡'):(isEnglish?'↔ Hue　↕ Chroma　Scroll for light':'↔ 色相　↕ 浓淡　滚轮明暗'),state.vertical?(isEnglish?'↑ Lighten　↓ Darken':'↑ 提亮　↓ 压暗'):(isEnglish?'← Darken　Lighten →':'← 压暗　提亮 →'),(isEnglish?'↑ Widen　↓ Narrow':'↑ 扩大　↓ 缩小')][kind]
 }
 let press=null,holdTimer,wheelTimer,wheelPoint=-1;
 function hoverPhoto(hit){
@@ -1187,7 +1356,7 @@ function hoverPhoto(hit){
    previewStroke({p,sampleColor:p,kind:mode,x:r.left+m.x,y:r.top+m.y});
    if(mode===2){
      const hint=$('hint');
-     hint.lastChild.textContent='滚轮 颜色范围　Shift + 滚轮 明度范围';
+     hint.lastChild.textContent=(isEnglish?'Scroll for color range · Shift + scroll for lightness':'滚轮 颜色范围　Shift + 滚轮 明度范围');
      const box=viewport.getBoundingClientRect(),edge=hint.offsetWidth/2+6;
      hint.style.left=Math.max(edge,Math.min(box.width-edge,r.left+m.x-box.left))+'px'
    }
@@ -1212,13 +1381,89 @@ function panMode(on){
 $('panTool').onclick=()=>panMode(!hand);
 narrow.addEventListener('change',()=>panMode(false));
 function centerZoom(factor){
+ gestureScale=null;wheelUntil=0;
  const box=viewport.getBoundingClientRect();
  zoomAt(box.left+box.width/2,box.top+box.height/2,factor)
 }
-$('smaller').onclick=()=>centerZoom(1/Math.SQRT2);
-$('bigger').onclick=()=>centerZoom(Math.SQRT2);
-$('zoomLabel').onclick=resetView;
-
+// Keep pan and project coordinates relative to fit. Expose physical pixels in the UI.
+function pixelRatio(){
+ const w=sourceImage?.width||photo.width,h=sourceImage?.height||photo.height;
+ return Math.min(viewport.clientWidth/w,viewport.clientHeight/h)*devicePixelRatio||1
+}
+const stops=[.25,.5,1,1.5,2,3];
+function zoomLimits(){
+ const native=1/pixelRatio();
+ return {native,min:Math.min(1,native*.25),max:Math.max(8,native*3)}
+}
+function stepFactor(direction){
+ const current=zoom*pixelRatio();
+ const stop=direction>0?stops.find(v=>v>current+1e-7):stops.findLast(v=>v<current-1e-7);
+ return stop===undefined?Math.SQRT2**direction:stop/current
+}
+function bump(direction){centerZoom(stepFactor(direction))}
+// Accumulate unsnapped motion so small wheel and pinch deltas can leave a stop.
+let gestureScale=null,wheelUntil=0;
+function magneticZoom(x,y,factor,dx=0,dy=0){
+ if(Math.abs(factor-1)<1e-8)return zoomAt(x,y,1,dx,dy);
+ const {min,max,native}=zoomLimits();
+ const prior=gestureScale??zoom;
+ gestureScale=Math.max(min,Math.min(max,prior*factor));
+ const target=stops.find(v=>{
+   const at=v*native,held=Math.abs(zoom-at)<1e-7;
+   return Math.abs(Math.log(gestureScale/at))<(held ? .075 : .045)
+ });
+ const next=target===undefined?gestureScale:target*native;
+ zoomAt(x,y,next/zoom,dx,dy)
+}
+$('smaller').onclick=()=>bump(-1);
+$('bigger').onclick=()=>bump(1);
+function toggleScale(){
+ if(zoom===1)centerZoom(zoomLimits().native);
+ else resetView()
+}
+$('zoomLabel').onclick=toggleScale;
+let previousFit=0,detailTimer,detailFrame;
+const detail=$('detail'),dc=detail.getContext('2d',{willReadFrequently:true});
+function queueDetail(){
+ clearTimeout(detailTimer);cancelAnimationFrame(detailFrame);detail.hidden=true;
+ if(!sourceImage||!raw||(!compare&&(warnings||hover>=0||fast())))return;
+ if(zoom*pixelRatio()<=photo.width/sourceImage.width&&zoom*pixelRatio()<.9999)return;
+ detailTimer=setTimeout(drawDetail,compare?0:85)
+}
+// Read only the visible portion of the original. Discard unfinished work on any edit.
+function drawDetail(){
+ const view=viewport.getBoundingClientRect(),box=photo.getBoundingClientRect();
+ const exact=Math.abs(zoom*pixelRatio()-1)<1e-6;
+ const scaleX=exact?1/devicePixelRatio:box.width/sourceImage.width;
+ const scaleY=exact?1/devicePixelRatio:box.height/sourceImage.height;
+ const aligned=v=>exact?Math.round(v*devicePixelRatio)/devicePixelRatio:v;
+ const x=Math.max(0,Math.floor((view.left-box.left)/scaleX)),y=Math.max(0,Math.floor((view.top-box.top)/scaleY));
+ const w=Math.min(sourceImage.width-x,Math.ceil(view.width/scaleX)+2);
+ const h=Math.min(sourceImage.height-y,Math.ceil(view.height/scaleY)+2);
+ if(w<=0||h<=0)return;
+ // Below 100%, downsample directly to display resolution.
+ const ratio=exact?1:Math.min(1,devicePixelRatio*scaleX);
+ const dw=Math.max(1,Math.round(w*ratio)),dh=Math.max(1,Math.round(h*ratio));
+ detail.width=dw;detail.height=dh;
+ Object.assign(detail.style,{left:(aligned(box.left)-view.left+x*scaleX)+'px',top:(aligned(box.top)-view.top+y*scaleY)+'px',
+   // Avoid fractional CSS layout rounding away a column on 3x screens.
+   width:(exact?dw:w*scaleX)+'px',height:(exact?dh:h*scaleY)+'px',
+   transformOrigin:'0 0',transform:exact?'scale('+1/devicePixelRatio+')':'none',imageRendering:ratio>=.9999?'pixelated':'auto'});
+ dc.drawImage(sourceImage,x,y,w,h,0,0,dw,dh);
+ if(compare||(!cube&&!points.some(p=>p.x!==p.u||p.y!==p.v||p.light||p.angle||p.delta))){detail.hidden=false;return}
+ const convert=transform(),tmp=[0,0,0],rows=Math.max(1,Math.floor(28000/dw));
+ let row=0;
+ function paintRows(){
+   const tile=dc.getImageData(0,row,dw,Math.min(rows,dh-row)),a=tile.data;
+   for(let i=0;i<a.length;i+=4){
+     convert(a[i]/255,a[i+1]/255,a[i+2]/255,tmp);
+     a[i]=tmp[0]*255;a[i+1]=tmp[1]*255;a[i+2]=tmp[2]*255
+   }
+   dc.putImageData(tile,0,row);row+=tile.height;
+   if(row<dh)detailFrame=requestAnimationFrame(paintRows);else detail.hidden=false
+ }
+ paintRows()
+}
 function setView(){
  const vw=viewport.clientWidth,vh=viewport.clientHeight;
  if(!vw||!vh)return;
@@ -1227,24 +1472,38 @@ function setView(){
  for(const surface of [photo,screenCanvas]){
    surface.style.width=width+'px';surface.style.height=height+'px'
  }
+ const {min,max,native}=zoomLimits();
+ if(previousFit&&zoom!==1&&previousFit!==1/native)zoom*=previousFit*native;
+ previousFit=1/native;
+ zoom=Math.max(min,Math.min(max,zoom));
  const mx=Math.max(0,(width*zoom-vw)/2),my=Math.max(0,(height*zoom-vh)/2);
  panX=Math.max(-mx,Math.min(mx,panX));panY=Math.max(-my,Math.min(my,panY));
  photo.style.transform=screenCanvas.style.transform='translate('+panX+'px,'+panY+'px) scale('+zoom+')';
- $('fit').hidden=zoom===1;
- $('zoomLabel').textContent=zoom===1?'适应':Math.round(zoom*100)+'%';
- $('smaller').disabled=$('panTool').disabled=zoom===1;$('bigger').disabled=zoom>=8;
- if(zoom===1&&hand&&!spacePan)panMode(false);
+ const percent=100*zoom/native,atFit=zoom===1;
+ for(const surface of [photo,screenCanvas])surface.style.imageRendering=percent>=99.999?'pixelated':'auto';
+ const label=(percent<10||Math.abs(percent-100)<.5&&Math.abs(percent-100)>.001?percent.toFixed(1):Math.round(percent))+'%';
+ const action=atFit?(isEnglish?'View at 100%':'切换到 100% 原始像素'):(isEnglish?'Fit to view':'适应画面');
+ $('zoomLabel').textContent=label;
+ $('zoomLabel').title=action;
+ $('zoomLabel').setAttribute('aria-label',label+' · '+action);
+ $('fit').hidden=false;
+ $('fit').textContent=label+(atFit?' · 1:1':(isEnglish?' · Fit':' · 适应'));
+ $('fit').title=action;
+ $('smaller').disabled=zoom<=min;$('bigger').disabled=zoom>=max;
+ $('panTool').disabled=zoom<=1;
+ if(zoom<=1&&hand&&!spacePan)panMode(false);
+ queueDetail();
  drawMarkers();placeTouch();if(warnings&&raw)render()
 }
-function resetView(){zoom=1;panX=panY=0;setView()}
-$('fit').onclick=resetView;
+function resetView(){gestureScale=null;wheelUntil=0;previousFit=0;zoom=1;panX=panY=0;setView()}
+$('fit').onclick=toggleScale;
 function zoomAt(x,y,factor,dx=0,dy=0){
- fadeOverlays();
- const box=viewport.getBoundingClientRect(),next=Math.max(1,Math.min(8,zoom*factor));
+ fadeOverlays('zoom');
+ const {min,max}=zoomLimits(),box=viewport.getBoundingClientRect(),next=Math.max(min,Math.min(max,zoom*factor));
  const ratio=next/zoom;
  panX+=(x-box.left-box.width/2-panX)*(1-ratio)+dx;
  panY+=(y-box.top-box.height/2-panY)*(1-ratio)+dy;
- zoom=next<1.001?1:next;setView()
+ zoom=Math.abs(next-1)<1e-8?1:next;setView()
 }
 function pair(){
  const [a,b]=fingers.values();
@@ -1277,7 +1536,16 @@ viewport.addEventListener('lostpointercapture',e=>{
 });
 viewport.addEventListener('wheel',e=>{
  if(!e.ctrlKey)return;
- e.preventDefault();e.stopPropagation();zoomAt(e.clientX,e.clientY,Math.exp(-e.deltaY*.012))
+ e.preventDefault();e.stopPropagation();
+ if(!e.deltaY)return;
+ const now=performance.now();
+ if(e.deltaMode!==0||Math.abs(e.deltaY)>=30){
+   gestureScale=null;wheelUntil=0;
+   zoomAt(e.clientX,e.clientY,stepFactor(-Math.sign(e.deltaY)));return
+ }
+ if(now>wheelUntil)gestureScale=null;
+ wheelUntil=now+200;
+ magneticZoom(e.clientX,e.clientY,Math.exp(-e.deltaY*.012))
 },{capture:true,passive:false});
 // Capture both fingers even when the second one lands in the letterbox.
 viewport.addEventListener('pointerdown',e=>{
@@ -1285,7 +1553,7 @@ viewport.addEventListener('pointerdown',e=>{
  fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(fingers.size>=2){
   moving=null;viewport.classList.remove('moving');
-  abortStroke();pinch=pair();probe=null;
+  abortStroke();gestureScale=null;wheelUntil=0;pinch=pair();probe=null;
   viewport.setPointerCapture(e.pointerId);e.stopPropagation()
  }else if(e.target!==photo)viewport.setPointerCapture(e.pointerId)
 },true);
@@ -1295,7 +1563,7 @@ viewport.addEventListener('pointermove',e=>{
  if(!pinch)return;
  e.stopPropagation();
  if(fingers.size===2){
-   const next=pair();zoomAt(pinch.x,pinch.y,next.d/pinch.d,next.x-pinch.x,next.y-pinch.y);pinch=next
+   const next=pair();magneticZoom(pinch.x,pinch.y,next.d/pinch.d,next.x-pinch.x,next.y-pinch.y);pinch=next
  }
 },true);
 for(const event of ['pointerup','pointercancel'])viewport.addEventListener(event,e=>{
@@ -1305,6 +1573,10 @@ for(const event of ['pointerup','pointercancel'])viewport.addEventListener(event
 },true);
 viewport.oncontextmenu=e=>e.preventDefault();
 new ResizeObserver(setView).observe(viewport);
+function watchResolution(){
+ matchMedia('(resolution: '+devicePixelRatio+'dppx)').addEventListener('change',()=>{setView();watchResolution()},{once:true})
+}
+watchResolution();
 photo.onpointerdown=e=>{
  if(adjusting||pinch||!raw||stroke||press||drag||e.button!==0||!e.isPrimary||compare)return;
  hideTip();clearTimeout(wheelTimer);wheelPoint=-1;
@@ -1319,7 +1591,7 @@ photo.onpointerdown=e=>{
  }
 };
 function pickColor(e){
- const r=photo.getBoundingClientRect(),q=sample((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height);
+ const r=photo.getBoundingClientRect(),q=sample((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height,zoom*pixelRatio()>=.9999);
 
  const before=points.length;
  let i=-1,near=.045;
@@ -1339,7 +1611,7 @@ function startStroke(kind){
  const p=points[sel];
 
  if(!p||p.lock){
-   notice(!p?'请先在「选区」模式点照片取色。':'选中的点已固定，请先解除固定。');
+   notice(!p?(isEnglish?'Sample the photo in Select first.':'请先在「选区」模式点照片取色。'):(isEnglish?'Unlock this point first.':'选中的点已固定，请先解除固定。'));
    return
  }
  stroke={id:e.pointerId,p,kind,vertical:e.vertical,x:e.clientX,y:e.clientY,...pick,moved:false,
@@ -1372,7 +1644,7 @@ function finishStroke(){
   photo.style.cursor='grab';
   if(stroke.invalid&&pending){
     points=pending.before.points;sel=pending.before.sel;pending=null;
-    notice('此处与已有控制点过于接近，已恢复原位置。')
+    notice((isEnglish?'Too close to another point. Position restored.':'此处与已有控制点过于接近，已恢复原位置。'))
   }
  }
  stroke=null;photo.closest('article').classList.remove('editing');
@@ -1447,7 +1719,7 @@ photo.onpointermove=e=>{
   if(stroke.wheel)return;
   if(kind===3){
    const box=photo.getBoundingClientRect();
-   const q=sample(clamp(stroke.origin[0]+dx/box.width),clamp(stroke.origin[1]-dy/box.height));
+   const q=sample(clamp(stroke.origin[0]+dx/box.width),clamp(stroke.origin[1]-dy/box.height),zoom*pixelRatio()>=.9999);
    const c=Math.hypot(q.x,q.y);
    stroke.invalid=points.some(other=>other!==p&&distance(other,q)<.045);
    photo.style.cursor=stroke.invalid?'not-allowed':'grabbing';
@@ -1479,10 +1751,10 @@ function refresh(){
  if(!points[sel]&&mode!==2)setMode(2);
  const current=$('current');current.hidden=!points[sel];
  if(points[sel]){current.style.background=rgb(points[sel].u,points[sel].v);current.textContent=''+(sel+1)}
- let p=points[sel];$('message').textContent=p?.lock?'此点已固定。拖动其他点时，这个颜色保持不变。':narrow.matches?mobileHint():'';$('chips').replaceChildren(...points.map((q,i)=>{
- let b=document.createElement('button');b.title='控制点 '+(i+1);b.className='dot'+(i===sel?' on':'');b.textContent=i+1;b.style.background=rgb(q.u,q.v);b.onpointerenter=e=>{if(e.pointerType!=="touch")inspect(i)};b.onpointerleave=()=>inspect(-1);b.onclick=()=>{inspect(-1);sel=i;refresh()};return b
+ let p=points[sel];$('message').textContent=p?.lock?(isEnglish?'This color stays fixed when you move other points.':'此点已固定。拖动其他点时，这个颜色保持不变。'):narrow.matches?mobileHint():'';$('chips').replaceChildren(...points.map((q,i)=>{
+ let b=document.createElement('button');b.title=(isEnglish?'Point ':'控制点 ')+(i+1);b.className='dot'+(i===sel?' on':'');b.textContent=i+1;b.style.background=rgb(q.u,q.v);b.onpointerenter=e=>{if(e.pointerType!=="touch")inspect(i)};b.onpointerleave=()=>inspect(-1);b.onclick=()=>{inspect(-1);sel=i;refresh()};return b
  }));
- $('lock').textContent=p?.lock?'解除固定':'固定颜色';$('lock').disabled=$('remove').disabled=!p;$('zero').disabled=$('lRadius').disabled=$('radius').disabled=!p||p.lock;
+ $('lock').textContent=p?.lock?(isEnglish?'Unlock':'解除固定'):(isEnglish?'Lock color':'固定颜色');$('lock').disabled=$('remove').disabled=!p;$('zero').disabled=$('lRadius').disabled=$('radius').disabled=!p||p.lock;
  $('balance').disabled=!p||p.lock;$('balance').value=Math.round((p?.balance??.5)*100);$('percent').textContent=p?$('balance').value+'%':'—';
  for(const [id,out,key] of [['radius','val','r'],['lRadius','lVal','lr']]){
    $(id).value=Math.round((p?.[key]??.3)*100);$(out).textContent=p?rangeText(p[key]):'—'
@@ -1614,15 +1886,15 @@ async function importPhoto(file){
  const name=file.name.replace(/\.[^.]+$/,'')||'photo';
  const rawFile=rawExt.test(file.name);
  $('open').disabled=true;
- notice(rawFile?'正在本地显影 RAW…':'正在读取照片…',true);
+ notice(rawFile?(isEnglish?'Developing RAW locally…':'正在本地显影 RAW…'):(isEnglish?'Reading photo…':'正在读取照片…'),true);
  try{
    const img=await readPhoto(file);
    sourceFile=file;
    usePhoto(img,false,name);
-   notice((rawFile?'RAW 已显影 · sRGB 8 位':'已导入')+' · '+img.width+' × '+img.height)
+   notice((rawFile?(isEnglish?'RAW developed · 8-bit sRGB':'RAW 已显影 · sRGB 8 位'):(isEnglish?'Imported ':'已导入'))+' · '+img.width+' × '+img.height)
  }catch(err){
    console.warn('Photo import failed',err);
-   notice(rawFile?'无法显影这张 RAW，请检查机型和压缩格式。':'无法解码照片，请检查格式或换一张照片。')
+   notice(rawFile?(isEnglish?'Could not develop this RAW. Check the camera model and compression.':'无法显影这张 RAW，请检查机型和压缩格式。'):(isEnglish?'Could not decode the photo. Try another file.':'无法解码照片，请检查格式或换一张照片。'))
  }finally{$('open').disabled=false}
 }
 $('open').onclick=()=>$('file').click();
@@ -1637,16 +1909,16 @@ function notice(msg,stay=false){
 }
 function parseCube(text){
  let size=0,values,at=0,min=[0,0,0],max=[1,1,1],range=false;
- const invalid=()=>{throw Error('LUT 内容不完整或格式错误')};
+ const invalid=()=>{throw Error((isEnglish?'Incomplete or invalid LUT':'LUT 内容不完整或格式错误'))};
  for(const line of text.split(/\r\n?|\n/)){
   const row=line.split('#')[0].trim();if(!row)continue;
   const parts=row.split(/\s+/),key=parts[0].toUpperCase();
   if(key==='TITLE')continue;
-  if(key.startsWith('LUT_1D'))throw Error('只支持独立的 3D .cube 文件');
+  if(key.startsWith('LUT_1D'))throw Error((isEnglish?'Only standalone 3D .cube files are supported':'只支持独立的 3D .cube 文件'));
   if(key==='LUT_3D_SIZE'){
    if(size||parts.length!==2)invalid();
    size=Number(parts[1]);
-   if(!Number.isInteger(size)||size<2||size>128)throw Error('支持 2 至 128 点的 3D LUT');
+   if(!Number.isInteger(size)||size<2||size>128)throw Error((isEnglish?'3D LUTs must have 2 to 128 steps per axis':'支持 2 至 128 点的 3D LUT'));
    values=new Float32Array(size**3*3);continue
   }
   if(key==='DOMAIN_MIN'||key==='DOMAIN_MAX'||key==='LUT_3D_INPUT_RANGE'){
@@ -1698,7 +1970,7 @@ function applyBase(){
  refresh()
 }
 function download(blob,name){
- if(!blob)throw Error('无法编码文件，请尝试较小的图片');
+ if(!blob)throw Error((isEnglish?'Encoding failed. Try a smaller photo.':'无法编码文件，请尝试较小的图片'));
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();
  setTimeout(()=>URL.revokeObjectURL(a.href),60000)
 }
@@ -1721,14 +1993,14 @@ function exportCube(){
   convert(r/32,g/32,b/32,tmp);lines.push(tmp.map(v=>v.toFixed(7)).join(' '))
  }
  download(new Blob([lines.join('\n')+'\n'],{type:'text/plain'}),filename+'-chroma.cube');
- notice('已生成 33³ LUT，包含底层 LUT 和网格调整')
+ notice((isEnglish?'33³ LUT saved with base LUT and edits':'已生成 33³ LUT，包含底层 LUT 和网格调整'))
 }
 function heicWorker({data:{pixels,w,h}}){
  const fail=e=>self.postMessage({error:String(e)});
  const lib={onAbort:fail,onRuntimeInitialized(){
    try{
      const result=lib.jsEncodeImage(pixels,w,h);
-     if(result.err||!result.data?.length)throw Error(result.err||'编码失败');
+     if(result.err||!result.data?.length)throw Error(result.err||(isEnglish?'Encoding failed':'编码失败'));
      const blob=new Blob([result.data],{type:'image/heic'});
      self.postMessage({blob})
    }catch(e){fail(e)}
@@ -1743,7 +2015,7 @@ async function encodeHeic(dc,w,h){
    worker=new Worker(url);
    const pixels=new Uint8Array(dc.getImageData(0,0,w,h).data.buffer);
    return await new Promise((resolve,reject)=>{
-     timer=setTimeout(()=>reject(Error('编码超时')),180000);
+     timer=setTimeout(()=>reject(Error((isEnglish?'Encoding timed out':'编码超时'))),180000);
      worker.onerror=e=>reject(Error(e.message));
      worker.onmessage=({data})=>data.blob?resolve(data.blob):reject(Error(data.error));
      worker.postMessage({pixels,w,h},[pixels.buffer])
@@ -1758,11 +2030,11 @@ async function exportImage(type){
   const convert=transform(),tmp=[0,0,0],w=img.width,h=img.height;
   dest.width=w;dest.height=h;
   const dc=dest.getContext('2d',{willReadFrequently:true});
-  if(!dc||!w||!h)throw Error('浏览器不支持此图像尺寸');
+  if(!dc||!w||!h)throw Error((isEnglish?'Image dimensions exceed browser limits':'浏览器不支持此图像尺寸'));
   dc.drawImage(img,0,0);
   const rows=Math.max(1,Math.floor(100000/w));
   for(let y=0;y<h;y+=rows){
-   notice('正在导出 '+w+' × '+h+' · '+Math.floor(y/h*100)+'%',true);
+   notice((isEnglish?'Exporting ':'正在导出 ')+w+' × '+h+' · '+Math.floor(y/h*100)+'%',true);
    await new Promise(resolve=>setTimeout(resolve,0));
    const tile=dc.getImageData(0,y,w,Math.min(rows,h-y)),a=tile.data;
    for(let i=0;i<a.length;i+=4){
@@ -1772,11 +2044,11 @@ async function exportImage(type){
    dc.putImageData(tile,0,y)
   }
   dc.globalCompositeOperation='destination-over';dc.fillStyle='white';dc.fillRect(0,0,w,h)
-  notice(type==='heic'?'正在本地编码 HEIF…':'正在编码图片…',true);
+  notice(type==='heic'?(isEnglish?'Encoding HEIF locally…':'正在本地编码 HEIF…'):(isEnglish?'Encoding photo…':'正在编码图片…'),true);
   const blob=type==='heic'?await encodeHeic(dc,w,h):await new Promise(done=>dest.toBlob(done,'image/'+type,.96));
-  if(!blob)throw Error('无法生成图片');
-  download(blob,name+'-chroma.'+(type==='jpeg'?'jpg':type));notice('已生成原尺寸图片 · '+w+' × '+h)
- }catch(e){console.warn(e);notice(type==='heic'?'HEIF 编码失败，请尝试 JPEG。':'导出失败 · '+e.message)}finally{dest.width=dest.height=0;exporting=false}
+  if(!blob)throw Error((isEnglish?'Could not create photo':'无法生成图片'));
+  download(blob,name+'-chroma.'+(type==='jpeg'?'jpg':type));notice((isEnglish?'Full-size photo saved · ':'已生成原尺寸图片 · ')+w+' × '+h)
+ }catch(e){console.warn(e);notice(type==='heic'?(isEnglish?'HEIF encoding failed. Try JPEG.':'HEIF 编码失败，请尝试 JPEG。'):(isEnglish?'Export failed · ':'导出失败 · ')+e.message)}finally{dest.width=dest.height=0;exporting=false}
 }
 const menus=[$('imports'),$('exports')];
 function closeMenus(){
@@ -1794,12 +2066,12 @@ $('pickCube').onclick=()=>$('cubeFile').click();
 $('cubeFile').onchange=async e=>{
  const file=e.target.files[0];e.target.value='';if(!file)return;
  try{
-  if(file.size>100*1024*1024)throw Error('LUT 文件超过 100 MB');
+  if(file.size>100*1024*1024)throw Error((isEnglish?'LUT exceeds 100 MB':'LUT 文件超过 100 MB'));
   const parsed=parseCube(await file.text());save();cube={...parsed,name:file.name};applyBase();
-  notice('已应用 LUT · 点「拟合控制点」可尝试转换为可编辑的调色')
+  notice((isEnglish?'LUT applied. Try Fit points to edit the grade.':'已应用 LUT · 点「拟合控制点」可尝试转换为可编辑的调色'))
  }catch(err){notice(err.message)}
 };
-$('removeCube').onclick=()=>{save();cube=null;applyBase();notice('已移除底层 LUT，保留网格调整')};
+$('removeCube').onclick=()=>{save();cube=null;applyBase();notice((isEnglish?'Base LUT removed. Edits retained.':'已移除底层 LUT，保留网格调整'))};
 $('saveCube').onclick=exportCube;
 $('heic').onclick=()=>exportImage('heic');
 $('jpg').onclick=()=>exportImage('jpeg');

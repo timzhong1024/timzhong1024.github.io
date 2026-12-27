@@ -163,12 +163,12 @@ $('fitCube').onclick=()=>{
  const target=cube,startPoints=JSON.stringify(points),source=sourceImage;
  $('notice').hidden=true;
  const summary=$('fitSummary'),detail=$('fitDetail'),apply=$('applyFit');
- apply.hidden=true;$('fitImages').hidden=true;$('keepLut').textContent='取消';
- summary.textContent='正在分析 LUT 和当前调整…';
- detail.textContent='最多尝试 10 个控制点。关闭后保留当前效果。';
+ apply.hidden=true;$('fitImages').hidden=true;$('keepLut').textContent=(isEnglish?'Cancel':'取消');
+ summary.textContent=(isEnglish?'Analyzing the LUT and edits…':'正在分析 LUT 和当前调整…');
+ detail.textContent=(isEnglish?'Trying up to ten points. Close to keep the current grade.':'最多尝试 10 个控制点。关闭后保留当前效果。');
  fitDialog.showModal();
  function failed(){
-   stopFitting();summary.textContent='这次拟合未完成，原来的 LUT 和调整已保留。';
+   stopFitting();summary.textContent=(isEnglish?'Fit failed. The LUT and edits are unchanged.':'这次拟合未完成，原来的 LUT 和调整已保留。');
    detail.textContent='';apply.hidden=true
  }
  try{
@@ -176,17 +176,17 @@ $('fitCube').onclick=()=>{
    job.onerror=failed;
    job.onmessage=({data})=>{
      if(job!==fitJob)return;
-     if(data.progress){summary.textContent='正在尝试 '+data.progress+' 个控制点…';return}
+     if(data.progress){summary.textContent=(isEnglish?'Trying ':'正在尝试 ')+data.progress+(isEnglish?(data.progress===1?' point':' points')+'…':' 个控制点…');return}
      stopFitting();
      const {fitted,after,before}=data;
      if(!Number.isFinite(after.max)||sourceImage!==source||cube!==target||JSON.stringify(points)!==startPoints){failed();return}
      const useful=fitted.length>0&&after.mean<before.mean;
-     summary.textContent=useful?'拟合得到 '+fitted.length+' 个控制点。采用后会替换底层 LUT 和当前控制点，可撤销。':
-       fitted.length?'拟合没有降低平均误差，建议保留 LUT。':'采样结果接近原色，未生成控制点。';
-     detail.textContent='另测 4,096 种 sRGB 颜色，色差越小越接近。平均 '+after.mean.toFixed(2)+'，95% 不超过 '+after.p95.toFixed(2)+'，最大 '+after.max.toFixed(2)+'（OKLab 距离 × 100）。';
+     summary.textContent=useful?(isEnglish?'Found ':'拟合得到 ')+fitted.length+(isEnglish?(fitted.length===1?' point':' points')+'. Applying this fit replaces the LUT and points. You can undo this.':' 个控制点。采用后会替换底层 LUT 和当前控制点，可撤销。'):
+       fitted.length?(isEnglish?'The mean error did not improve. Keep the LUT.':'拟合没有降低平均误差，建议保留 LUT。'):(isEnglish?'Colors are close to the original. No points needed.':'采样结果接近原色，未生成控制点。');
+     detail.textContent=(isEnglish?'Tested on 4,096 other sRGB colors. Lower is better. Mean ':'另测 4,096 种 sRGB 颜色，色差越小越接近。平均 ')+after.mean.toFixed(2)+(isEnglish?', 95% at or below ':'，95% 不超过 ')+after.p95.toFixed(2)+(isEnglish?', max ':'，最大 ')+after.max.toFixed(2)+(isEnglish?' (OKLab distance × 100).':'（OKLab 距离 × 100）。');
      drawFitPreview($('currentImage'),transform());
      drawFitPreview($('fitImage'),transform(null,fitted));
-     $('fitImages').hidden=false;$('keepLut').textContent='保留原 LUT';
+     $('fitImages').hidden=false;$('keepLut').textContent=(isEnglish?'Keep LUT':'保留原 LUT');
      if(useful){candidate={source,target,startPoints,fitted};apply.hidden=false}
    };
    job.postMessage({limits,peaks,points,cube})
@@ -198,5 +198,5 @@ $('applyFit').onclick=()=>{
  if(!data||sourceImage!==data.source||cube!==data.target||JSON.stringify(points)!==data.startPoints)return;
  save();cube=null;points=data.fitted;sel=0;hover=-1;probe=null;applyBase();setMode(2);
  professionalMode(true,false);
- notice('已转换为 '+points.length+' 个控制点 · 可撤销恢复原 LUT')
+ notice((isEnglish?'Converted to ':'已转换为 ')+points.length+(isEnglish?(points.length===1?' point':' points')+'. Undo to restore the LUT.':' 个控制点 · 可撤销恢复原 LUT'))
 };
