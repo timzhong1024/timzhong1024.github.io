@@ -11,7 +11,7 @@ small,a,.muted{color:#9fa6ae;font-size:12px}button{font:inherit;font-size:13px;b
 section{display:grid;grid-template-columns:1.05fr 1fr;gap:14px;min-height:635px;height:calc(100dvh - 62px);max-height:875px}
 aside,article{border-radius:13px;overflow:hidden;background:#1a1d20;border:1px solid var(--edge);display:flex;flex-direction:column;min-width:0}
 article{position:relative;background:#0b0c0d;align-items:center;justify-content:center}#photo{cursor:crosshair;max-width:100%;max-height:100%;display:block}#badge{position:absolute;left:15px;top:15px;padding:6px 11px;border-radius:5px;background:#000a;pointer-events:none}
-aside{padding:18px 21px;gap:11px}.stage{flex:auto;position:relative;min-height:260px}.stage canvas{width:100%;height:100%;position:absolute;inset:0;cursor:crosshair;touch-action:none}h2{margin:0;font-size:16px;font-weight:570}.panel{border-top:1px solid var(--edge);padding-top:14px;display:grid;gap:14px}.dot{width:24px;height:24px;display:inline-grid;place-items:center;border-radius:50%;border:1px solid #fff5;color:white;text-shadow:0 1px 3px #000;font:600 12px system-ui;padding:0}.dot.on{outline:2px solid white;outline-offset:3px;color:white}.range{display:flex;align-items:center;gap:14px;font-size:13px}input{min-width:50px;flex:1;accent-color:var(--mint);height:5px}output{font:13px monospace;color:var(--mint)}#chips{flex-wrap:wrap;gap:12px}#message{line-height:1.6;min-height:20px;color:#bcc4cb;font-size:13px}#compare{touch-action:none}a{text-underline-offset:3px}
+aside{padding:18px 21px;gap:11px}.stage{flex:auto;position:relative;min-height:260px}.stage canvas{width:100%;height:100%;position:absolute;inset:0;cursor:crosshair;touch-action:none}h2{margin:0;font-size:16px;font-weight:570}.panel{border-top:1px solid var(--edge);padding-top:14px;display:grid;gap:14px}.dot{width:24px;height:24px;display:inline-grid;place-items:center;border-radius:50%;border:1px solid #fff5;color:white;text-shadow:0 1px 3px #000;font:600 12px system-ui;padding:0}.dot.on{outline:2px solid white;outline-offset:3px;color:white}.range{display:flex;align-items:center;gap:14px;font-size:13px}input[type=range]{min-width:50px;flex:1;accent-color:var(--mint);height:5px}output{font:13px monospace;color:var(--mint)}#chips{flex-wrap:wrap;gap:12px}#message{line-height:1.6;min-height:20px;color:#bcc4cb;font-size:13px}#compare{touch-action:none}a{text-underline-offset:3px}
 @media(max-width:760px){main{width:96vw}header{height:46px}header small{display:none}b{font-size:17px}button{padding:7px 9px;font-size:12px}section{display:flex;flex-direction:column;height:auto;max-height:none;gap:7px}article{height:34dvh;min-height:215px}aside{padding:11px 13px;gap:6px}.stage{height:min(75vw,34dvh);min-height:212px;flex:none}.panel{gap:11px;padding-top:10px}nav{gap:6px}#message{font-size:12px}#chips{gap:8px}.dot{width:21px;height:21px}}
 #screen{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
 #photo{touch-action:none;user-select:none;-webkit-user-select:none}
@@ -339,7 +339,12 @@ html:lang(en) #touchGrade button{font-size:12px}
 #camSave{background:var(--mint);color:#10201a}
 #camMode,#camError{color:var(--mint)}
 #camLog{font-size:13px}
-#camReady{accent-color:var(--mint)}
+#cameraDialog #camModel{appearance:none;min-height:42px;padding:9px 38px 9px 12px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 6l5 5 5-5' fill='none' stroke='%23ced5d8' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:16px}
+#cameraDialog select:focus-visible,#camInput:focus-visible,#camReady:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+#camInput{min-height:44px;padding:5px;color:#cdd3d7}
+#camInput::file-selector-button{font:inherit;color:white;background:#373e44;border:0;border-radius:5px;padding:7px 12px;margin-right:10px;cursor:pointer}
+#camLog label:last-child{display:flex;align-items:center;gap:9px;min-height:32px;cursor:pointer}
+#camReady{width:18px;height:18px;flex:none;margin:0;accent-color:var(--mint);cursor:pointer}
 #cameraDialog :disabled{opacity:.45}
 </style>
 <main class="focus">
