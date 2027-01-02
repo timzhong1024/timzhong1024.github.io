@@ -327,7 +327,7 @@ function compare() {
   if (!selected.size) return;
   example=false;
   $('picker').open=false;
-  run('parents',()=>geo.parents([...selected],$('min').value),({size,rows},note,out)=>{
+  run('parents',()=>geo.parents([...selected],$('min').value,$('compare').elements.mode.value),({size,rows},note,out)=>{
     note.textContent='合并去重后 '+num(size)+' 条 · '+(rows.length?rows.length+' 个候选，按覆盖率和多出条目排序':'没有共同上级，可调低覆盖率');
     paginate(out,rows,r=>{
       const row=el('div',undefined,'result'), line=el('div',undefined,'line');
@@ -336,12 +336,16 @@ function compare() {
       const meter=el('meter');
       meter.max=size; meter.value=r.count;
       meter.setAttribute('aria-label','覆盖率 '+pct+'%');
-      const counts='多出 '+num(r.extra.count)+' 条 · 漏掉 '+num(r.missing.count)+' 条';
+      const counts=(r.indirect.count?'后缀覆盖 '+num(r.indirect.count)+' 条 · ':'')+'多出 '+num(r.extra.count)+' 条 · 漏掉 '+num(r.missing.count)+' 条';
       row.append(line,meter);
-      if (!r.extra.count && !r.missing.count) row.append(el('span','覆盖范围相同','kind'));
+      if (!r.indirect.count && !r.extra.count && !r.missing.count) row.append(el('span','覆盖范围相同','kind'));
       else {
         const d=el('details');
         d.append(el('summary',counts));
+        if (r.indirect.count) {
+          d.append(el('div','后缀覆盖示例（起点 → 候选）'));
+          for (const [from,to] of r.indirect.samples) d.append(el('div',from+' → '+to));
+        }
         for (const [title,gap] of [['漏掉',r.missing],['多出',r.extra]]) {
           if (gap.count) d.append(el('div',title+'示例 · '+gap.samples.join('、')));
         }
@@ -349,17 +353,24 @@ function compare() {
       }
       return row;
     });
-    if (rows.length) out.append(el('p','按去重条目计算，正则和关键词只比较相同表达式。'));
   });
 }
 $('compare').onsubmit=e=>{e.preventDefault();compare();};
 $('min').oninput=()=>{ $('percent').textContent=$('min').value+'%'; };
 $('min').onchange=compare;
+for (const radio of $('compare').elements.mode) radio.onchange=()=>{
+  $('modeHint').textContent=radio.value==='semantic'
+    ? '后缀可覆盖同名域名和子域名，关键词与正则仅按相同表达式比较。'
+    : '仅统计匹配类型和内容都相同的条目。';
+  compare();
+};
 for (const b of document.querySelectorAll('.examples button')) b.onclick=()=>{
   if (page()==='domain') { $('host').value=b.textContent; lookup(); }
   if (page()==='tree') { selectTree(b.textContent); }
 };
 $('presets').onchange=e=>{
+  const min=e.target.selectedOptions[0].dataset.min;
+  if (min) { $('min').value=min; $('percent').textContent=min+'%'; }
   selected.clear();
   for (const name of e.target.value.split(' ')) selected.add(name);
   e.target.value='';

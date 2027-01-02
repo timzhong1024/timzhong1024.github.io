@@ -70,10 +70,11 @@ export class GeoSite {
   expand(name,term='') {
     return this.#query('tree',{name:name.trim().toLowerCase(),term:term.trim().toLowerCase()});
   }
-  parents(keys,min=100) {
+  parents(keys,min=100,mode='semantic') {
+    if (!['semantic','exact'].includes(mode)) throw Error('未知的覆盖模式');
     const unique=[...new Set(keys.map(k=>k.trim().toLowerCase()).filter(Boolean))];
     if (!unique.length || !(min>0 && min<=100)) throw Error('请选择分类，并设置 0 至 100 之间的覆盖率。');
-    return this.#query('parents',{keys:unique,min:Number(min)});
+    return this.#query('parents',{keys:unique,min:Number(min),mode});
   }
   close() {
     this.#closed=true;

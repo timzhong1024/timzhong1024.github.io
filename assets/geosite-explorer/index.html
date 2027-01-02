@@ -53,6 +53,7 @@
 <select id="presets" aria-label="选择示例">
 <option value="" disabled selected>选择示例</option>
 <option value="google@cn microsoft@cn">google@cn + microsoft@cn</option>
+<option value="google@cn" data-min="75">google@cn · 75%</option>
 <option value="apple-cn">apple-cn</option>
 </select>
 </div>
@@ -60,6 +61,11 @@
 <div class="panel"><input id="filter" aria-label="搜索起点分类" type="search" placeholder="搜索分类，可多选" autocomplete="off" spellcheck="false">
 <div id="choices" class="choices"></div><div class="line"><button type="button" id="clear">清空</button><button type="button" id="done">完成</button></div></div>
 </details>
+<div class="modes" role="radiogroup" aria-label="覆盖模式" aria-describedby="modeHint">
+<label><input type="radio" name="mode" value="semantic" checked>语义覆盖</label>
+<label><input type="radio" name="mode" value="exact">条目一致</label>
+</div>
+<p id="modeHint">后缀可覆盖同名域名和子域名，关键词与正则仅按相同表达式比较。</p>
 <div class="line"><label for="min">最低覆盖率</label><input id="min" type="range" min="1" max="100" value="100"><output id="percent" for="min">100%</output><button class="primary">查上级</button></div>
 </form>
 <p class="note" role="status"></p><div class="results"></div>

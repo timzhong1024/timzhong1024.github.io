@@ -86,6 +86,12 @@ body {max-width:46rem;padding-bottom:1rem;display:flex;flex-direction:column;min
 .choices label {padding:0 .5rem;min-height:36px;border-radius:4px;cursor:pointer}
 .choices label:has(:checked),.choices label:hover {background:var(--tint)}
 .choices input {height:1rem;width:1rem;flex:none}
+.modes,.modes label {display:flex;align-items:center;gap:.4rem}
+.modes {gap:1.3rem;font-size:.9rem}
+.modes label {cursor:pointer}
+.modes input {margin:0;accent-color:var(--accent)}
+#explorer #modeHint {margin:.25rem 0 .65rem;color:var(--muted);font-size:.82rem}
+.result details {overflow-wrap:anywhere}
 #percent {min-width:3em;text-align:right;color:var(--accent)}
 #min {width:0}
 .result .line {gap:.35rem}

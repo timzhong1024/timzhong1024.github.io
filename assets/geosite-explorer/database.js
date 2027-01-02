@@ -59,9 +59,9 @@ function parse(bytes) {
   if (!index.size) throw Error('没有找到 GeoSite 分类');
   return {groups,index};
 }
-function* parents(atom) {
+function* parents(atom,mode="semantic") {
   yield atom;
-  if (atom[0]!=='2' && atom[0]!=='3') return;
+  if (mode==='exact' || (atom[0]!=='2' && atom[0]!=='3')) return;
   let v=atom.slice(1);
   if (atom[0]==='3') yield '2'+v;
   while (v.includes('.')) {
@@ -72,18 +72,18 @@ function* parents(atom) {
 function label(atom) {
   return ['关键词 ','正则 ','+.','='][atom[0]]+atom.slice(1);
 }
-function gap(source,dest,limit=5) {
+function gap(source,dest,mode,limit=5) {
   let count=0;
   const samples=[];
   outer: for (const atom of source) {
-    for (const key of parents(atom)) if (dest.has(key)) continue outer;
+    for (const key of parents(atom,mode)) if (dest.has(key)) continue outer;
     count++;
     if (samples.length<limit) samples.push(label(atom));
   }
   return {count,samples};
 }
 let db;
-function search(keys,min) {
+function search(keys,min,mode) {
   const target=new Set(), counts=new Map();
   for (const k of keys) {
     if (!db.groups.has(k)) throw Error('找不到分类 '+k);
@@ -91,19 +91,29 @@ function search(keys,min) {
   }
   if (!target.size) throw Error('请填写有效的分类名');
   for (const atom of target) {
+    // Exact entries precede suffixes, nearest first. Count each candidate once per atom.
     const seen=new Set();
-    for (const parent of parents(atom)) {
-      for (const name of db.index.get(parent)||[]) seen.add(name);
+    for (const parent of parents(atom,mode)) {
+      for (const name of db.index.get(parent)||[]) {
+        if (seen.has(name)) continue;
+        seen.add(name);
+        if (!counts.has(name)) counts.set(name,{count:0,indirect:{count:0,samples:[]}});
+        const hit=counts.get(name);
+        hit.count++;
+        if (parent!==atom) {
+          hit.indirect.count++;
+          if (hit.indirect.samples.length<5) hit.indirect.samples.push([label(atom),label(parent)]);
+        }
+      }
     }
-    for (const name of seen) counts.set(name,(counts.get(name)||0)+1);
   }
   const rows=[];
-  for (const [name,count] of counts) {
+  for (const [name,{count,indirect}] of counts) {
     if (keys.includes(name) || 100*count<min*target.size) continue;
     const group=db.groups.get(name);
-    const extra=gap(group,target);
-    const missing=count===target.size ? {count:0,samples:[]} : gap(target,group);
-    rows.push({name,count,extra,missing});
+    const extra=gap(group,target,mode);
+    const missing=count===target.size ? {count:0,samples:[]} : gap(target,group,mode);
+    rows.push({name,count,indirect,extra,missing});
   }
   rows.sort((a,b)=>b.count-a.count || a.extra.count-b.extra.count || a.name.localeCompare(b.name));
   return {rows,size:target.size,keys};
@@ -167,7 +177,7 @@ onmessage=async ({data})=>{
     if (action==='load') result=await load(data.source);
     if (action==='domain') result=reverse(data.host);
     if (action==='tree') result=expand(data.name,data.term);
-    if (action==='parents') result=search(data.keys,data.min);
+    if (action==='parents') result=search(data.keys,data.min,data.mode);
     postMessage({id,result});
   } catch (err) { postMessage({id,error:err.message}); }
 };
