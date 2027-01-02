@@ -1,4 +1,4 @@
-import {GeoSite, kinds, suffixLevel, hostname} from '../../apps/geosite-explorer/geosite.js';
+import {GeoSite, kinds, suffixLevel, hostname} from '../../assets/geosite-explorer/geosite.js';
 
 const db=new GeoSite();
 const $=id=>document.getElementById(id);
