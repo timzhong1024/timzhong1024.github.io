@@ -130,14 +130,15 @@ experiment('expand',async ()=>{
 });
 $('min').oninput=()=>{ $('percent').textContent=$('min').value+'%'; };
 $('min').onchange=()=>{ if (db.metadata) $('compare').requestSubmit(); };
-$('apple').onclick=()=>{
-  $('keys').value='apple-cn';
-  $('min').value=98;
+for (const radio of $('compare').elements.mode) radio.onchange=()=>$('compare').requestSubmit();
+for (const [id,key,min] of [['apple','apple-cn',98],['google','google@cn',75]]) $(id).onclick=()=>{
+  $('keys').value=key;
+  $('min').value=min;
   $('min').oninput();
   $('compare').requestSubmit();
 };
 experiment('compare',async ()=>{
-  const {rows,size}=await db.parents($('keys').value.split(/[\s,，]+/),$('min').value);
+  const {rows,size}=await db.parents($('keys').value.split(/[\s,，]+/),$('min').value,$('compare').elements.mode.value);
   const out=document.createDocumentFragment();
   out.append(make('div','去重后 '+num(size)+' 条，找到 '+rows.length+' 个候选。'));
   batch(out,rows,r=>{
@@ -145,6 +146,10 @@ experiment('compare',async ()=>{
     const summary=make('summary',r.name+' · '+pct+'%');
     summary.append(make('span','多出 '+num(r.extra.count)+' 条 · 漏掉 '+num(r.missing.count)+' 条','diff'));
     d.append(summary);
+    if (r.indirect.count) {
+      d.append(make('div','后缀覆盖 '+num(r.indirect.count)+' 条，示例（起点 → 候选）'));
+      for (const [from,to] of r.indirect.samples) d.append(make('div',from+' → '+to));
+    }
     for (const [label,gap] of [['漏掉',r.missing],['多出',r.extra]]) {
       if (gap.count) d.append(make('div',label+'示例 · '+gap.samples.join('、')));
     }

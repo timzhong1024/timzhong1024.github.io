@@ -71,12 +71,23 @@
 <form id="compare" class="experiment">
 <label for="keys">分类名，用空格分隔</label>
 <div><input id="keys" required value="google@cn microsoft@cn" spellcheck="false" autocapitalize="off"><button>查上级</button></div>
+<div class="modes" role="radiogroup" aria-label="覆盖模式">
+<label><input type="radio" name="mode" value="semantic" checked>语义覆盖</label>
+<label><input type="radio" name="mode" value="exact">条目一致</label>
+</div>
 <div><label for="min">最低覆盖率</label><input id="min" type="range" min="1" max="100" value="100"><span id="percent">100%</span></div>
-<button type="button" id="apple">换成 apple-cn，试试 98%</button>
+<div class="presets"><span>试试</span><button type="button" id="google">google@cn · 75%</button><button type="button" id="apple">apple-cn · 98%</button></div>
 <div class="answer" aria-live="polite"></div>
 </form>
 <p>在<a href="../../apps/geosite-explorer/#parents">「覆盖分析」</a>里也可以直接点开选择框，清空示例，依次搜索并勾选分类，点「完成」再点「查上级」。多个起点取并集，只要有一个起点收录了某条记录，就会计入覆盖率的分母。</p>
 <p>上面两个分类合起来，去重后有 315 条。<code>category-companies@cn</code> 全能覆盖，不过还多了 535 条。点开候选能看到差异示例。<code>+.</code> 表示域名后缀，<code>=</code> 表示精确域名。我会先扫一眼多出来的后缀，一个后缀就可能涵盖许多站点。</p>
+<h2 id="modes">一条都没重复，怎么还能覆盖 76%？</h2>
+<p>我翻了 MetaCubeX 的<a href="https://github.com/MetaCubeX/meta-rules-dat/blob/master/configs/geosite.yaml">构建配置</a>，发现生成 <code>geolocation-!cn</code> 时已经过滤了带 <code>@cn</code> 的条目。那我把 <code>google@cn</code> 这行直连规则删掉，<code>dl.google.com</code> 还会走代理吗？</p>
+<p>点上面的「google@cn · 75%」，再切换两种模式，留意候选里有没有 <code>geolocation-!cn</code>。</p>
+<p><strong>条目一致</strong>看两边有没有写下同一条规则。匹配类型和内容都要相同。<code>google@cn</code> 里写的是 <code>=dl.google.com</code>，另一边写的是 <code>+.google.com</code>。这两条对不上。把 126 条逐一比完，相同的有 0 条，候选列表里自然找不到它。</p>
+<p><strong>语义覆盖</strong>看起点规则能匹配的域名，候选能不能全部接住。<code>+.google.com</code> 匹配 <code>google.com</code> 本身和它的所有子域名，当然也包括 <code>dl.google.com</code>。反过来就不行，单靠 <code>=dl.google.com</code> 连 <code>www.google.com</code> 都匹配不到。</p>
+<p>按这个方向算，126 条里有 96 条被后缀覆盖，覆盖率是 76.19%。展开候选就能看到具体例子。所以在我的配置里，删掉这条例外后，<code>dl.google.com</code> 仍会命中 <code>geolocation-!cn</code>，走代理。</p>
+<p>我找重复条目时用「条目一致」，准备合并分流规则时用「语义覆盖」。即使覆盖率是 100%，也得看看候选多接住了哪些域名，以及合并后的规则会排在哪一行。</p>
 <p>回到开头的问题。把起点换成 <code>apple-cn</code>，覆盖率调到 98%，刚才那个 <code>category-companies@cn</code> 又出现了。展开「漏掉 2 条」，就能看见图里那两个空心点。</p>
 <p>我最后还是把 <code>apple-cn</code> 留下了。现在碰到一条看起来能删的规则，我习惯先去看它漏掉了什么。</p>
 <p class="fine">文中的数字来自 SHA-256 以 <code>7089e70d6c21</code> 开头的数据库。新版本的结果可能不同。覆盖率按去重后的匹配条目计算，关键词和正则只比较相同表达式。<a href="../../apps/geosite-explorer/#parents">打开完整工具</a></p>

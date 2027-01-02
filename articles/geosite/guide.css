@@ -16,7 +16,10 @@ input[type=range] {width:0;padding:0}
 #min {min-height:30px}
 #percent {min-width:3em;text-align:right;color:var(--highlight)}
 .experiment button:not([type]) {color:var(--paper);background:var(--highlight);border-color:var(--highlight)}
-#apple,.answer button {padding:0;border:0;color:var(--highlight);min-height:32px;text-align:left}
+.modes,.presets {flex-wrap:wrap;font-size:.9rem}
+.modes label {display:flex;align-items:center;gap:.35rem;cursor:pointer}
+.modes input {min-height:0;width:auto;margin:0}
+.presets button,.answer button {padding:0;border:0;color:var(--highlight);min-height:32px;text-align:left}
 .answer:not(:empty) {margin-top:.8rem}
 .answer>div+div {border-top:1px solid var(--rule)}
 .answer>div {padding:.25rem 0}
