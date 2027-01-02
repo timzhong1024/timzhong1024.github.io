@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="canonical" href="https://blog.timzhong.top/articles/chroma/app/">
-<link rel="alternate" hreflang="zh-CN" href="https://blog.timzhong.top/articles/chroma/app/">
-<link rel="alternate" hreflang="en" href="https://blog.timzhong.top/articles/chroma/app/?lang=en">
+<link rel="canonical" href="https://blog.timzhong.top/apps/chroma/">
+<link rel="alternate" hreflang="zh-CN" href="https://blog.timzhong.top/apps/chroma/">
+<link rel="alternate" hreflang="en" href="https://blog.timzhong.top/apps/chroma/?lang=en">
 <meta name="description" content="用 Chroma 在浏览器中导入照片和 3D LUT，调整色相、色度与明度，导出 33 点 .cube 或松下 LUMIX 实时 LUT（标准照片风格）。照片在本地处理。">
 <title>Chroma · 在线 3D LUT 编辑器，制作与导出 .cube</title>
 <style>
@@ -402,7 +402,7 @@ guide.open=savedGuide!=='closed';
 <div class="touch">
 <dl><dt>选区</dt><dd>创建点<kbd>点照片</kbd></dd><dd>移动取样<kbd>拖编号</kbd></dd><dd>预览选区<kbd>按住编号</kbd></dd><dd>调范围<kbd>按住按钮 ↔</kbd></dd></dl>
 <dl><dt>调色与查看</dt><dd>三项调色<kbd>按住按钮 ↔</kbd></dd><dd>忽略某一范围<kbd>拖到不限</kbd></dd><dd>选区平移<kbd>拖照片</kbd></dd><dd>缩放 / 平移<kbd>双指</kbd></dd><dd>还原视图<kbd>适应</kbd></dd></dl>
-</div><a id="lutGuide" href="../#lumix" target="_blank" rel="noopener">相机 LUT 导入指南 ↗</a></details>
+</div><a id="lutGuide" href="../../articles/chroma/#lumix" target="_blank" rel="noopener">相机 LUT 导入指南 ↗</a></details>
 <section>
 <article><div id="credit"><a href="https://commons.wikimedia.org/wiki/File:Manarola_2021.jpg" target="_blank" rel="noopener" title="Manarola · 29C / Wikimedia Commons · 调色预览">© 29C</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></div><div id="viewport"><canvas id="photo"></canvas><canvas id="screen" hidden></canvas><canvas id="detail" hidden style="position:absolute;pointer-events:none;max-width:none;max-height:none"></canvas><div id="markers" aria-hidden="true"></div><div id="badge" hidden>原图</div></div><button id="fit" hidden>适应</button><button id="expand" aria-controls="professional" aria-label="专业模式" aria-pressed="false">专业</button><div id="dock"><nav id="tools" aria-label="照片拖动模式"><span id="current" class="current" hidden></span><button data-mode="2" class="on" aria-pressed="true">选区</button><button data-mode="0">调色</button></nav>
 <div id="modeHint" role="tooltip" aria-live="polite"></div><div id="types" aria-label="选区范围">点照片，选取要调整的颜色</div>
@@ -458,7 +458,7 @@ if(isEnglish){
  document.documentElement.lang='en';
  document.querySelector('link[rel=canonical]').href+='?lang=en';
  document.querySelector('meta[name=description]').content='Create and edit 33-point .cube LUTs in your browser. Grade your own photos locally and export a Panasonic LUMIX Real Time LUT for the Standard Photo Style.';
- document.getElementById('lutGuide').href='../../../en/articles/chroma/#lumix';
+ document.getElementById('lutGuide').href='../../en/articles/chroma/#lumix';
  document.title='Chroma · Online 3D LUT Editor for Photos and .cube Files';
  const labels={
   "3D LUT 编辑器": "3D LUT editor",
@@ -600,7 +600,7 @@ if(isEnglish){
  }
 }
 </script>
-<script src="../color.js"></script>
+<script src="../../articles/chroma/color.js"></script>
 <script>window.chromaCodecs={}</script>
 <!-- inline-codecs -->
 <script>
@@ -1887,7 +1887,7 @@ async function codecWorker({data:{file,wasm,kind}}){
 async function getCodec(kind){
  if(!chromaCodecs[kind])await new Promise((resolve,reject)=>{
    const script=document.createElement('script');
-   script.src='codecs/'+kind+'.js';script.onload=resolve;script.onerror=reject;
+   script.src='../../assets/chroma/codecs/'+kind+'.js';script.onload=resolve;script.onerror=reject;
    document.head.append(script)
  });
  return chromaCodecs[kind]
@@ -2170,8 +2170,8 @@ const resize=new ResizeObserver(()=>render(false));
 grids.forEach(canvas=>resize.observe(canvas));resize.observe(photo);
 narrow.onchange=()=>{inspect(-1);refresh()};
 try{if(localStorage.getItem(professionalKey)==='on')professionalMode(true,false)}catch{}
-load('manarola.jpg',true);
+load('../../assets/chroma/manarola.jpg',true);
 </script>
-<script src="project.js"></script>
-<script src="fit.js"></script>
+<script src="../../assets/chroma/project.js"></script>
+<script src="../../assets/chroma/fit.js"></script>
 </html>

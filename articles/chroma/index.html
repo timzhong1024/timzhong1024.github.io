@@ -139,7 +139,7 @@ figure .eq{margin:.35rem 0 .8rem;font-size:.96em}
 </style>
 <script defer src="design.js"></script>
 <script defer src="labs.js"></script>
-<header><a href="../../">← Field Notes</a><a href="../../en/articles/chroma/" lang="en">English</a><a href="./app/" target="_blank" rel="noopener">打开 Chroma ↗</a></header>
+<header><a href="../../">← Field Notes</a><a href="../../en/articles/chroma/" lang="en">English</a><a href="../../apps/chroma/" target="_blank" rel="noopener">打开 Chroma ↗</a></header>
 <main><article>
 <header><time datetime="2026-12-27">2026 年 12 月 27 日</time>
 <h1>Chroma，在照片上调色，做一张自己的 3D LUT</h1></header>
@@ -170,7 +170,7 @@ figure .eq{margin:.35rem 0 .8rem;font-size:.96em}
 <h2 id="lumix">怎么给松下 LUMIX S9 做一张机内 LUT？</h2>
 <p>相机拍同一片天，选「标准」和选 V-Log，交给 LUT 的 RGB 值就不同。想把刚才调好的蓝带回相机，得先让两边从同一种蓝出发。</p>
 <ol>
-<li>用「标准」照片风格拍一张 JPEG，先别套 LUT。<a href="./app/" target="_blank" rel="noopener">打开 Chroma 在线 3D LUT 编辑器 ↗</a>，导入这张照片，调到满意。</li>
+<li>用「标准」照片风格拍一张 JPEG，先别套 LUT。<a href="../../apps/chroma/" target="_blank" rel="noopener">打开 Chroma 在线 3D LUT 编辑器 ↗</a>，导入这张照片，调到满意。</li>
 <li>点「导出」，选「相机 LUT」里的 Panasonic LUMIX S9。把 <code>CHROMA.cube</code> 放到 SD 卡根目录。</li>
 <li>在 S9 的「LUT 库」里选个空位，载入文件。把照片风格切到「实时 LUT」（Real Time LUT），选中刚导入的表，对着原来的场景试拍。</li>
 </ol>
@@ -213,7 +213,7 @@ figure .eq{margin:.35rem 0 .8rem;font-size:.96em}
 <p>画白线也有个麻烦。线一画上去，很容易以为线外就没选中。其实线上的颜色还会跟着转一半，线外再远一点，也许还有四成。换成黑白图，这四成就看得清了。</p>
 <p>我把调色拆成了两步。在「选区」里拖动编号，换一块蓝。到了「调色」，再拖同一个编号，改的是这块蓝。否则我把鼠标从天上拖到屋顶，程序怎么知道我想换个颜色取样，还是想把天调得浓一点？</p>
 <p>鼠标还有个滚轮。左右转色相，上下调浓淡，滚轮管明暗。换成手指，少了一个滚轮，手指还挡着取样点。我把三个调整项摆在点旁边，按住其中一项，左右拖。手指离开了那块蓝，眼睛反倒看得清了。</p>
-<p><a href="./app/" target="_blank" rel="noopener">在 Chroma 里试试这两个步骤 ↗</a></p>
+<p><a href="../../apps/chroma/" target="_blank" rel="noopener">在 Chroma 里试试这两个步骤 ↗</a></p>
 <h2 id="sky">01　把颜色画成一张网</h2>
 <p>把藏起来的网翻出来看看。刚才那个小圆点，在这里有两个位置。</p>
 <figure>
@@ -340,7 +340,7 @@ figure .eq{margin:.35rem 0 .8rem;font-size:.96em}
 <p>所以我给 Chroma 加了「保存工程」。下次还要接着调，存 <code>.chroma</code>。想把今天调的颜色带到另一张照片里，存 <code>.cube</code>。</p>
 <p>最后给开头那道题加点难度。窗台上搁着一只蓝杯子，颜色恰好和窗外的天一模一样。只把天调青，怎么办？</p>
 <p>这回，得把取样时丢掉的照片坐标捡回来，给窗户画个框。</p>
-<p><a href="./app/" target="_blank" rel="noopener">拿自己的照片试试 Chroma ↗</a></p>
+<p><a href="../../apps/chroma/" target="_blank" rel="noopener">拿自己的照片试试 Chroma ↗</a></p>
 <footer><small>示例照片 <a href="https://commons.wikimedia.org/wiki/File:Manarola_2021.jpg">Manarola · 29C</a>，<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>。文中调色预览沿用同一许可。</small></footer>
 </article></main>
 </html>

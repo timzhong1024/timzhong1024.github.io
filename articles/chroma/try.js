@@ -61,7 +61,7 @@
  }
  function schedule(){if(!frame)frame=requestAnimationFrame(draw)}
  function init(){
-   // Sampled from app/manarola.jpg on the original 1200 × 1600 canvas.
+   // Sampled from ../../assets/chroma/manarola.jpg on the original 1200 × 1600 canvas.
    // Keep the experiment independent of preview compression and browser resampling.
    function sample(r,g,b){
      const [l,a,c]=lab(decode[r],decode[g],decode[b]);

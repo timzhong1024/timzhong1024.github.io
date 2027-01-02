@@ -28,3 +28,9 @@
 
 /apps/geosite-explorer /apps/geosite-explorer/ 301
 /apps/geosite-explorer/ /assets/geosite-explorer/ 200
+
+/articles/chroma/app /apps/chroma/ 301
+/articles/chroma/app/ /apps/chroma/ 301
+/articles/chroma/app/index.html /apps/chroma/ 301
+/apps/chroma /apps/chroma/ 301
+/apps/chroma/ /assets/chroma/ 200

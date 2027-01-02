@@ -144,7 +144,7 @@ figure .eq{margin:.35rem 0 .8rem;font-size:.96em}
 </style>
 <script defer src="../../../articles/chroma/design.js"></script>
 <script defer src="../../../articles/chroma/labs.js"></script>
-<header><a href="../../">← Field Notes</a><a lang="zh-CN" href="../../../articles/chroma/">中文</a><a href="../../../articles/chroma/app/?lang=en" target="_blank" rel="noopener">Open Chroma ↗</a></header>
+<header><a href="../../">← Field Notes</a><a lang="zh-CN" href="../../../articles/chroma/">中文</a><a href="../../../apps/chroma/?lang=en" target="_blank" rel="noopener">Open Chroma ↗</a></header>
 <main><article>
 <header><time datetime="2026-12-27">December 27, 2026</time>
 <h1>Chroma: Make a 3D LUT from a Photo</h1></header>
@@ -175,7 +175,7 @@ figure .eq{margin:.35rem 0 .8rem;font-size:.96em}
 <h2 id="lumix">How to make a Real Time LUT for the Panasonic LUMIX S9</h2>
 <p>A LUT maps one color to another. The same patch of sky gets different RGB values in Standard and V-Log. Start with the Photo Style you’ll use in the camera.</p>
 <ol>
-<li>Shoot a JPEG in Standard with no LUT applied. <a href="../../../articles/chroma/app/?lang=en" target="_blank" rel="noopener">Open the Chroma 3D LUT editor ↗</a>, import the JPEG and grade it.</li>
+<li>Shoot a JPEG in Standard with no LUT applied. <a href="../../../apps/chroma/?lang=en" target="_blank" rel="noopener">Open the Chroma 3D LUT editor ↗</a>, import the JPEG and grade it.</li>
 <li>Choose Export → Camera LUT → Panasonic LUMIX S9. Copy <code>CHROMA.cube</code> to the top level of the SD card.</li>
 <li>On the S9, open LUT Library and load the file into an empty slot. Select Real Time LUT in Photo Style, pick the new LUT and check the same scene.</li>
 </ol>
@@ -218,7 +218,7 @@ figure .eq{margin:.35rem 0 .8rem;font-size:.96em}
 <p>A line suggests a hard boundary. But colors on the line still get half the adjustment. Just outside it they might get 40%. That’s a very visible shade of gray in a mask.</p>
 <p>I split the gesture in two. In Select, dragging a numbered point changes the color it samples. In Grade, dragging the same point edits that color. Otherwise, when I drag from the sky to a roof, how would Chroma know whether to sample the roof or make the sky more vivid?</p>
 <p>With a mouse I drag sideways for hue, vertically for chroma, and roll the wheel for lightness. On a phone I lose the wheel and my finger covers the sample. So I put three controls beside the point. I slide a finger across one of them, leaving the blue in plain sight.</p>
-<p><a href="../../../articles/chroma/app/?lang=en" target="_blank" rel="noopener">Try Select and Grade in Chroma ↗</a></p>
+<p><a href="../../../apps/chroma/?lang=en" target="_blank" rel="noopener">Try Select and Grade in Chroma ↗</a></p>
 <h2 id="sky">01　A web of colors</h2>
 <p>Let’s bring the grid back. Here’s the same point in two views.</p>
 <figure>
@@ -345,7 +345,7 @@ figure .eq{margin:.35rem 0 .8rem;font-size:.96em}
 <p>So I added Save project. To keep editing tomorrow, save a <code>.chroma</code> file. To take today’s grade to another photo, save a <code>.cube</code>.</p>
 <p>One last wrinkle. Imagine a blue cup on the windowsill, exactly the same blue as the sky outside. I want to turn just the sky toward cyan.</p>
 <p>I’d have to bring back the two numbers I threw away when I sampled the color. Where in the photo was it?</p>
-<p><a href="../../../articles/chroma/app/?lang=en" target="_blank" rel="noopener">Try Chroma with your own photo ↗</a></p>
+<p><a href="../../../apps/chroma/?lang=en" target="_blank" rel="noopener">Try Chroma with your own photo ↗</a></p>
 <footer><small>Sample photo <a href="https://commons.wikimedia.org/wiki/File:Manarola_2021.jpg">Manarola · 29C</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. The grade previews use the same license.</small></footer>
 </article></main>
 </html>
