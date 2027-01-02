@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GeoSite Explorer: 域名匹配、分类浏览与覆盖分析 · Field Notes</title>
+<link rel="canonical" href="https://blog.timzhong.top/articles/geosite/">
+<meta name="author" content="Tim Zhong">
+<meta name="description" content="有了 category-companies@cn，能删掉 apple-cn 吗？用 GeoSite Explorer 反查域名，浏览分类，找出合并规则时会漏掉的条目。">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Field Notes">
+<meta property="og:title" content="GeoSite Explorer: 域名匹配、分类浏览与覆盖分析">
+<meta property="og:description" content="有了 category-companies@cn，能删掉 apple-cn 吗？用 GeoSite Explorer 反查域名，浏览分类，找出合并规则时会漏掉的条目。">
+<meta property="og:url" content="https://blog.timzhong.top/articles/geosite/">
+<meta property="og:image" content="https://blog.timzhong.top/articles/geosite/share.jpg">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "url": "https://blog.timzhong.top/articles/geosite/",
+  "headline": "GeoSite Explorer: 域名匹配、分类浏览与覆盖分析",
+  "description": "有了 category-companies@cn，能删掉 apple-cn 吗？用 GeoSite Explorer 反查域名，浏览分类，找出合并规则时会漏掉的条目。",
+  "inLanguage": "zh-CN",
+  "image": "https://blog.timzhong.top/articles/geosite/share.jpg",
+  "author": {
+    "@type": "Person",
+    "@id": "https://blog.timzhong.top/about/#tim",
+    "url": "https://blog.timzhong.top/about/",
+    "name": "Tim Zhong",
+    "sameAs": "https://github.com/timzhong1024"
+  },
+  "datePublished": "2027-01-02",
+  "dateModified": "2027-01-02"
+}
+</script>
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="./guide.css">
+<script type="module" src="./guide.js"></script>
+<header><a href="../../">← Field Notes</a><a href="../../apps/geosite-explorer/">打开 GeoSite Explorer →</a></header>
+<main><article>
+<header>
+<time datetime="2027-01-02">2027 年 1 月 2 日</time>
+<h1>GeoSite Explorer: 域名匹配、分类浏览与覆盖分析</h1>
+</header>
+<p>给 Mac 配 Mihomo 时，我想少写几行规则。苹果也是公司，有了 <code>category-companies@cn</code>，那行 <code>apple-cn</code> 是不是就可以删了？</p>
+<p>我把两个分类摊开一比，165 条里有 163 条能对上。剩下的两个里，偏偏有一个 <code>apps.apple.com</code>。</p>
+<figure><img src="./apple.svg" width="800" height="450" alt="apple-cn 的 165 条中，category-companies@cn 覆盖了 163 条，漏掉 apps.apple.com 和 iadsdk.apple.com。">
+<figcaption>每个点代表一条匹配表达式。空心的两个，在我的配置里删掉 apple-cn 后都会从直连变成走代理。</figcaption></figure>
+<p>我把查这件事用到的几个功能放进了 <a href="../../apps/geosite-explorer/">GeoSite Explorer</a>。下面三个例子可以直接改着试。第一次点查询会加载一份约 4.4 MB 的 <a href="https://github.com/MetaCubeX/meta-rules-dat">MetaCubeX 数据库</a>，之后都在浏览器里算。</p>
+<div class="source"><button id="choose">打开本地 .dat</button><input id="file" type="file" accept=".dat" hidden><span id="status" role="status">想和自己的分流结果对照，可以选 Mihomo 正在用的 GeoSite.dat。</span></div>
+<h2 id="domain">一个域名，能命中几条规则？</h2>
+<p>先查 <code>apps.apple.com</code>。从地址栏复制整段网址也行，工具只取主机名。试试在域名前加上 <code>test.</code>，再查一次。</p>
+<form id="reverse" class="experiment">
+<label for="host">域名或网址</label>
+<div><input type="search" id="host" required value="apps.apple.com" spellcheck="false" autocapitalize="off"><button>反查</button></div>
+<div class="answer" aria-live="polite"></div>
+</form>
+<p>我手上的库里，第一次能查到四个分类。<code>apple-cn</code> 用的是 <code>DOMAIN</code>，只认这个完整域名。另三个都用 <code>DOMAIN-SUFFIX</code> 匹配 <code>apple.com</code>，前面再多一层也照样能命中。</p>
+<p>所以我排查分流时，会拿着结果回配置里从上往下找。这里列的是所有能匹配的分类，哪条先接住请求，还得看我把它写在哪一行。</p>
+<h2 id="tree">沿着后缀往下找</h2>
+<p>在上面的结果里点一下分类名，就能在这里展开。拿 <code>apple-cn</code> 来说，先点 <code>com</code>，再点 <code>apple.com</code>，同一后缀下的域名就排到了一起。</p>
+<form id="expand" class="experiment">
+<label for="category">分类名</label>
+<div><input id="category" type="search" value="apple-cn" required spellcheck="false" autocapitalize="off" list="names"><datalist id="names"></datalist><button>展开</button></div>
+<div class="answer" aria-live="polite"></div>
+</form>
+<p>如果只关心一个域名，我会把它填进展开后的搜索框。搜 <code>apps.apple.com</code> 会多找到一个 <code>amp-api-updates.apps.apple.com</code>。这两条都是精确匹配，树上的上下级关系只说明名字有共同后缀。</p>
+<p>在<a href="../../apps/geosite-explorer/#tree">独立版的「分类浏览」</a>里，打开下拉框，搜索并选中一个分类，域名树就会展开。点「加入覆盖分析」可以把这个分类带到下一步。再搜另一个分类，勾上就能一起查，名字里带的 <code>@cn</code> 也会保留。</p>
+<p>还有两类条目不适合挂在域名下面。<code>DOMAIN-KEYWORD</code> 找的是一段文字，<code>DOMAIN-REGEX</code> 用的是正则表达式。遇到它们，工具会单独列出来。</p>
+<h2 id="parents">给几条规则找一个共同上级</h2>
+<p>接下来换个方向。我想让 Google 和微软的国内服务都直连，能不能用一个分类把它们一起兜住？我把 <code>google@cn</code> 和 <code>microsoft@cn</code> 放在一起，先把最低覆盖率留在 100%。</p>
+<form id="compare" class="experiment">
+<label for="keys">分类名，用空格分隔</label>
+<div><input id="keys" required value="google@cn microsoft@cn" spellcheck="false" autocapitalize="off"><button>查上级</button></div>
+<div><label for="min">最低覆盖率</label><input id="min" type="range" min="1" max="100" value="100"><span id="percent">100%</span></div>
+<button type="button" id="apple">换成 apple-cn，试试 98%</button>
+<div class="answer" aria-live="polite"></div>
+</form>
+<p>在<a href="../../apps/geosite-explorer/#parents">「覆盖分析」</a>里也可以直接点开选择框，清空示例，依次搜索并勾选分类，点「完成」再点「查上级」。多个起点取并集，只要有一个起点收录了某条记录，就会计入覆盖率的分母。</p>
+<p>上面两个分类合起来，去重后有 315 条。<code>category-companies@cn</code> 全能覆盖，不过还多了 535 条。点开候选能看到差异示例。<code>+.</code> 表示域名后缀，<code>=</code> 表示精确域名。我会先扫一眼多出来的后缀，一个后缀就可能涵盖许多站点。</p>
+<p>回到开头的问题。把起点换成 <code>apple-cn</code>，覆盖率调到 98%，刚才那个 <code>category-companies@cn</code> 又出现了。展开「漏掉 2 条」，就能看见图里那两个空心点。</p>
+<p>我最后还是把 <code>apple-cn</code> 留下了。现在碰到一条看起来能删的规则，我习惯先去看它漏掉了什么。</p>
+<p class="fine">文中的数字来自 SHA-256 以 <code>7089e70d6c21</code> 开头的数据库。新版本的结果可能不同。覆盖率按去重后的匹配条目计算，关键词和正则只比较相同表达式。<a href="../../apps/geosite-explorer/#parents">打开完整工具</a></p>
+</article></main>
+</html>

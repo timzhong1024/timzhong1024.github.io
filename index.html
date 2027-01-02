@@ -13,7 +13,7 @@
 <meta property="og:title" content="Field Notes · Tim Zhong">
 <meta property="og:description" content="Tim Zhong 的个人博客，记录 AI、计算机系统、网络与影像技术。文章配有可以在浏览器里动手做的实验。">
 <meta property="og:url" content="https://blog.timzhong.top/">
-<meta property="og:image" content="https://blog.timzhong.top/articles/chroma/share.jpg">
+<meta property="og:image" content="https://blog.timzhong.top/articles/geosite/share.jpg">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -22,7 +22,7 @@
   "name": "Field Notes",
   "description": "Tim Zhong 的个人博客，记录 AI、计算机系统、网络与影像技术。文章配有可以在浏览器里动手做的实验。",
   "inLanguage": "zh-CN",
-  "image": "https://blog.timzhong.top/articles/chroma/share.jpg",
+  "image": "https://blog.timzhong.top/articles/geosite/share.jpg",
   "author": {
     "@type": "Person",
     "@id": "https://blog.timzhong.top/about/#tim",
@@ -39,16 +39,24 @@
 <main aria-label="文章列表">
 
   <article>
+    <a href="./articles/geosite/">
+      <div>
+        <time datetime="2027-01-02">2027 年 1 月 2 日</time>
+        <h2>GeoSite Explorer: 域名匹配、分类浏览与覆盖分析</h2>
+        <p>有了 category-companies@cn，能删掉 apple-cn 吗？用 GeoSite Explorer 反查域名，浏览分类，找出合并规则时会漏掉的条目。</p>
+      </div>
+      <img fetchpriority="high" src="./articles/geosite/apple.svg" width="800" height="450" alt="apple-cn 的 165 条规则中有 163 条被覆盖。">
+    </a>
+  </article>
+
+  <article>
     <a href="./articles/chroma/">
       <div>
         <time datetime="2026-12-27">2026 年 12 月 27 日</time>
         <h2>Chroma，在照片上调色，做一张自己的 3D LUT</h2>
         <p>用 Chroma 在线制作 3D LUT，导出 33 点 .cube 文件。以松下 LUMIX S9 为例，把照片上的调色带回相机，用实时 LUT 拍摄。</p>
       </div>
-      <img fetchpriority="high" src="./articles/chroma/cover-768.avif"
-           srcset="./articles/chroma/cover-768.avif 768w, ./articles/chroma/cover.avif 1440w"
-           sizes="(max-width: 900px) 88vw, min(37.84vw, 542px)"
-           width="768" height="432" alt="">
+      <img src="./articles/chroma/cover-768.avif" width="768" height="432" loading="lazy" alt="">
     </a>
   </article>
 

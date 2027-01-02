@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="canonical" href="https://blog.timzhong.top/apps/geosite-explorer/">
+<title>GeoSite Explorer · Field Notes</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="./explorer.css">
+<script type="module" src="./explorer.js"></script>
+<main id="explorer">
+<div class="bar"><h1 lang="en">GeoSite Explorer</h1><div class="sources">
+<span id="status" role="status"></span>
+<div class="imports"><button id="choose">本地 .dat</button><button id="remote" aria-haspopup="dialog">URL 导入</button></div>
+<input hidden type="file" id="file" accept=".dat"></div></div>
+<dialog id="urlDialog" aria-labelledby="urlTitle">
+<form id="urlForm">
+<label id="urlTitle" for="urlInput">从 URL 导入 GeoSite</label>
+<input type="url" id="urlInput" required placeholder="https://example.com/geosite.dat" autofocus spellcheck="false" autocomplete="off" aria-describedby="urlHint">
+<p id="urlHint">请填写允许跨域读取的 .dat 直链。若无法读取，可下载后从本地导入。</p>
+<p id="urlError" role="alert"></p>
+<div class="imports"><button type="button" id="cancelUrl">取消</button><button id="submitUrl" class="primary">导入</button></div>
+</form>
+</dialog>
+<nav aria-label="查询方式"><a href="#domain">域名匹配</a><a href="#tree">分类浏览</a><a href="#parents">覆盖分析</a></nav>
+<section id="domain">
+<form id="lookup">
+<label for="host">域名或网址</label>
+<div class="line"><input id="host" type="search" required spellcheck="false" autocomplete="off" autocapitalize="off" value="apps.apple.com"><button class="primary">反查</button></div>
+</form>
+<div class="examples">试试 <button>dns.weixin.qq.com</button><button>chatgpt.com</button></div>
+<p class="note" role="status"></p><div class="results"></div>
+</section>
+<section id="tree" hidden>
+<div id="browse">
+<div class="picker-head">GeoSite 分类</div>
+<details id="categoryPicker" class="picker">
+<summary><span id="category">搜索并选择分类</span></summary>
+<div class="panel">
+<input id="categoryFilter" aria-label="搜索 GeoSite 分类" type="search" placeholder="搜索分类" autocomplete="off" autocapitalize="off" spellcheck="false">
+<div id="categoryChoices" class="choices" role="radiogroup" aria-label="GeoSite 分类"></div>
+</div>
+</details>
+</div>
+<div class="examples">试试 <button>apple-cn</button><button>openai</button><button>cn</button></div>
+<p class="note" role="status"></p>
+<div id="treeTools" hidden><input id="find" type="search" aria-label="筛选条目" placeholder="在分类内搜索域名或表达式" spellcheck="false" autocomplete="off"><button id="add">加入覆盖分析</button></div>
+<div class="results"></div>
+</section>
+<section id="parents" hidden>
+<form id="compare">
+<div class="line picker-head">
+<span>起点分类 <span id="picked" aria-live="polite"></span></span>
+<select id="presets" aria-label="选择示例">
+<option value="" disabled selected>选择示例</option>
+<option value="google@cn microsoft@cn">google@cn + microsoft@cn</option>
+<option value="apple-cn">apple-cn</option>
+</select>
+</div>
+<details id="picker" class="picker"><summary aria-label="选择起点分类"><span id="selection"></span></summary>
+<div class="panel"><input id="filter" aria-label="搜索起点分类" type="search" placeholder="搜索分类，可多选" autocomplete="off" spellcheck="false">
+<div id="choices" class="choices"></div><div class="line"><button type="button" id="clear">清空</button><button type="button" id="done">完成</button></div></div>
+</details>
+<div class="line"><label for="min">最低覆盖率</label><input id="min" type="range" min="1" max="100" value="100"><output id="percent" for="min">100%</output><button class="primary">查上级</button></div>
+</form>
+<p class="note" role="status"></p><div class="results"></div>
+</section>
+<noscript>请启用 JavaScript 使用查询工具。</noscript>
+<footer>
+<a href="../../articles/geosite/">使用指南</a>
+<a href="https://github.com/MetaCubeX/meta-rules-dat">MetaCubeX/meta-rules-dat</a>
+</footer>
+</main>
+</html>
